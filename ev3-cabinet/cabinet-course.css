@@ -1,0 +1,26 @@
+.cabinet-course{margin-top:18px;border-top:2px dashed var(--line,#b3bbcc);padding-top:12px;min-width:0}
+.cabinet-course>h3{margin:0 0 10px}
+.cabinet-course-frame{display:block;width:100%;height:760px;border:1px solid #7b89a4;border-radius:15px;background:#fff}
+.cabinet-course-frame:focus-visible{outline:3px solid #3268da;outline-offset:3px}
+@media screen{
+ html[data-cabinet-view] body{background:#fff}
+ html[data-cabinet-view] body>:is(header,footer,#years,.intro){display:none!important}
+ html[data-cabinet-view] .workbench,html[data-cabinet-view] #advanced{padding:10px!important;margin:0!important;width:auto!important;max-width:none!important;background:none!important;min-height:0!important}
+ html[data-cabinet-view] .workbench>:not(#lesson){display:none!important}
+ html[data-cabinet-view] #lesson{margin:0;padding:clamp(8px,2vw,18px);border-top-width:3px}
+ html[data-cabinet-view] #lesson .footnav,html[data-cabinet-view] #lesson .navrow a{display:none!important}
+ html[data-cabinet-view="lecture"] #lesson>:not(.lesson-head,.theory,.timeline,.lesson-learn,.navrow){display:none!important}
+ html[data-cabinet-view="practice"] #lesson>.theory,
+ html[data-cabinet-view="practice"] #lesson>.timeline{display:none!important}
+ html[data-cabinet-view] #advanced>:is(#adv-head,#adv-garage),
+ html[data-cabinet-view] #adv-route{display:none!important}
+ html[data-cabinet-view] .ev3-module:not(.cabinet-module),
+ html[data-cabinet-view] .cabinet-module>summary,
+ html[data-cabinet-view] .ev3-lesson:not(.cabinet-week){display:none!important}
+ html[data-cabinet-view] .cabinet-week{margin:0}
+ html[data-cabinet-view] .cabinet-module{margin:0;padding:0;border:0;box-shadow:none}
+ html[data-cabinet-view="lecture"] #adv-lab,
+ html[data-cabinet-view="lecture"] .cabinet-week .ev3-step:nth-child(n+3),
+ html[data-cabinet-view="lecture"] .cabinet-week>:is(p,.ev3-book){display:none!important}
+ html[data-cabinet-view="practice"] .cabinet-week .ev3-step:nth-child(-n+2){display:none!important}
+}

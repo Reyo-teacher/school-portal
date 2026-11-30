@@ -296,7 +296,10 @@ html[data-motion=off] #years .ev3-choices a{transition:none}
 #advanced[hidden],#ev3-basic-links[hidden],#ev3-advanced-links[hidden]{display:none!important}
 #adv-garage,#adv-lab,.ev3-lesson,.ev3-card{scroll-margin-top:90px}
 
-</style><script>const EV3CourseStorage=(()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};})();</script></head><body>
+</style><link rel="stylesheet" href="cabinet-course.css?v=1"><script>
+const ev3CabinetView=new URLSearchParams(location.search).get("cabinet");
+if(ev3CabinetView==="lecture"||ev3CabinetView==="practice")document.documentElement.dataset.cabinetView=ev3CabinetView;
+const EV3CourseStorage=(()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};})();</script></head><body>
 <header><div><a class="home-button" href="../"><span aria-hidden="true">⌂</span> На главную</a><nav aria-label="Навигация раздела"><a href="#years">Три года</a><span id="ev3-basic-links"><a href="#catalog">Маршрут</a> <a href="#workshop">Мастерская</a></span><span id="ev3-advanced-links" hidden></span><button hidden type="button" id="motion-toggle" aria-pressed="false">Пауза анимации</button></nav></div></header>
 <section id="years" aria-labelledby="years-title">
  <div class="ev3-unit">EV3 LAB / ПРОГРАММА КРУЖКА</div>
@@ -588,7 +591,7 @@ function initGarageReserve(){
 
 function qs(){
  const m=location.hash.match(/^#week-(\d+)(?:-([123]|extra))?$/);
- if(m&&+m[1]>=1&&+m[1]<=34){const i=+m[1]-1,v=(+m[2]||1)-1;if(i!==selected||v!==variant)openWeek(i,v);if(m[2]==='extra'){const x=byid('week-extra');x.open=true;x.scrollIntoView();}else byid('lesson').scrollIntoView();return;}
+ if(m&&+m[1]>=1&&+m[1]<=34){const i=+m[1]-1,v=(+m[2]||1)-1;if(i!==selected||v!==variant)openWeek(i,v);if(m[2]==='extra'){const x=byid('week-extra');x.open=true;x.scrollIntoView();}else if(!document.documentElement.dataset.cabinetView)byid('lesson').scrollIntoView();return;}
  if(selected!==-1){++activeRun;selected=-1;byid('lesson').hidden=true;const prev=byid('courseweeks').querySelector('.week.current');if(prev){prev.classList.remove('current');prev.removeAttribute('aria-current');}}
 }
 function catalogue(){
@@ -761,9 +764,9 @@ function openWeek(i,v=0){
  '<section class="theory"><strong>Коротко о главном</strong><p>'+rule+'</p></section>'+
  '<div class="timeline"><section class="card"><h3>1-й учебный час · 45 мин</h3>'+(i===20?'<ul><li>5 мин: предположи, на сколько робот доедет.</li><li>10 мин: измерь колесо и рассчитай обороты.</li><li>20 мин: выполни три заезда.</li><li>10 мин: сравни результаты в полевом журнале.</li></ul>':'<ul><li>5 мин: цель и прогноз.</li><li>10 мин: принцип работы и подготовка деталей.</li><li>20 мин: сборка или проверка модуля по разделу ниже.</li><li>10 мин: контрольный опыт. '+lab+'</li></ul>')+'</section>'+
  '<section class="card"><h3>2-й учебный час · 45 мин</h3><ul><li>10 мин: собери начальный алгоритм из блоков.</li><li>15 мин: выполни базовую и самостоятельную миссии.</li><li>15 мин: проверь на EV3 или реши задачу «Вызов».</li><li>5 мин: запиши вывод и одну доработку.</li></ul></section></div>'+
- '<details class="card lessonextra no-print"><summary>1. Собери модель или навесной модуль</summary><div class="modelgrid compact">'+IDs.map(id=>modelCard(id,true)).join('')+'</div><p class="meta">При нехватке деталей используйте уже собранную базу. Без набора начертите схему портов и перейдите в симулятор.</p></details>'+
+ '<details class="card lessonextra lesson-learn no-print"><summary>1. Собери модель или навесной модуль</summary><div class="modelgrid compact">'+IDs.map(id=>modelCard(id,true)).join('')+'</div><p class="meta">При нехватке деталей используйте уже собранную базу. Без набора начертите схему портов и перейдите в симулятор.</p></details>'+
  challengeLesson(i)+fieldLesson(i)+projectWeek(i)+
- '<details class="card lessonextra no-print"><summary>2. Собери программу в блочной среде</summary><p>'+recipe+'</p>'+codeDiagram(i)+'<p class="meta">Это схема алгоритма для среды наподобие EV3 Classroom, а не копия её интерфейса. Для запуска на настоящем EV3 перенесите блоки вручную в установленную программу.</p><a href="'+CLDEMOS+'" target="_blank" rel="noopener">Уроки LEGO по блочному программированию ↗</a></details>'+
+ '<details class="card lessonextra lesson-learn no-print"><summary>2. Собери программу в блочной среде</summary><p>'+recipe+'</p>'+codeDiagram(i)+'<p class="meta">Это схема алгоритма для среды наподобие EV3 Classroom, а не копия её интерфейса. Для запуска на настоящем EV3 перенесите блоки вручную в установленную программу.</p><a href="'+CLDEMOS+'" target="_blank" rel="noopener">Уроки LEGO по блочному программированию ↗</a></details>'+
  '<h3>3. Практика на поле</h3><nav id="missions" class="tools no-print" aria-label="Три задания недели"></nav><p><strong>Миссия '+(v+1)+'/3.</strong> '+mission+'</p><div class="sim"><section class="box"><h3>Поле запуска</h3><div class="map" id="map"></div>'+
  '<div class="legend"><span><strong>С</strong> старт</span><span><strong>⚑</strong> финиш</span><span><strong>×</strong> стена</span><span><strong>1, 2…</strong> метки</span><span><strong>■</strong> груз</span><span><strong>В</strong> выгрузка</span><span>красная клетка: метка цвета</span><span>тёмная дорожка: линия</span></div>'+
  '<details class="no-print"><summary>Текстовое описание поля</summary><p id="description"></p></details><p class="metrics"><span id="steptext"></span><span id="summary"></span></p><div id="status" class="status" role="status" aria-live="polite"></div></section>'+
@@ -956,14 +959,16 @@ function openRoute(scrollNow){
   let target=adv;
   if(w&&w[2]){
    const el=$('#y'+y+'w'+Number(w[2]));
-   if(el){el.closest('.ev3-module').open=true;el.open=true;target=el}
+   if(el){el.closest('.ev3-module').open=true;el.open=true;target=el;
+    if(document.documentElement.dataset.cabinetView){for(const k of all('.cabinet-week,.cabinet-module',adv))k.classList.remove('cabinet-week','cabinet-module');el.classList.add('cabinet-week');el.closest('.ev3-module').classList.add('cabinet-module');}
+   }
   }else if(g){
    target=book;
    if(g[2]){
     const el=$('#ev3-mod-'+g[2]);if(el){$('#adv-filter').value='all';filter();target=el}
    }
   }else if(l){target=lab}
-  if(scrollNow)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  if(scrollNow&&!document.documentElement.dataset.cabinetView)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
  }else if(h==='#year-1'&&scrollNow){requestAnimationFrame(()=>$('.intro').scrollIntoView({block:'start'}));}
  else if(h==='#years'&&scrollNow){requestAnimationFrame(()=>years.scrollIntoView({block:'start'}));}
 }
@@ -1001,5 +1006,16 @@ window.addEventListener('afterprint',clearPrint);
 openRoute(true);
 })();
 
+</script>
+<script>
+if(document.documentElement.dataset.cabinetView){
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const hash=a.getAttribute('href');
+  if(/^#week-[0-9]+(?:-[123]|-extra)?$/.test(hash))return;
+  if(/^#year-[23]-week-[0-9]+$/.test(hash))return;
+  a.href='kurs.html'+hash;a.target='_blank';a.rel='noopener';
+ });
+}
 </script>
 </body></html>

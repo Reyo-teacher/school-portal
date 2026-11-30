@@ -23,6 +23,33 @@ const active=()=>Object.entries(mem.build).find(([k,v])=>Number.isFinite(v.start
 const weeks=()=>CURRICULUM[mem.year];
 const wk=()=>Number(mem.week[mem.year]||1);
 const course=(w=wk())=>'kurs.html'+(mem.year===1?'#week-'+w:'#year-'+mem.year+'-week-'+w);
+const inlineCourse=tab=>course().replace('kurs.html','kurs.html?cabinet='+tab);
+function courseFrame(tab,title){
+ const label=tab==='lecture'?'Полная лекция':'Задания и тренажёр';
+ return '<section class="cabinet-course" aria-label="'+label+'"><h3>'+label+'</h3>'+
+ '<iframe class="cabinet-course-frame" title="'+esc(label+' · '+title)+'" loading="lazy" src="'+esc(inlineCourse(tab))+'"></iframe>'+
+ '<p class="quiet">Заметки и результаты тренажёра временные и не влияют на рейтинг кабинета.</p>'+
+ '<p><a href="'+course()+'" target="_blank" rel="noopener">Открыть отдельно или распечатать ↗</a></p></section>';
+}
+function measureCourse(){
+ const frame=$('.cabinet-course-frame');if(!frame)return;
+ let current;
+ frame.addEventListener('load',()=>{
+  current?.disconnect();
+  try{
+   const doc=frame.contentDocument;
+   const root=doc?.querySelector('body[data-ev3-advanced=true] #advanced, body[data-ev3-advanced=false] .workbench');
+   if(!root||!('ResizeObserver' in window))return;
+   const resize=()=>{
+    if(!frame.isConnected){current?.disconnect();return;}
+    const h=Math.ceil(root.getBoundingClientRect().height+root.offsetTop+16);
+    if(h>0)frame.style.height=Math.max(200,h)+'px';
+   };
+   current=new ResizeObserver(resize);current.observe(root);resize();
+  }catch{/* On file previews, an independently scrollable frame still works. */}
+ });
+}
+
 const minutes=(time)=>Math.floor(time/60000)+' мин '+String(Math.floor((time%60000)/1000)).padStart(2,'0')+' с';
 const timeString=(time)=>[Math.floor(time/3600000),Math.floor((time%3600000)/60000),Math.floor((time%60000)/1000)].map(n=>String(n).padStart(2,'0')).join(':');
 const elapsed=(b)=>b.ms+(b.start?Math.max(0,Date.now()-b.start):0);
@@ -86,9 +113,10 @@ function modulePage(tab){
     '<div id="practice-result" class="result" role="status" '+(response?'':'hidden')+'>'+esc(response)+'</div>';
  return header('ГОД '+mem.year+' / '+(tab==='lecture'?'34 ТЕМЫ':'34 ЗАНЯТИЯ'),tab==='lecture'?'Лекции':'Практика')+
  '<div class="study-grid"><div class="panel"><h2>Недели</h2><div class="study-list">'+listing+'</div></div><article class="panel lesson-panel"><p class="eyebrow">НЕДЕЛЯ '+n+'</p><h2>'+esc(w[0])+'</h2>'+pane+
- '<p style="margin-top:14px"><a href="'+course()+'" target="_blank" rel="noopener">Открыть полный урок и тренажёр ↗</a></p></article></div>';
+ courseFrame(tab,w[0])+'</article></div>';
 }
 const idFor=n=>mem.year+':'+n;
+function markWeek(){const b=$('[data-action="week"][data-id="'+wk()+'"]');if(b&&!b.textContent.endsWith(' ✓'))b.append(' ✓');}
 function stateLabel(b){return !b?'Не начато':b.status==='approved'?'Подтверждено · '+b.score+' баллов':b.status==='pending'?'Ждёт проверки':b.start?'Идёт сборка':'На паузе'}
 function garage(){
  const current=active(), r=detail&&getBot(detail), e=r&&mem.build[buildKey(detail)], busy=current&&current[0]!==buildKey(detail), any=filter==='all';
@@ -129,6 +157,7 @@ function render(){
  $('[data-action=mode]').textContent=student?'Вид учителя':'Вид ученика';
  ws.innerHTML=(!student?teacher():tab==='home'?home():tab==='garage'?garage():modulePage(tab))+
  (storageFail?'<p class="hint">Этот браузер не разрешил сохранять данные локально. В этой вкладке демо продолжит работать.</p>':'');
+ measureCourse();
  if(detail&&tab==='garage')document.documentElement.scrollTop=0;
 }
 function userAction(button){
@@ -138,7 +167,7 @@ function userAction(button){
  if(action==='mode'&&isTest()){student=!student;render();return}
  if(action==='bot'){mem.bot=button.dataset.id;save();render();document.querySelector('[data-action=bot][data-id="'+mem.bot+'"]')?.focus({preventScroll:true});return}
  if(action==='week'){mem.week[mem.year]=Number(button.dataset.id);response='';save();render();const b=$('[data-action=week][data-id="'+wk()+'"]');b?.scrollIntoView({block:'nearest'});b?.focus({preventScroll:true});return}
- if(action==='lecture'&&isTest()){mem.lecture[idFor(wk())]=true;save();render();return}
+ if(action==='lecture'&&isTest()){mem.lecture[idFor(wk())]=true;save();if(!storageFail){button.textContent='Лекция зачтена · 5 баллов';button.disabled=true;markWeek();}else render();return}
  if(action==='return'){
   const e=mem.build[button.dataset.id];if(e?.status==='pending')e.status='open';save();render();return
  }
@@ -174,7 +203,7 @@ document.addEventListener('submit',e=>{
  }
  if(e.target.id==='quiz'){
   e.preventDefault();const r=quiz[mem.year][wk()], chosen=new FormData(e.target).get('answer');if(!r||chosen===null)return;
-  if(Number(chosen)===r[2]){if(isTest())mem.practice[idFor(wk())]=true;response='Верно. '+r[3]+(isTest()?'':' Гостевой результат не сохранён.');save();render();}
+  if(Number(chosen)===r[2]){if(isTest())mem.practice[idFor(wk())]=true;response='Верно. '+r[3]+(isTest()?'':' Гостевой результат не сохранён.');save();if(storageFail){render();return;}const el=$('#practice-result');el.hidden=false;el.textContent=response;if(isTest()){const b=e.target.querySelector('button');b.disabled=true;b.textContent='Зачтено · 15 баллов';markWeek();}}
   else {response='Пока нет. '+r[3];const el=$('#practice-result');el.hidden=false;el.textContent=response}
  }else if(e.target.classList.contains('approve')&&!student&&isTest()){
   e.preventDefault();const b=mem.build[e.target.dataset.build];if(b?.status!=='pending')return;
