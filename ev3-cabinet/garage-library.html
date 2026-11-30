@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EV3 · Гараж и 3D-полигон</title>
-<link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="cards.css">
 <script defer src="discovery-data-1.js"></script><script defer src="discovery-data-2.js"></script><script defer src="discovery-view.js"></script>
-<script defer src="garage-data.js"></script><script defer src="search.js"></script>
+<script defer src="garage-metadata.js"></script><script defer src="catalog-cards.js"></script>
 </head><body><main>
 <header><a href="index.html#garage">← В кабинет EV3</a><span>EV3 LAB / ГАРАЖ</span></header>
 <section class="top"><p class="micro">КОНСТРУКТОРСКАЯ БИБЛИОТЕКА</p><div class="toprow"><h1>Большой гараж EV3</h1><a class="btn jump" href="#catalog" id="total">Перейти к PDF</a></div><p class="sub">Настоящий оборот на 360° и каталог инструкций по сборке.</p></section>
@@ -17,5 +17,5 @@
 <div class="stage"><div class="stage-tag"><span>ОБЗОР 360°</span><span id="angle" aria-hidden="true">0°</span></div><canvas id="robot-canvas" tabindex="0" aria-label="Discovery: настоящая 3D-сборка LEGO EV3"></canvas><p id="no-3d" hidden>3D-модель не загрузилась. Открой PDF-инструкцию или скачай оригинал .lxf по ссылке рядом.</p><noscript><p>Для вращения нужен JavaScript. Инструкция и исходная модель доступны по ссылкам рядом.</p></noscript></div>
 </section>
 <section id="catalog" aria-labelledby="catalog-title"><p class="micro">02 / ПРЯМЫЕ ССЫЛКИ</p><h2 id="catalog-title">Инструкции по сборке</h2><p class="quiet">Подборка из <a href="https://lencodigitexer.ru/lego/" target="_blank" rel="noopener noreferrer">каталога LencoDigitexer</a>. Ссылки ведут к PDF на сайте источника. В подборке есть и роботы, и отдельные механизмы; перед сборкой проверь, хватит ли деталей.</p>
-<div class="filters"><label>Найти по названию<input type="search" id="find" placeholder="Например: сортировщик" autocomplete="off"></label><label>Раздел<select id="category"><option value="">Все разделы</option></select></label></div><p id="results" role="status"></p><div id="items"></div><button class="btn" type="button" id="more">Показать ещё 24</button>
+<div class="filters"><label>Найти по названию<input type="search" id="find" placeholder="Например: сортировщик" autocomplete="off"></label><label>Раздел<select id="category"><option value="">Все разделы</option></select></label><label>Сложность<select id="difficulty"><option value="">Любая сложность</option></select></label></div><p class="quiet catalog-help">Страницы считаются по PDF, включая обложку. Звёзды и время сборки без программирования ориентировочные: учитываются объём инструкции и тип механизма.</p><p id="results" role="status"></p><div id="items"></div><button class="btn" type="button" id="more">Показать ещё 24</button>
 </section></main></body></html>

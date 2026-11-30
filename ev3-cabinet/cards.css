@@ -1,0 +1,44 @@
+#catalog .filters{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+#catalog .catalog-help{font-size:.9rem;border-left:3px solid #98b29d;padding-left:10px;margin:12px 0 18px}
+#catalog #items{grid-template-columns:repeat(auto-fill,minmax(min(100%,238px),1fr));gap:14px;align-items:stretch}
+#catalog .pdf-card{--card:#dbe8d2;background:var(--card);border:1px solid #17241e26;border-radius:20px;padding:8px;min-width:0;overflow:hidden}
+#catalog .card-blue{--card:#cbe2ed}#catalog .card-sand{--card:#ead9bb}#catalog .card-lavender{--card:#e5dcef}
+.robot-cover{height:162px;padding:6px;display:grid;place-items:center;background:#fff;border-radius:13px;overflow:hidden}
+.robot-cover img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.cover-fallback{text-align:center;font-size:.88rem;padding:8px}
+.card-body{display:flex;flex:1;flex-direction:column;padding:9px 6px 6px}
+.robot-category{font-size:.74rem;line-height:1.28;margin:0;color:#385042}
+#catalog .pdf-card h3{font-size:1.08rem;line-height:1.18;margin:4px 0 12px}
+.robot-metrics{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:auto 0 7px}
+.robot-metrics div{border-radius:9px;background:#ffffff96;padding:5px 7px}
+.robot-metrics dt{font-size:.69rem;color:#374b42}
+.robot-metrics dd{font-size:.86rem;font-weight:700;margin:1px 0 0}
+.robot-rank{display:flex;align-items:center;gap:6px 9px;flex-wrap:wrap;min-height:27px;margin-bottom:7px}
+.robot-stars{font-size:1.18rem;letter-spacing:1px;line-height:1;white-space:nowrap}
+.star-full{color:#7a450b}.star-empty{color:#52655b}.level-word{font-size:.76rem;font-weight:650;color:#32463c}
+.robot-actions{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:.8rem}
+.open-pdf{display:inline-flex;align-items:center;min-height:34px;border-radius:9px;padding:5px 9px;background:#214a37;color:#fff;text-decoration:none;font-weight:720}
+.robot-actions .source{color:#244938;display:inline-flex;align-items:center;min-height:34px;padding-inline:4px}
+@media(max-width:735px){#catalog .filters{grid-template-columns:1fr}}
+@media(max-width:520px){#catalog #items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#catalog .pdf-card{padding:5px;border-radius:14px}.robot-cover{height:112px;padding:4px}.card-body{padding:7px 3px 4px}.robot-metrics{grid-template-columns:1fr;gap:4px}.robot-metrics div{padding:3px 6px}#catalog .pdf-card h3{font-size:1rem}.robot-actions{gap:2px}.robot-actions .source{min-height:30px}.robot-stars{letter-spacing:0}}
+
+/* A lightweight 3D deck: the active card lifts, the rest stay readable. */
+#catalog #items{isolation:isolate}
+#catalog .pdf-card{position:relative;z-index:0;transform-origin:center center;
+ background:linear-gradient(155deg,#ffffff63 0%,transparent 53%),var(--card);
+ box-shadow:0 4px 0 #223a2825,0 10px 17px #223a2817;
+ transition:transform 260ms cubic-bezier(.22,.72,.24,1),box-shadow 260ms ease,border-color 170ms ease}
+#catalog .robot-cover{background:radial-gradient(ellipse at 48% 32%,#ffffff 12%,#f7faf5 80%);box-shadow:inset 0 0 0 1px #1b492916}
+#catalog .robot-cover img{transition:transform 260ms ease}
+@media (hover:hover) and (pointer:fine){
+ #catalog #items:has(>.pdf-card:hover)>.pdf-card:not(:hover){transform:perspective(720px) translateZ(-13px) translateY(3px);box-shadow:0 3px 0 #223a281e,0 5px 9px #223a2814}
+ #catalog #items>.pdf-card:hover{z-index:3;transform:perspective(720px) translateZ(28px) translateY(-7px);box-shadow:0 6px 0 #223a282d,0 17px 28px #223a2846;border-color:#547658}
+ #catalog .pdf-card:hover .robot-cover img{transform:scale(1.06)}
+}
+#catalog #items:has(>.pdf-card[data-active])>.pdf-card:not([data-active]),
+#catalog #items:has(>.pdf-card:has(:focus-visible))>.pdf-card:not(:has(:focus-visible)){transform:perspective(720px) translateZ(-10px) translateY(2px);box-shadow:0 3px 0 #223a281e,0 5px 9px #223a2814}
+#catalog #items>.pdf-card[data-active],
+#catalog #items>.pdf-card:has(:focus-visible){z-index:4;transform:perspective(720px) translateZ(17px) translateY(-5px);box-shadow:0 5px 0 #223a282d,0 14px 22px #223a283d;border-color:#547658}
+@media (prefers-reduced-motion:reduce){
+ #catalog #items>.pdf-card,#catalog #items>.pdf-card .robot-cover img{transition:none!important;transform:none!important}
+}
