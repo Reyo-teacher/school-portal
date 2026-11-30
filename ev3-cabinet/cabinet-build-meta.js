@@ -1,0 +1,1 @@
+globalThis.EV3_BUILD_META={"base":[21,2],"grip":[12,1],"plot":[63,4],"sort":[115,5],"arm":[109,4],"bevel":[25,2],"transfer":[66,4],"stairs":[163,5],"spinner":[480,5],"bumper":[7,1],"range":[9,1],"gears":[10,1],"bevelgears":[10,1],"pen":[93,4],"sorter":[70,4],"gearbot":[42,3],"balance":[119,5]};

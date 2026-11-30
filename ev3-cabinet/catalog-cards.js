@@ -3,7 +3,6 @@
  const $=id=>document.getElementById(id), q=$('find'), cat=$('category'), diff=$('difficulty');
  const out=$('items'), stats=$('results'), more=$('more');
  const levels=['','Начальный','Лёгкий','Средний','Сложный','Продвинутый'];
- const palette={'Транспорт':'blue','Игры и спорт':'blue','Ходовые базы':'sage','Животные':'sage','Захваты':'sand','Манипуляторы':'sand','Роботы':'lavender','Механизмы':'sand','Датчики':'lavender','Шагающие':'sage','Динозавры':'sage','Спецтехника':'sand','Художники':'blue'};
  const option=(o,v,t)=>{const n=document.createElement('option');n.value=v;n.textContent=t;o.append(n);};
  for(const c of [...new Set(D.flatMap(x=>x[1]))].sort((a,b)=>a.localeCompare(b,'ru')))option(cat,c,c);
  for(let i=1;i<=5;i++)option(diff,String(i),i+' из 5 · '+levels[i]);
@@ -12,7 +11,7 @@
  const normalize=s=>s.trim().toLowerCase().replaceAll('ё','е');let limit=24;
  function card(row,index){
   const [title,categories,pdf,src,img,pages,level,time]=row;
-  const a=make('article','pdf-card card-'+(palette[categories[0]]||'sage'));
+  const a=make('article','pdf-card');if(level)a.dataset.ev3Level=String(level);
   const cover=make('div','robot-cover');
   const noImage=()=>{cover.replaceChildren(link(src,'Открыть фото на сайте источника','cover-fallback'));};
   if(img){

@@ -54,6 +54,16 @@ function ranking(){
  '</tbody></table></div>';
 }
 const photo=(bot,alt='')=>bot[8]?'<img src="assets/'+bot[8]+'" alt="'+esc(alt)+'">':'';
+const buildMeta=globalThis.EV3_BUILD_META||{};
+const levelLabels=['','Начальный','Лёгкий','Средний','Сложный','Продвинутый'];
+function buildLevel(bot){const level=buildMeta[bot[0]]?.[1];return Number.isInteger(level)&&level>=1&&level<=5?' data-ev3-level="'+level+'"':'';}
+function buildMetrics(bot){
+ const [pages,level]=buildMeta[bot[0]]||[];
+ return '<span class="ev3-meta"><span class="ev3-meta-value">Сборка: <b>≈ '+esc(bot[3])+'</b></span>'+
+ '<span class="ev3-meta-value">Страниц в PDF: <b>'+(Number.isInteger(pages)?pages:'не указано')+'</b></span>'+
+ (levelLabels[level]?'<span class="ev3-stars" role="img" title="'+levelLabels[level]+'" aria-label="Сложность: '+level+' из 5, '+levelLabels[level]+'"><span aria-hidden="true">'+'★'.repeat(level)+'<span class="ev3-open-star">'+'☆'.repeat(5-level)+'</span></span></span>':'<span class="ev3-meta-value">Сложность не оценена</span>')+'</span>';
+}
+
 const header=(pre,title,desc='')=>'<div class="titlebar"><p class="eyebrow">'+esc(pre)+'</p><h1>'+esc(title)+'</h1>'+(desc?'<p class="quiet">'+esc(desc)+'</p>':'')+'</div>';
 function home(){
  const card=GARAGE.find(b=>b[0]===mem.bot)||GARAGE[0];
@@ -61,10 +71,10 @@ function home(){
  const [l,p,b]=totals();
  return header('ПАНЕЛЬ УЧЕНИКА / ГОД '+mem.year,'Твоя мастерская','Выбери сборку, продолжи занятие или посмотри свой прогресс.')+
  '<div class="home-grid"><div><section aria-labelledby="models-title"><h2 id="models-title">Роботы из гаража</h2><div class="rail" aria-label="Карточки роботов">'+
- list.map(r=>'<button class="robot-card" data-action="bot" data-id="'+r[0]+'" aria-pressed="'+(r[0]===card[0])+'" style="background:'+r[7]+'">'+photo(r)+'<strong>'+esc(r[1])+'</strong><small>'+esc(r[3])+'</small></button>').join('')+
- '</div><a href="#garage">Открыть гараж →</a></section><section class="panel" style="margin-top:16px"><h2>Рейтинг группы</h2><div class="stats"><div class="stat"><strong>'+l+'</strong><span>Лекции</span></div><div class="stat"><strong>'+p+'</strong><span>Практика</span></div><div class="stat"><strong>'+b+'</strong><span>Сборки</span></div></div>'+ranking()+
+ list.map(r=>'<button class="robot-card ev3-rated"'+buildLevel(r)+' data-action="bot" data-id="'+r[0]+'" aria-pressed="'+(r[0]===card[0])+'">'+photo(r)+'<strong>'+esc(r[1])+'</strong>'+buildMetrics(r)+'</button>').join('')+
+ '</div><p class="quiet ev3-home-note">От 1 до 5 звёзд. Время и сложность ориентировочные; страницы посчитаны по PDF.</p><a href="#garage">Открыть гараж →</a></section><section class="panel" style="margin-top:16px"><h2>Рейтинг группы</h2><div class="stats"><div class="stat"><strong>'+l+'</strong><span>Лекции</span></div><div class="stat"><strong>'+p+'</strong><span>Практика</span></div><div class="stat"><strong>'+b+'</strong><span>Сборки</span></div></div>'+ranking()+
  '<p class="quiet">Результаты вымышленные. '+(isTest()?'Твой результат в этом браузере.':'Ты смотришь гостевой пример рейтинга; твои действия не записываются.')+' За скорость баллов нет.</p></section></div>'+
- '<article class="robot-hero" style="--bot:'+card[7]+'"><p class="eyebrow">EV3 / ВЫБРАННАЯ СБОРКА</p><figure>'+photo(card,card[1])+'</figure><h2>'+esc(card[1])+'</h2><p>'+esc(card[5])+'</p><div class="actions"><a class="btn primary" href="#garage/'+card[0]+'">Открыть карточку</a><span>'+esc(card[3])+'</span></div></article></div>';
+ '<article class="robot-hero ev3-rated"'+buildLevel(card)+'><p class="eyebrow">EV3 / ВЫБРАННАЯ СБОРКА</p><figure>'+photo(card,card[1])+'</figure><h2>'+esc(card[1])+'</h2><p>'+esc(card[5])+'</p>'+buildMetrics(card)+'<div class="actions"><a class="btn primary" href="#garage/'+card[0]+'">Открыть карточку</a></div></article></div>';
 }
 function modulePage(tab){
  const n=wk(),w=weeks()[n-1], id=mem.year+':'+n, listing=weeks().map((v,i)=>'<button data-action="week" data-id="'+(i+1)+'" aria-current="'+(i+1===n)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+esc(v[0])+((tab==='lecture'?mem.lecture[idFor(i+1)]:mem.practice[idFor(i+1)])?' ✓':'')+'</button>').join('');
@@ -83,7 +93,7 @@ function stateLabel(b){return !b?'Не начато':b.status==='approved'?'По
 function garage(){
  const current=active(), r=detail&&getBot(detail), e=r&&mem.build[buildKey(detail)], busy=current&&current[0]!==buildKey(detail), any=filter==='all';
  const pool=full.filter(x=>any||(Array.isArray(x[2])?x[2].includes(mem.year):x[2]===mem.year)||(mem.year>1&&x[0]==='base'));
- const preview=r?'<section class="panel"><p class="eyebrow">СБОРКА / '+esc(r[4])+'</p><h2>'+esc(r[1])+'</h2><p>'+esc(r[5])+'</p><p>Ориентир: '+esc(r[3])+'.</p><p class="hint">Сначала проверь детали по схеме и освободите зону движения. Секундомер нужен для планирования, не для баллов. Нажми паузу на перерыве.</p><div class="timer" data-timer="'+esc(detail)+'">'+timeString(e?elapsed(e):0)+'</div><p>'+esc(stateLabel(e))+'</p><div class="actions">'+
+ const preview=r?'<section class="panel"><p class="eyebrow">СБОРКА / '+esc(r[4])+'</p><h2>'+esc(r[1])+'</h2><p>'+esc(r[5])+'</p><div class="garage-rating ev3-rated"'+buildLevel(r)+'>'+buildMetrics(r)+'</div><p class="hint">Сначала проверь детали по схеме и освободите зону движения. Секундомер нужен для планирования, не для баллов. Нажми паузу на перерыве.</p><div class="timer" data-timer="'+esc(detail)+'">'+timeString(e?elapsed(e):0)+'</div><p>'+esc(stateLabel(e))+'</p><div class="actions">'+
  (!isTest()?'<span class="quiet">Войди в тестовый кабинет, чтобы проверить таймер и сохранение сборки.</span>':!e?'<button class="btn primary" data-action="start">Начать сборку и открыть инструкцию</button>':'')+
  (e?.status==='open'?(e.start?'<button class="btn" data-action="pause">Пауза</button>':'<button class="btn" data-action="start">Продолжить</button>')+'<button class="btn primary" data-action="submit">Готово, отправить учителю</button>':'')+
  '<a class="btn outline" href="'+esc(r[6])+'" target="_blank" rel="noopener">Смотреть PDF без запуска ↗</a></div>'+
@@ -95,7 +105,7 @@ function garage(){
 
  (current&&!r?'<p class="hint">Таймер сборки запущен. <a href="#garage/'+current[0].split(':')[1]+'">Открыть сборку</a> или <button class="btn outline" data-action="pause-current">Поставить на паузу</button></p>':'')+preview+
  '<label>Фильтр <select id="garage-filter"><option value="year" '+(!any?'selected':'')+'>Для этого года</option><option value="all" '+(any?'selected':'')+'>Все модели</option></select></label><div class="garage-grid">'+
- pool.map(bot=>'<article class="garage-tile" style="background:'+bot[7]+'">'+photo(bot)+'<h3>'+esc(bot[1])+'</h3><p class="quiet">'+esc(bot[3])+' · '+esc(bot[4])+'</p><p>'+esc(stateLabel(mem.build[buildKey(bot[0])]))+'</p><a class="btn outline" href="#garage/'+bot[0]+'">Карточка сборки →</a></article>').join('')+
+ pool.map(bot=>'<article class="garage-tile ev3-rated"'+buildLevel(bot)+'>'+photo(bot)+'<h3>'+esc(bot[1])+'</h3><p class="quiet">'+esc(bot[4])+'</p>'+buildMetrics(bot)+'<p>'+esc(stateLabel(mem.build[buildKey(bot[0])]))+'</p><a class="btn outline" href="#garage/'+bot[0]+'">Карточка сборки →</a></article>').join('')+
  '</div><p style="margin-top:16px"><a href="kurs.html#garage-reserve" target="_blank" rel="noopener">Все исходные схемы и мастерская из курса ↗</a></p>';
 }
 function teacher(){
