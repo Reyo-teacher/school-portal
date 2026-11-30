@@ -13,6 +13,14 @@ function setMode(m,remember=true){
  if(remember){try{if(m)sessionStorage.setItem(pre+'mode',m);else sessionStorage.removeItem(pre+'mode');}catch{}}
 }
 try{const m=sessionStorage.getItem(pre+'mode');if(m==='guest'||profile(m))setMode(m,false);}catch{}
+const returnParams=new URLSearchParams(location.search);
+const returnYear=Number(returnParams.get('year')),returnWeek=Number(returnParams.get('week'));
+if([1,2,3].includes(returnYear)&&Number.isInteger(returnWeek)&&returnWeek>=1&&returnWeek<=34&&['#lecture','#practice'].includes(location.hash)){
+ mem.year=returnYear;mem.week[returnYear]=returnWeek;
+ if(!mode){setMode('guest');mem.year=returnYear;mem.week[returnYear]=returnWeek;}
+ const clean=new URL(location.href);clean.searchParams.delete('year');clean.searchParams.delete('week');
+ try{history.replaceState(null,'',clean)}catch{}
+}
 const isTest=()=>profile(mode);
 const pilot=()=>profiles[mode]||'Гость';
 let student=true, detail=null, response='', filter='year', storageFail=false, previousTab='';
@@ -23,13 +31,13 @@ const active=()=>Object.entries(mem.build).find(([k,v])=>Number.isFinite(v.start
 const weeks=()=>CURRICULUM[mem.year];
 const wk=()=>Number(mem.week[mem.year]||1);
 const course=(w=wk())=>'kurs.html'+(mem.year===1?'#week-'+w:'#year-'+mem.year+'-week-'+w);
-const inlineCourse=tab=>course().replace('kurs.html','kurs.html?cabinet='+tab);
+const inlineCourse=(tab,full=false)=>course().replace('kurs.html','kurs.html?cabinet='+tab+(full?'&page=lesson':'')+'&v=classroom-1');
 function courseFrame(tab,title){
  const label=tab==='lecture'?'Полная лекция':'Задания и тренажёр';
  return '<section class="cabinet-course" aria-label="'+label+'"><h3>'+label+'</h3>'+
+ '<p><a class="btn primary" href="'+esc(inlineCourse(tab,true))+'">'+(tab==='lecture'?'Открыть полную лекцию →':'Открыть практику целиком →')+'</a></p>'+
  '<iframe class="cabinet-course-frame" title="'+esc(label+' · '+title)+'" loading="lazy" src="'+esc(inlineCourse(tab))+'"></iframe>'+
- '<p class="quiet">Заметки и результаты тренажёра временные и не влияют на рейтинг кабинета.</p>'+
- '<p><a href="'+course()+'" target="_blank" rel="noopener">Открыть отдельно или распечатать ↗</a></p></section>';
+ '<p class="quiet">Записи не влияют на рейтинг. Перед сменой недели сохрани важные замеры отдельно или распечатай занятие.</p></section>';
 }
 function measureCourse(){
  const frame=$('.cabinet-course-frame');if(!frame)return;

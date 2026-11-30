@@ -296,9 +296,22 @@ html[data-motion=off] #years .ev3-choices a{transition:none}
 #advanced[hidden],#ev3-basic-links[hidden],#ev3-advanced-links[hidden]{display:none!important}
 #adv-garage,#adv-lab,.ev3-lesson,.ev3-card{scroll-margin-top:90px}
 
-</style><link rel="stylesheet" href="cabinet-course.css?v=1"><script>
-const ev3CabinetView=new URLSearchParams(location.search).get("cabinet");
+</style><link rel="stylesheet" href="cabinet-course.css?v=classroom-1"><link rel="stylesheet" href="classroom-blocks.css?v=2"><script src="classroom-blocks.js?v=2"></script><script>
+const ev3CourseParams=new URLSearchParams(location.search);
+const ev3CabinetView=ev3CourseParams.get("cabinet");
+const ev3Focused=ev3CourseParams.get("page")==="lesson"&&["lecture","practice"].includes(ev3CabinetView);
 if(ev3CabinetView==="lecture"||ev3CabinetView==="practice")document.documentElement.dataset.cabinetView=ev3CabinetView;
+if(ev3Focused)document.documentElement.dataset.focused='true';
+function ev3LessonNav(y,w){
+ if(!ev3Focused)return '';
+ const home=(mode)=>'index.html?year='+y+'&week='+w+'#'+mode;
+ const page=(mode,year=y,week=w)=>'kurs.html?cabinet='+mode+'&amp;page=lesson&amp;v=classroom-1#'+(year===1?'week-'+week:'year-'+year+'-week-'+week);
+ const next=w<34?page('lecture',y,w+1):y<3?page('lecture',y+1,1):null;
+ return '<nav class="cb-lesson-nav no-print" aria-label="Переход по занятиям">'+(ev3CabinetView==='lecture'
+  ?'<a class="cb-next" href="'+page('practice')+'">К практике →</a>'
+  :'<a href="'+home('lecture')+'">← К списку лекций</a>'+(next?'<a class="cb-next" href="'+next+'">'+(w<34?'Следующая лекция →':'Лекция следующего года →')+'</a>':''))
+  +'</nav>';
+}
 const EV3CourseStorage=(()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};})();</script></head><body>
 <header><div><a class="home-button" href="../"><span aria-hidden="true">⌂</span> На главную</a><nav aria-label="Навигация раздела"><a href="#years">Три года</a><span id="ev3-basic-links"><a href="#catalog">Маршрут</a> <a href="#workshop">Мастерская</a></span><span id="ev3-advanced-links" hidden></span><button hidden type="button" id="motion-toggle" aria-pressed="false">Пауза анимации</button></nav></div></header>
 <section id="years" aria-labelledby="years-title">
@@ -458,7 +471,6 @@ const MODELS={
  arm:['Робот-манипулятор H25','Уровень 5 · дополнительная модель','blt1462fd6a67d57cc5/5f8801e9722f2a15c7ba2511/ev3-model-core-set-robot-arm-h25.pdf','Отдельная модель для дополнительной работы, если хватает деталей и времени.','Проверь устойчивость основания и кабели. Под присмотром учителя начни с небольших перемещений без груза, затем перенеси один лёгкий предмет.']
 };
 const CLOFFICIAL='https://education.lego.com/en-us/downloads/mindstorms-ev3/software/';
-const CLDEMOS='https://education.lego.com/en-us/product-resources/mindstorms-ev3/teacher-resources/scratch-how-to-videos/';
 function modelDiagram(id){
  const accent={base:'#1c775d',touch:'#b14f32',ultra:'#4a616e',forward:'#a34152',down:'#6a6023',gyro:'#614286',medium:'#315e84',sorter:'#994d23',arm:'#465677'}[id];
  const extra=(id==='base'?'':id==='arm'?'<path d="M 111 48 L 123 18 L 157 25 L 170 48" fill="none" stroke="#355467" stroke-width="8" stroke-linejoin="round"/>':id==='sorter'?'<path d="M97 65V27h26v38" fill="none" stroke="#91552d" stroke-width="7"/><circle cx="110" cy="37" r="4" fill="#da6c3b"/>':id==='down'?'<rect x="100" y="73" width="21" height="8" rx="2" fill="'+accent+'"/><path d="M111 82v9" stroke="'+accent+'" stroke-width="2" stroke-dasharray="2 2"/>':'<rect x="100" y="25" width="21" height="11" rx="3" fill="'+accent+'"/><path d="M111 29v-9" stroke="'+accent+'" stroke-width="2"/>');
@@ -472,18 +484,6 @@ function buildLibrary(){
  const root=byid('assembly');
  root.innerHTML='<div class="navrow"><h2>Гараж EV3: схемы сборки</h2><a href="#catalog">К курсам ↑</a></div><p>Маршрут для базового набора <strong>LEGO MINDSTORMS Education EV3</strong>. Сначала соберите <strong>одну ходовую базу</strong> и меняйте навесные модули. Схемы Robot Educator полезны для упражнений на поле. Отдельные модели и задания собраны также в <a href="#workshop">мастерской</a>; финальный проект можно выполнить и на базе с толкателем. Сверьте состав вашего набора с деталями на первой странице инструкции. <a href="#garage-reserve">Девять новых сборок по времени ↓</a></p><div class="modelgrid">'+Object.keys(MODELS).map(id=>modelCard(id)).join('')+'</div><p><a href="'+LEGO_LIST+'" target="_blank" rel="noopener">Все оригинальные инструкции LEGO Education ↗</a></p>';
 }
-function codeDiagram(i){
- const lens=[['event','При запуске'],['move','Выбрать пару приводных моторов'],['move','Задать скорость']];
- const g=idxGroup(i);
- if(g===0)lens.push(...(i===4?[['logic','Повторить движение и поворот']]:[['move','Двигаться или повернуть']]));
- if(g===1)lens.push(['sensor','Считать датчик'],['logic','Если условие верно: изменить движение']);
- if(g===2)lens.push(['logic','Повторять:'],['sensor','Считать отражённый свет'],['move','Скорректировать руление']);
- if(g===3)lens.push(...(i===21?[['sensor','Сбросить угол в покое'],['move','Повернуть до заданного угла']]:[['move','Выполнить участок маршрута'],['logic','Проверить и продолжить']]));
- if(g===4||i===26)lens.push(['motor','Поднять или опустить модуль'],['logic','Проверить результат доставки']);
- lens.push(['move','Остановить моторы']);
- return '<ol class="codingblocks" aria-label="Пример структуры программы">'+lens.map(([tone,value])=>'<li class="'+tone+'">'+value+'</li>').join('')+'</ol>';
-}
-
 const CATALOG_LINK="https://lencodigitexer.ru/lego/%D0%98%D0%9D%D0%A1%D0%A2%D0%A0%D0%A3%D0%9A%D0%A6%D0%98%D0%98/50%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D0%B9%20Lego%20EV3/";
 const MODEL_LINKS={
   "meter": "https://lencodigitexer.ru/lego/%D0%98%D0%9D%D0%A1%D0%A2%D0%A0%D0%A3%D0%9A%D0%A6%D0%98%D0%98/50%20%D0%B8%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D0%B9%20Lego%20EV3/1.%20%D0%9C%D0%BE%D0%B4%D0%B5%D0%BB%D0%B8%20%D0%B1%D0%B5%D0%B7%20%D0%BC%D0%BE%D1%82%D0%BE%D1%80%D0%B0/4.%20%D0%9A%D1%83%D1%80%D0%B2%D0%B8%D0%BC%D0%B5%D1%82%D1%80%20%28%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%82%D1%80%29%20%D0%B8%D0%B7%20Lego%20EV3/%D0%9A%D1%83%D1%80%D0%B2%D0%B8%D0%BC%D0%B5%D1%82%D1%80%20%28%D0%BE%D0%B4%D0%BE%D0%BC%D0%B5%D1%82%D1%80%29%20%D0%B8%D0%B7%20Lego%20EV3.pdf",
@@ -710,7 +710,7 @@ function fieldLesson(i){return i===20?`<section class="field-lab" id="ev3-field-
  <p id="field-compare" role="status">Запиши все три замера, чтобы увидеть среднее и разброс.</p>
  <label class="field-observation">Что проверишь в следующем опыте? <textarea id="field-observation" maxlength="500" rows="2" placeholder="Изменю только …, чтобы проверить …"></textarea></label>
  <p class="field-print-blanks">Мой следующий опыт: __________________________________________________</p>
- <p class="field-note">Замеры остаются в открытой вкладке до её обновления или закрытия. Чтобы сохранить их, перепиши результаты или воспользуйся печатью.</p>
+ <p class="field-note">Записи исчезнут при смене недели или раздела кабинета, обновлении или закрытии страницы. Чтобы сохранить их, перепиши результаты или воспользуйся печатью.</p>
  </section>
  <details class="field-card field-trouble"><summary>Почему робот не попал в цель?</summary><dl>
  <dt>Три результата похожи, но все короче или длиннее цели</dt><dd>Проверь единицы, диаметр и передачу. Если робот перелетает цель, попробуй только снизить скорость, чтобы проверить влияние торможения.</dd>
@@ -766,7 +766,8 @@ function openWeek(i,v=0){
  '<section class="card"><h3>2-й учебный час · 45 мин</h3><ul><li>10 мин: собери начальный алгоритм из блоков.</li><li>15 мин: выполни базовую и самостоятельную миссии.</li><li>15 мин: проверь на EV3 или реши задачу «Вызов».</li><li>5 мин: запиши вывод и одну доработку.</li></ul></section></div>'+
  '<details class="card lessonextra lesson-learn no-print"><summary>1. Собери модель или навесной модуль</summary><div class="modelgrid compact">'+IDs.map(id=>modelCard(id,true)).join('')+'</div><p class="meta">При нехватке деталей используйте уже собранную базу. Без набора начертите схему портов и перейдите в симулятор.</p></details>'+
  challengeLesson(i)+fieldLesson(i)+projectWeek(i)+
- '<details class="card lessonextra lesson-learn no-print"><summary>2. Собери программу в блочной среде</summary><p>'+recipe+'</p>'+codeDiagram(i)+'<p class="meta">Это схема алгоритма для среды наподобие EV3 Classroom, а не копия её интерфейса. Для запуска на настоящем EV3 перенесите блоки вручную в установленную программу.</p><a href="'+CLDEMOS+'" target="_blank" rel="noopener">Уроки LEGO по блочному программированию ↗</a></details>'+
+ (ev3CabinetView==='practice'?'':EV3Classroom.html(1,i+1,'lecture')+'<details class="card lessonextra lesson-learn no-print"><summary>Подсказка для настоящего EV3</summary><p>'+recipe+'</p></details>')+
+ (ev3CabinetView==='lecture'?'':EV3Classroom.html(1,i+1,'practice'))+ev3LessonNav(1,i+1)+
  '<h3>3. Практика на поле</h3><nav id="missions" class="tools no-print" aria-label="Три задания недели"></nav><p><strong>Миссия '+(v+1)+'/3.</strong> '+mission+'</p><div class="sim"><section class="box"><h3>Поле запуска</h3><div class="map" id="map"></div>'+
  '<div class="legend"><span><strong>С</strong> старт</span><span><strong>⚑</strong> финиш</span><span><strong>×</strong> стена</span><span><strong>1, 2…</strong> метки</span><span><strong>■</strong> груз</span><span><strong>В</strong> выгрузка</span><span>красная клетка: метка цвета</span><span>тёмная дорожка: линия</span></div>'+
  '<details class="no-print"><summary>Текстовое описание поля</summary><p id="description"></p></details><p class="metrics"><span id="steptext"></span><span id="summary"></span></p><div id="status" class="status" role="status" aria-live="polite"></div></section>'+
@@ -789,7 +790,7 @@ function openWeek(i,v=0){
  byid('print').onclick=()=>{renderMap({x:0,y:0,h:0,visits:[],picked:[]});window.print();if(result)showCurrent(frame===result.hist.length-1);};
  byid('run').onclick=launch;byid('step').onclick=tick;
  byid('distance').onchange=byid('light').onchange=()=>{result=null;saveBlocks();};
- renderBlocks();resetBoard();catalogue();paintMissions();
+ renderBlocks();resetBoard();catalogue();paintMissions();EV3Classroom.mountAll(lesson);
 }
 window.addEventListener('hashchange',qs);catalogue();workshop();buildLibrary();initChallenges();initGarageReserve();qs();
 </script><script>(()=>{
@@ -903,9 +904,10 @@ function weekHTML(row,i){
  return '<details class="ev3-lesson" id="y'+year+'w'+n+'" data-week="'+n+'"><summary>'+String(n).padStart(2,'0')+' · '+eg(title)+' <span class="ev3-tick" data-ev3-tick="'+n+'"></span></summary>'+
   '<div class="ev3-strips"><a href="#garage-'+year+'-'+slot+'">Сборка: '+eg(g[3])+'</a><span class="ev3-pill">90 минут · 2 × 45</span></div>'+
   '<div class="ev3-steps"><div class="ev3-step"><strong>1 · 15 мин. Разбор.</strong> '+eg(theory)+'</div><div class="ev3-step"><strong>2 · 30 мин. Сборка и программа.</strong> '+eg(logic)+' Если модель уже собрана, проверь крепление, порты и исходное положение.</div><div class="ev3-step"><strong>3 · 35 мин. Практика.</strong> '+eg(task)+'</div><div class="ev3-step"><strong>4 · 10 мин. Приёмка.</strong> '+eg(check)+'</div></div>'+
+  (ev3CabinetView==='practice'?'':EV3Classroom.html(year,n,'lecture'))+(ev3CabinetView==='lecture'?'':EV3Classroom.html(year,n,'practice'))+ev3LessonNav(year,n)+
   '<p><strong>Для тех, кто готов раньше:</strong> '+eg(extra)+'</p><p class="ev3-paper"><strong>Без набора:</strong> нарисуй поле или схему узла; прогони логику на бумаге, укажи ожидаемый результат и один сбой. Бумажная проверка не заменяет замеры на роботе.</p>'+
   '<div class="ev3-book"><label>Журнал: замеры, результат и следующее изменение<textarea maxlength="1500" data-note placeholder="Например: 4 из 5 успешных запусков. В следующий раз меняем только порог.">'+eg(r.result||'')+'</textarea></label>'+
-  '<div class="ev3-strips"><button type="button" data-save>Записать до закрытия вкладки</button><button type="button" data-done aria-pressed="'+!!r.done+'">'+(r.done?'Снять отметку':'Отметить пройденным')+'</button><button type="button" data-print>Печать занятия</button><a href="#year-'+year+'-week-'+n+'">Ссылка на неделю '+n+'</a></div><small role="status" data-msg></small></div><div class="ev3-print-notes"></div></details>';
+  '<div class="ev3-strips"><button type="button" data-save>Записать для этого занятия</button><button type="button" data-done aria-pressed="'+!!r.done+'">'+(r.done?'Снять отметку':'Отметить пройденным')+'</button><button type="button" data-print>Печать занятия</button><a href="#year-'+year+'-week-'+n+'">Ссылка на неделю '+n+'</a></div><small role="status" data-msg></small></div><div class="ev3-print-notes"></div></details>';
 }
 function render(y){
  year=y;records=get(y);
@@ -968,6 +970,7 @@ function openRoute(scrollNow){
     const el=$('#ev3-mod-'+g[2]);if(el){$('#adv-filter').value='all';filter();target=el}
    }
   }else if(l){target=lab}
+  if(w&&w[2])EV3Classroom.mountAll(target);
   if(scrollNow&&!document.documentElement.dataset.cabinetView)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
  }else if(h==='#year-1'&&scrollNow){requestAnimationFrame(()=>$('.intro').scrollIntoView({block:'start'}));}
  else if(h==='#years'&&scrollNow){requestAnimationFrame(()=>years.scrollIntoView({block:'start'}));}
@@ -977,9 +980,10 @@ function clearPrint(){
  delete document.body.dataset.printWeek;
  all('.ev3-print-notes',mods).forEach(a=>a.textContent='');
 }
+adv.addEventListener('toggle',e=>{if(e.target.classList.contains('ev3-lesson')&&e.target.open)EV3Classroom.mountAll(e.target);},true);
 adv.addEventListener('change',e=>{if(e.target.id==='adv-filter')filter();if(e.target.id==='adv-test')updateLab();});
 adv.addEventListener('click',e=>{
- const button=e.target.closest('button');if(!button)return;
+ const button=e.target.closest('button');if(!button||button.closest('.cb-panel'))return;
  if(button.hasAttribute('data-answer')){
   const t=tests[year][Number($('#adv-test').value)];
   $('#adv-lab-results').textContent=Number(button.dataset.answer)===t[3]?'Верно. '+t[4]:'Пока нет. '+t[4];
@@ -999,7 +1003,7 @@ adv.addEventListener('click',e=>{
   rec.done=!rec.done;button.setAttribute('aria-pressed',String(rec.done));button.textContent=rec.done?'Снять отметку':'Отметить пройденным';
  }
  const ok=save();progress();
- stat.textContent=ok?'Записано до обновления или закрытия вкладки. Для копии нажми «Печать занятия».':'Не удалось добавить запись. Напечатай занятие, пока заметка видна.';
+ stat.textContent=ok?'Записано для текущего просмотра. Перед уходом сохрани копию через «Печать занятия».':'Не удалось добавить запись. Напечатай занятие, пока заметка видна.';
 });
 window.addEventListener('hashchange',()=>openRoute(true));
 window.addEventListener('afterprint',clearPrint);
