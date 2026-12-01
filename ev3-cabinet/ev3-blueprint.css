@@ -1,0 +1,74 @@
+/* EV3 Blueprint: ice-blue workbench, circuit traces, and red Technic-style rails. */
+@media screen {
+  html[data-ev3-theme] {background:#d9eef4;--ev3-metal:#132c3c;--ev3-surface:#f5fbfd;--ev3-accent:#b41c27}
+  html[data-ev3-theme]:not([data-cabinet-view]) body,
+  html[data-ev3-theme][data-focused][data-cabinet-view] body{
+   min-height:100svh;
+   background:
+    url(assets/ev3-blueprint-edge.svg) left top / clamp(145px,20vw,330px) auto repeat-y,
+    url(assets/ev3-blueprint-edge-right.svg) right top / clamp(145px,20vw,330px) auto repeat-y,
+    radial-gradient(ellipse at 50% 12%,#f5fcfe 0%,#e9f6fa 52%,#c9e4ed 100%);
+  }
+  html[data-ev3-theme="cabinet"] .shell{
+    width:calc(100% - clamp(42px,13vw,200px));max-width:1390px;
+    margin:clamp(13px,3.5vw,50px) auto;
+    border-color:#173747;border-radius:20px;
+    background:linear-gradient(115deg,#f7fcfebf,#edf8fbeb 59%,#e5f4f8e8);
+    box-shadow:0 0 0 4px #3560751a,0 18px 52px #23455630;
+  }
+  html[data-ev3-theme="cabinet"] .shell::before{
+    height:8px;
+    background:linear-gradient(135deg,#c31623 0 14%,#192e3c 14.4% 35%,#83a1ac 35.4% 89%,#c31623 89.4%);
+  }
+  html[data-ev3-theme="cabinet"] .top{border-bottom:1px solid #66899570}
+  html[data-ev3-theme="cabinet"] .gate h1{
+    color:#102d3a;text-shadow:2px 3px 0 #a7c9d4;
+    font-size:clamp(40px,6.2vw,93px);
+  }
+  html[data-ev3-theme="cabinet"] .gate figure{
+    position:relative;transform:none;align-self:center;padding:clamp(12px,2vw,23px);
+    border:2px solid #183948;border-radius:13px;overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg,#65889326 0 1px,transparent 1px 24px),
+      repeating-linear-gradient(90deg,#65889326 0 1px,transparent 1px 24px),
+      radial-gradient(ellipse at 50% 50%,#f5fcfd,#c5dfe8);
+    box-shadow:6px 7px 0 #526b79;
+  }
+  html[data-ev3-theme="cabinet"] .gate figure::before,
+  html[data-ev3-theme="cabinet"] .gate figure::after{
+    content:"";position:absolute;width:78px;height:26px;pointer-events:none;
+    background:radial-gradient(circle at 13px 10px,#db362f 0 4px,#99141c 4.3px 5px,transparent 5.3px) 0 0 / 23px 23px,
+      linear-gradient(150deg,#f33f31,#ac111d);border-bottom:2px solid #961626;
+  }
+  html[data-ev3-theme="cabinet"] .gate figure::before{inset:0 auto auto 0;clip-path:polygon(0 0,100% 0,70% 100%,0 100%)}
+  html[data-ev3-theme="cabinet"] .gate figure::after{inset:auto 0 0 auto;transform:rotate(180deg);clip-path:polygon(0 0,100% 0,70% 100%,0 100%)}
+  html[data-ev3-theme="cabinet"] .titlebar h1{background:linear-gradient(transparent 72%,#bbdbe5 72% 95%,transparent 95%)}
+  html[data-ev3-theme="garage"] main{
+    max-width:1180px;width:calc(100% - clamp(32px,12vw,175px));margin:clamp(12px,3vw,38px) auto;
+    background:#f5fbfded;border:1px solid #9bb7c3;border-top:6px solid #ad1b28;border-radius:16px;
+    box-shadow:0 12px 44px #17374726;
+  }
+  html[data-ev3-theme="garage"] .stage{
+    background:repeating-linear-gradient(0deg,#65889323 0 1px,transparent 1px 24px),
+      repeating-linear-gradient(90deg,#65889323 0 1px,transparent 1px 24px),radial-gradient(ellipse,#f9fdff,#c8e0e9);
+    border-color:#99b9c4;
+  }
+  html[data-ev3-theme="garage"] :is(.info,#catalog){background:#f7fcfd}
+  html[data-ev3-theme="course"][data-focused] :is(#lesson,.cabinet-week){
+    border-color:#779cae;border-top:5px solid #af1c28;border-radius:13px;
+    box-shadow:0 12px 35px #26576c2c;
+  }
+  html[data-ev3-theme="course"]:not([data-cabinet-view]) :is(.workbench,#advanced,#years,.intro){
+    background-color:#f4fbfdeb;
+  }
+  html[data-ev3-theme="course"][data-cabinet-view]:not([data-focused]){background:#fff}
+  @media(max-width:620px){
+   html[data-ev3-theme="cabinet"] .shell,html[data-ev3-theme="garage"] main{
+    width:calc(100% - 14px);margin:7px auto;border-radius:9px;border-width:1px;padding-inline:11px;
+   }
+   html[data-ev3-theme="cabinet"] .shell::before{height:5px}
+   html[data-ev3-theme="cabinet"] .gate figure{justify-self:center;width:min(100%,385px)}
+   html[data-ev3-theme="cabinet"] .gate h1{font-size:clamp(37px,10vw,59px)}
+   html[data-ev3-theme="garage"] main{border-top-width:5px}
+  }
+}

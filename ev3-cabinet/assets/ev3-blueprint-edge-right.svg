@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 960" fill="none">
+<defs>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+  <path d="M36 0H0v36" stroke="#61899a" stroke-opacity=".16"/>
+  <circle cx="0" cy="0" r="1.6" fill="#50798b" opacity=".35"/>
+ </pattern>
+ <linearGradient id="red" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ff322e"/><stop offset=".5" stop-color="#dc171a"/><stop offset="1" stop-color="#9a121e"/></linearGradient>
+ <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#526b74"/><stop offset="1" stop-color="#132d3b"/></linearGradient>
+ <g id="bolt"><circle r="9.4" fill="#912223" opacity=".68"/><circle cy="-1" r="7.6" fill="#db2227" stroke="#a51218" stroke-width="1.1"/><path d="M-6-1a6 6 0 0 1 9-5" stroke="#ff7574" stroke-width="1.05"/></g>
+ <g id="gear"><polygon points="44.0,0.0 43.9,2.6 50.8,4.4 49.2,13.3 42.2,12.6 41.2,15.6 40.7,16.8 39.6,19.2 45.3,23.5 40.4,31.1 34.1,27.8 32.1,30.1 31.1,31.1 29.2,32.9 32.8,39.0 25.4,44.2 20.9,38.7 18.1,40.1 16.8,40.7 14.4,41.6 15.4,48.6 6.6,50.6 4.5,43.8 1.4,44.0 0.0,44.0 -2.6,43.9 -4.4,50.8 -13.3,49.2 -12.6,42.2 -15.6,41.2 -16.8,40.7 -19.2,39.6 -23.5,45.3 -31.1,40.4 -27.8,34.1 -30.1,32.1 -31.1,31.1 -32.9,29.2 -39.0,32.8 -44.2,25.4 -38.7,20.9 -40.1,18.1 -40.7,16.8 -41.6,14.4 -48.6,15.4 -50.6,6.6 -43.8,4.5 -44.0,1.4 -44.0,0.0 -43.9,-2.6 -50.8,-4.4 -49.2,-13.3 -42.2,-12.6 -41.2,-15.6 -40.7,-16.8 -39.6,-19.2 -45.3,-23.5 -40.4,-31.1 -34.1,-27.8 -32.1,-30.1 -31.1,-31.1 -29.2,-32.9 -32.8,-39.0 -25.4,-44.2 -20.9,-38.7 -18.1,-40.1 -16.8,-40.7 -14.4,-41.6 -15.4,-48.6 -6.6,-50.6 -4.5,-43.8 -1.4,-44.0 -0.0,-44.0 2.6,-43.9 4.4,-50.8 13.3,-49.2 12.6,-42.2 15.6,-41.2 16.8,-40.7 19.2,-39.6 23.5,-45.3 31.1,-40.4 27.8,-34.1 30.1,-32.1 31.1,-31.1 32.9,-29.2 39.0,-32.8 44.2,-25.4 38.7,-20.9 40.1,-18.1 40.7,-16.8 41.6,-14.4 48.6,-15.4 50.6,-6.6 43.8,-4.5 44.0,-1.4" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8"/><circle r="34" stroke="currentColor" stroke-width="1.6"/><path d="M0-34V34M-34 0h68M-24-24l48 48m0-48-48 48" stroke="currentColor" stroke-width="3.5"/><circle r="13" fill="#cfe5eb" stroke="currentColor" stroke-width="2"/><path d="M-4-9h8v5h5v8H4v5h-8V4h-5v-8h5z" fill="currentColor"/></g>
+</defs>
+<g transform="translate(320 0) scale(-1 1)"><path d="M0 0h320v960H0z" fill="url(#grid)" opacity=".75"/>
+<g stroke="#537885" stroke-width="1.6" opacity=".65">
+ <path d="M0 201h36l53-53h53l40-41h70M0 218h53l59-59h45l44-44h88M0 340h67l46-46h92M0 357h92l40-40h49M0 598h81l39 39h95M0 774h56l62-62h51l57-57h81M0 790h78l65-65h41l20-20h79M0 859h82l52-52h64"/>
+ <path d="M72 0v50l23 23v21m30-94v46l27 27v26M161 960v-51l44-44v-31m-72 126v-73l22-22"/>
+ <g fill="#537885"><circle cx="252" cy="107" r="3"/><circle cx="289" cy="115" r="3"/><circle cx="205" cy="294" r="3"/><circle cx="181" cy="317" r="3"/><circle cx="215" cy="637" r="3"/><circle cx="307" cy="655" r="3"/><circle cx="282" cy="705" r="3"/><circle cx="198" cy="807" r="3"/></g>
+</g>
+<g opacity=".79">
+ <use href="#gear" transform="translate(72 461) rotate(7) scale(1.04)" color="#4a6670"/>
+ <use href="#gear" transform="translate(139 517) rotate(-15) scale(.61)" color="#ba1c25"/>
+ <use href="#gear" transform="translate(52 547) rotate(20) scale(.62)" color="#527c8a"/>
+ <use href="#gear" transform="translate(104 870) rotate(8) scale(.58)" color="#557783"/>
+</g>
+<path d="M0 0h187l-31 31H55L0 85Z M0 225l33 33v94L0 385Z M0 665l43 43v135L0 886Z" fill="url(#red)" stroke="#961722" stroke-width="2"/>
+<path d="M0 3h113l-14 15H46L0 63ZM0 239l21 21v74L0 355Z" fill="#f64640" opacity=".59"/>
+<path d="M0 74l43-43h110M0 391l34-34v-88M0 892l47-46V724" stroke="#152e38" stroke-width="4" opacity=".75"/>
+<path d="M0 103l16-17v63L0 165zM0 173l16-17v14L0 186zM0 594l18 17v49L0 642zM0 907l20-20 53 53h64l20 20H0zM172 32l35-32h96l-32 32z" fill="url(#metal)"/>
+<g><use href="#bolt" x="119" y="16"/><use href="#bolt" x="145" y="16"/><use href="#bolt" x="13" y="267"/><use href="#bolt" x="13" y="291"/><use href="#bolt" x="13" y="315"/><use href="#bolt" x="15" y="722"/><use href="#bolt" x="15" y="747"/><use href="#bolt" x="15" y="772"/><use href="#bolt" x="15" y="797"/></g>
+</g></svg>

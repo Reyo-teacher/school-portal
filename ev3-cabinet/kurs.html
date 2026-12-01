@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LEGO EV3 · Три года робототехники</title>
+<html lang="ru" data-ev3-theme="course"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LEGO EV3 · Три года робототехники</title>
 <style>
 :root{color-scheme:light;--ink:#151c26;--muted:#4b5968;--dark:#151c26;--green:#aa2735;--paper:#edf2f7;--line:#c3cdd9;--accent:#ff9aa3}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);font:16px/1.55 system-ui,sans-serif;color:var(--ink)}button,a,input,select{font:inherit}button{cursor:pointer}a{color:#a02131;text-underline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #aa2735;outline-offset:3px}header,.intro{background:var(--dark);color:white}header{border-bottom:1px solid #414d5c}header>div{max-width:1160px;margin:auto;display:flex;justify-content:space-between;gap:12px;padding:11px 24px;font-size:.85rem;letter-spacing:.06em}header a,.intro a{color:#fff}main{max-width:1160px;margin:auto;padding:22px 24px}.intro{padding:40px 24px}.intro>div{max-width:1112px;margin:auto}.tag{display:inline-block;color:var(--accent);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}.intro .base-hero-title{font-size:clamp(2rem,5vw,3.9rem);margin:.2em 0;letter-spacing:-.05em;line-height:1.04}.intro p{color:#e5eaf0;margin:.7em 0 0;max-width:725px}
@@ -312,7 +312,7 @@ function ev3LessonNav(y,w){
   :'<a href="'+home('lecture')+'">← К списку лекций</a>'+(next?'<a class="cb-next" href="'+next+'">'+(w<34?'Следующая лекция →':'Лекция следующего года →')+'</a>':''))
   +'</nav>';
 }
-const EV3CourseStorage=(()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};})();</script></head><body>
+const EV3CourseStorage=(()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};})();</script><link rel="stylesheet" href="ev3-blueprint.css?v=1"></head><body>
 <header><div><a class="home-button" href="../"><span aria-hidden="true">⌂</span> На главную</a><nav aria-label="Навигация раздела"><a href="#years">Три года</a><span id="ev3-basic-links"><a href="#catalog">Маршрут</a> <a href="#workshop">Мастерская</a></span><span id="ev3-advanced-links" hidden></span><button hidden type="button" id="motion-toggle" aria-pressed="false">Пауза анимации</button></nav></div></header>
 <section id="years" aria-labelledby="years-title">
  <div class="ev3-unit">EV3 LAB / ПРОГРАММА КРУЖКА</div>
