@@ -37,23 +37,23 @@ window.mountPractice = function mountPractice(lesson) {
         f.options.forEach((label,i)=>input.append(new Option(label, String(i+1))));
       } else {
         input.type="text"; input.maxLength=f.mode==="number" ? 8 : 100;
-        input.inputMode=f.mode==="number" ? "numeric" : "text";
+        input.inputMode=["number","placePattern","placeSum"].includes(f.mode) ? "numeric" : "text";
         input.autocomplete="off"; input.spellcheck=false;
         if(f.placeholder) input.placeholder=f.placeholder;
       }
       const feedback=node("span","","feedback"); feedback.id=f.id+"-feedback";
       input.setAttribute("aria-describedby", feedback.id);
       box.append(lbl,input);
-      if(f.mode==="roman") {
+      if(["roman","placeSum"].includes(f.mode)) {
         const pad=node("div","","roman-pad");
-        pad.setAttribute("role","group");pad.setAttribute("aria-label","Римские цифры");
-        for(const icon of ["I","V","X","⌫"]) {
+        pad.setAttribute("role","group");pad.setAttribute("aria-label",f.mode==="roman" ? "Римские цифры" : "Знаки для записи суммы");
+        for(const icon of f.mode==="roman" ? ["I","V","X","⌫"] : ["+","⌫"]) {
           const key=node("button",icon);key.type="button";
           key.setAttribute("aria-label", icon==="⌫" ? "Стереть последний знак" : "Добавить "+icon);
           key.addEventListener("click",()=>{
             if(input.disabled)return;
-            input.value=icon==="⌫" ? input.value.slice(0,-1) : (input.value+icon).slice(0,12);
-            input.focus({preventScroll:true});
+            input.value=icon==="⌫" ? input.value.slice(0,-1) : (input.value+icon).slice(0,f.mode==="roman"?12:100);
+            if(f.mode==="roman")input.focus({preventScroll:true});
             input.dispatchEvent(new Event("input",{bubbles:true}));
           });
           pad.append(key);
@@ -111,7 +111,21 @@ window.mountPractice = function mountPractice(lesson) {
   function matches(f) {
     const v=normalize(f.input.value.trim());
     if(f.mode==="roman") return v.replace(/х/g,"x")===normalize(f.answer);
-    return f.mode==="number" ? /^\d+$/.test(v) && Number(v)===Number(f.answer) :
+    if(f.mode==="placePattern") {
+      const k=Number(v.replace(/\s/g,""));
+      return /^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(v) && k>=10 && k<10000 && Math.floor(k/10)%10===f.tens && Math.floor(k/100)%10===f.hundreds;
+    }
+    if(f.mode==="placeSum"){
+      const ref=f.ref?fields.get(f.ref):null;
+      if(ref&&!matches(ref))return false;
+      const k=ref?Number(ref.input.value.replace(/\s/g,"")):f.number;
+      const terms=v.replace(/\s/g,"");
+      if(!/^\d+(?:\+\d+)*$/.test(terms))return false;
+      const actual=terms.split("+").map(Number).sort((a,b)=>a-b);
+      const expected=[...String(k)].reverse().map((x,i)=>Number(x)*10**i).filter(Boolean).sort((a,b)=>a-b);
+      return actual.length===expected.length && actual.every((x,i)=>x===expected[i]);
+    }
+    return f.mode==="number" ? /^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(v) && [].concat(f.answer).some(a=>Number(v.replace(/\s/g,""))===Number(a)) :
       [].concat(f.answer).some(a=>normalize(a)===v);
   }
   form.addEventListener("input",e=>{if(fields.has(e.target.id)) clear(fields.get(e.target.id));markStale();});
