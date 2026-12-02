@@ -22,6 +22,11 @@ window.mountPractice = function mountPractice(lesson) {
     card.append(node("h3", t.title));
     if(t.body) card.append(node("p", t.body, t.hint ? "hint" : ""));
     if(t.visual) card.append(tokenRow(...t.visual));
+    if(t.model) {
+      const model=node("ul","","visual-model");
+      t.model.forEach(item=>model.append(node("li",item)));
+      card.append(model);
+    }
     for(const f of t.fields || []) {
       const box = node("div", "", "field");
       if(f.visual) box.append(tokenRow(...f.visual));
@@ -38,7 +43,24 @@ window.mountPractice = function mountPractice(lesson) {
       }
       const feedback=node("span","","feedback"); feedback.id=f.id+"-feedback";
       input.setAttribute("aria-describedby", feedback.id);
-      box.append(lbl,input,feedback);card.append(box);
+      box.append(lbl,input);
+      if(f.mode==="roman") {
+        const pad=node("div","","roman-pad");
+        pad.setAttribute("role","group");pad.setAttribute("aria-label","Римские цифры");
+        for(const icon of ["I","V","X","⌫"]) {
+          const key=node("button",icon);key.type="button";
+          key.setAttribute("aria-label", icon==="⌫" ? "Стереть последний знак" : "Добавить "+icon);
+          key.addEventListener("click",()=>{
+            if(input.disabled)return;
+            input.value=icon==="⌫" ? input.value.slice(0,-1) : (input.value+icon).slice(0,12);
+            input.focus({preventScroll:true});
+            input.dispatchEvent(new Event("input",{bubbles:true}));
+          });
+          pad.append(key);
+        }
+        box.append(pad);
+      }
+      box.append(feedback);card.append(box);
       fields.set(f.id,{...f,input,feedback,choice});
     }
     parent.append(card);
@@ -88,6 +110,7 @@ window.mountPractice = function mountPractice(lesson) {
   }
   function matches(f) {
     const v=normalize(f.input.value.trim());
+    if(f.mode==="roman") return v.replace(/х/g,"x")===normalize(f.answer);
     return f.mode==="number" ? /^\d+$/.test(v) && Number(v)===Number(f.answer) :
       [].concat(f.answer).some(a=>normalize(a)===v);
   }
