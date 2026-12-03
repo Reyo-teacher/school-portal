@@ -312,7 +312,7 @@
   const chosen=new Set(),targets=new Set(spec.dataset.targets.split(",").map(Number)),n=targets.size;
   board.append(element("b","plate",spec.dataset.prompt||"Найди все нужные плитки"),tiles);
   items.forEach((sym,i)=>{
-   const b=tile(sym);b.setAttribute("aria-label",targets.has(i)?(spec.dataset.targetLabel||"Плитка")+" "+sym:(spec.dataset.decoyLabel||"Плитка "+sym));b.setAttribute("aria-pressed","false");tiles.append(b);
+   const b=tile(sym);b.setAttribute("aria-label",(spec.dataset.targetLabel||"Плитка")+" "+sym);b.setAttribute("aria-pressed","false");tiles.append(b);
    b.addEventListener("click",()=>{
     if(!targets.has(i)){badAction(id,spec.dataset.decoyText||"Здесь другая плитка. "+D.fields[id].hints[0]);return;}
     chosen.add(i);b.setAttribute("aria-pressed","true");b.disabled=true;
@@ -320,7 +320,7 @@
     engineFeedback(id,"Отмечено: "+chosen.size+". Поищи ещё.","ok");
    });
   });
-  spot.replaceChildren(board);
+  spot.append(board);
  }
  for(const box of qa("[data-order]")){
   const id=box.dataset.field, pool=JSON.parse(box.dataset.order), want=JSON.parse(box.dataset.answerPieces);
@@ -380,6 +380,19 @@
    frame=requestAnimationFrame(tick);
   };
  }
+ for(const dial of qa("[data-count-dial]")){
+  const values=dial.dataset.countDial.split("|"), c=q("input",dial), o=q("output",dial), svg=q("svg.ordinal-scene",dial.closest("article"));
+  const move=pinMover(svg,26+(420/values.length-7)/2,26+(values.length-1)*420/values.length+(420/values.length-7)/2);
+  function show(){
+   const i=Number(c.value);
+   move(i/(values.length-1));
+   const description=i===0 ? "Старт: "+values[0] : values[i-1]+" "+dial.dataset.step+" = "+values[i];
+   c.setAttribute("aria-valuetext",description);
+   o.textContent=description;
+  }
+  c.addEventListener("input",show);show();
+ }
+
  const passed=new Set();
  const setFeedback=(host,msg,state="")=>{const p=q(".lecture-response",host);p.hidden=false;p.textContent=msg;p.dataset.state=state;};
  for(const host of qa("[data-probe]")){

@@ -414,3 +414,23 @@
 }
 
 :root{--chapter-accent:#19734B;--team-accent:#AB3D35;--brass:#FFD154}
+@media screen{
+ .js .v3slide .scene[data-scene=trail] { background:linear-gradient(0deg,#214136 0 25%,#2b5547 25% 36%,#364c71 37% 63%,#4b6596 64% 100%); }
+ .js .v3slide .scene[data-scene=pantry],.js .exercise-scene[data-scene=pantry]{background:repeating-linear-gradient(90deg,#415c47 0 52px,#496b52 52px 54px);}
+ .js .v3slide .scene[data-scene=trail] .ordinal-scene{width:100%;height:110px;}
+ .sport-demo { display:grid;gap:4px;font-weight:750;background:#e4f7e7;padding:5px 12px;border:1px solid #80a997;border-radius:10px;color:#243a50; }
+ .sport-demo label { display:grid; }
+ .sport-demo input { min-height:44px;width:100%;accent-color:#1c654c; }
+ .sport-demo output { font-variant-numeric:tabular-nums; }
+ .rule-corner { margin-top:4px; padding:5px 9px; background:#fff0d2; color:#202f47; border-radius:9px; }
+}
+@media print{
+ #printroot .paper-model svg,#printroot .sheet.memo .ordinal-scene { height:13mm;width:100%; }
+ #printroot .paper-model .chip-groups .chips { color:#17374e;background:white; }
+ #printroot .paper-model .chip-groups .chips b { color:#17374e; }
+ #printroot .paper-model .chip-groups .chips i {border:1px solid #294358;}
+ #printroot .work .paper-model{max-width:105mm;}
+ #printroot .paper-task h3 {margin:1mm 0}
+ #printroot .paper-task li {margin:1mm 0 2mm}
+ #printroot .sheet .paper-task {margin:2mm 0;padding:2mm}
+}

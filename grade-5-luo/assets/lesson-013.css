@@ -429,3 +429,23 @@
  .sheet .column-row.bottom-row{border-top:1px solid #3a655b;}
  .sheet .column-row .empty-digit{border:1px dashed #377264;margin:1mm 0.6mm 0;}
 }
+
+/* A4 memo: place each worked column beside its explanation, not below it. */
+@media print {
+ .sheet.memo .paper-task {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:5mm;
+  align-items:start;
+ }
+ .sheet.memo .paper-task h3,.sheet.memo .paper-task p {grid-column:1;}
+ .sheet.memo .paper-task h3 {margin:0 0 1mm;}
+ .sheet.memo .paper-task p {margin:0 0 1mm;}
+ .sheet.memo .paper-task p:last-of-type {margin-bottom:0;}
+ .sheet.memo .paper-task .column-math {
+  grid-column:2;
+  grid-row:1 / 4;
+  align-self:center;
+  margin:0;
+ }
+}
