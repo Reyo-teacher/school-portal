@@ -426,3 +426,16 @@
  .sheet .case-notes{gap:2px;align-items:start;}
  .sheet .case-notes>span{border-color:#819a9b;color:#183c49;background:#fff;font:800 13pt/1.12 sans-serif;padding:1mm 2mm}
 }
+
+
+/* The answer well is part of the numeric model, not a duplicate row. */
+.js .rail-flow:has(.order-well){flex-wrap:nowrap;}
+.js .rail-flow .order-well,.js .equation-slots .order-well{font-size:1rem;min-width:44px;padding:0 3px;vertical-align:middle;}
+.js .equation-slots .order-well{margin-inline:2px;}
+.js .order-well:focus-visible{outline:3px solid #fff2a9;outline-offset:2px;}
+@media(max-width:480px){
+ .js .exercise-scene[data-scene=trail]:has([data-prop-for]:not([hidden]) .order-board){flex-wrap:wrap;align-content:center;}
+ .js .exercise-scene[data-scene=trail]:has([data-prop-for]:not([hidden]) .order-board) .props{width:100%;}
+ .js .exercise-scene[data-scene=trail]:has([data-prop-for]:not([hidden]) .order-board) .panda{--s:68px;}
+ .js .rail-flow:has(.order-well) .rail-number{padding-inline:4px;}
+}

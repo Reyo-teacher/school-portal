@@ -323,23 +323,54 @@
   spot.replaceChildren(board);
  }
  for(const spec of qa("[data-order]")){
-  const id=spec.dataset.field, spot=propFor(id), opts=JSON.parse(spec.dataset.order), keys=JSON.parse(spec.dataset.orderKey), help=JSON.parse(spec.dataset.orderHelp);
-  const board=element("div","sort-board order-board"), items=element("div","station-tiles"), slots=element("div","order-slots");
-  board.append(items,slots);let selected=-1,filled=0;const consumed=new Set(),values=new Map();
-  const tiles=opts.map((v,i)=>{const b=tile(String(v));b.setAttribute("aria-pressed","false");items.append(b);
-   b.addEventListener("click",()=>{if(consumed.has(i))return;selected=i;sync();});return b;});
-  const wells=keys.map((_,i)=>{const b=tile(keys.length===1?"Вставить знак":"Пропуск "+(i+1),"order-well");slots.append(b);
+  const id=spec.dataset.field,spot=propFor(id),opts=JSON.parse(spec.dataset.order),keys=JSON.parse(spec.dataset.orderKey),help=JSON.parse(spec.dataset.orderHelp);
+  const gaps=qa("[data-order-gap]",spot),inline=gaps.length===keys.length;
+  const board=element("div","sort-board order-board"),items=element("div","station-tiles"),slots=element("div","order-slots");
+  const names={"<":"меньше","=":"равно",">":"больше"};
+  spot.append(board);board.append(items);
+  if(!inline)board.append(slots);
+  items.setAttribute("aria-label","Плитки для пропусков");
+  let selected=null,drag=null,ignore=false;
+  const used=new Set(),values=new Map();
+  const tiles=opts.map((v,i)=>{
+   const b=tile(String(v));b.setAttribute("aria-pressed","false");if(names[v])b.setAttribute("aria-label",names[v]);items.append(b);
+   b.addEventListener("click",()=>{if(used.has(i))return;selected=selected===i?null:i;sync();});
+   b.addEventListener("pointerdown",e=>{ignore=false;drag={i,x:e.clientX,y:e.clientY,pointer:e.pointerId};});
+   return b;
+  });
+  const wells=keys.map((_,i)=>{
+   const label=(keys.length===1?"Вставить знак":"Пропуск "+(i+1));
+   const b=tile(inline?"□":label,"order-well");b.setAttribute("aria-label",label);b.dataset.well=i;
+   if(inline)gaps[i].replaceWith(b);else slots.append(b);
    b.addEventListener("click",()=>{
     if(values.has(i))return;
-    if(selected<0){engineFeedback(id,"Сначала выбери карточку.","");return;}
-    if(String(opts[selected])!==String(keys[i])){badAction(id,"Попробуй ещё. "+help[i]);return;}
-    values.set(i,opts[selected]);consumed.add(selected);filled++;selected=-1;sync();
-    if(filled===keys.length){decide(id,spec.dataset.success);return;}
-    engineFeedback(id,"✓ Этот пропуск заполнен. Остался ещё один.","ok");
-   });return b;});
-  function sync(){tiles.forEach((b,i)=>{b.disabled=consumed.has(i);b.setAttribute("aria-pressed",String(i===selected));});
-   wells.forEach((b,i)=>{if(values.has(i)){b.textContent=String(values.get(i));b.disabled=true;}});}
-  spot.append(board);sync();
+    if(selected===null){engineFeedback(id,"Сначала выбери плитку.","");return;}
+    put(selected,i);
+   });return b;
+  });
+  function sync(){
+   tiles.forEach((b,i)=>{b.disabled=used.has(i);b.setAttribute("aria-pressed",String(i===selected));});
+   wells.forEach((b,i)=>{if(values.has(i)){const v=values.get(i);b.textContent=String(v);b.setAttribute("aria-label","Вставлено: "+(names[v]||v));b.disabled=true;}});
+  }
+  function put(i,j){
+   if(values.has(j)||used.has(i))return;
+   if(String(opts[i])!==String(keys[j])){badAction(id,"Попробуй ещё. "+help[j]);return;}
+   values.set(j,opts[i]);used.add(i);selected=null;sync();
+   if(values.size===keys.length){
+    decide(id,spec.dataset.success);q("[data-next]",by(stage))?.focus({preventScroll:true});return;
+   }
+   engineFeedback(id,"✓ Пропуск заполнен. Остался ещё один.","ok");
+   tiles.find(b=>!b.disabled)?.focus({preventScroll:true});
+  }
+  spot.addEventListener("pointerup",e=>{
+   const a=drag;drag=null;if(!a||a.pointer!==e.pointerId||Math.hypot(e.clientX-a.x,e.clientY-a.y)<14)return;
+   const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-well]");
+   if(!target||!spot.contains(target))return;
+   ignore=true;selected=a.i;sync();put(a.i,Number(target.dataset.well));
+  });
+  spot.addEventListener("pointercancel",()=>{drag=null;});
+  spot.addEventListener("click",e=>{if(!ignore)return;ignore=false;if(e.detail===0)return;e.preventDefault();e.stopPropagation();},true);
+  sync();
  }
 
  function pinMover(svg,left,right){
