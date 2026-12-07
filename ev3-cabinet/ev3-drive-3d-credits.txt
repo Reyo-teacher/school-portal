@@ -93,6 +93,10 @@ LXF: https://drive.google.com/file/d/1mVv-AOivI1LjssZaurJHs3M5SQ8A3pX6/view
 PDF: https://drive.google.com/file/d/1dWHqBB2wFu4OZ5SuntlxwTbeMkkS2PrI/view
 Автор инструкции: Александр Ившин, Robo-wiki.ru, 2020. Цифровой вид захвата восстановлен по шагам 1–9; открытое положение, без анимации механизма.
 
+Двухпальцевый захват · № 262
+PDF: https://drive.google.com/file/d/1BvWSxBugDl21UfHcwvjNZe6W-Fyj0kPL/view
+Автор инструкции: Александр Ившин, Robo-wiki.ru, 2020. Цифровая реконструкция по шагам 1–10. Обзор показывает сборку в открытом положении.
+
 АВТОРЫ ГЕОМЕТРИИ ДЕТАЛЕЙ
 p/1-16chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 p/1-16cyli.dat | Author: Marc Klein [marckl] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
