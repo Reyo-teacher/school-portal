@@ -720,3 +720,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Реконструкция по инструкции: Александр Ившин, Robo-wiki.ru, 2020.
 Инструкция: https://drive.google.com/file/d/12oDglTep9nCUU6gdqZi4Pg3NOsQ5ox5x/view
 Атрибуция деталей: assets/drive360/dvuhpaltsevyi-zahvat-258-credits.txt
+
+Ходовая тележка · № 40
+Независимая реконструкция по инструкции LEGO Education: Robot Educator Driving Base, 46 страниц.
+Инструкция: https://drive.google.com/file/d/1cZo2HqD3g2b4UnLu8ZbbKYdeHdvA8Eio/view
+Атрибуция деталей: assets/drive360/khodovaya-telezhka-40-credits.txt
