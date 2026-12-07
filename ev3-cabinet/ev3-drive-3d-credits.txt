@@ -715,3 +715,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Реконструкция по инструкции: Александр Ившин, Robo-wiki.ru, 2020.
 Инструкция: https://drive.google.com/file/d/1wozSkgJ1-gZTS8ExCGOnYh3nHIDJzuwZ/view
 Атрибуция деталей: assets/drive360/dvuhpaltsevyi-zahvat-261-credits.txt
+
+Двухпальцевый захват · № 258
+Реконструкция по инструкции: Александр Ившин, Robo-wiki.ru, 2020.
+Инструкция: https://drive.google.com/file/d/12oDglTep9nCUU6gdqZi4Pg3NOsQ5ox5x/view
+Атрибуция деталей: assets/drive360/dvuhpaltsevyi-zahvat-258-credits.txt
