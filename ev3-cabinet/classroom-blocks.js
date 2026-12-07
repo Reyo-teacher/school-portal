@@ -188,11 +188,14 @@ const cmp=(a,b)=>{
  return '';
 };
 function model(seq,data){
- const log=[];let running=false,ports=false,time=0,state=0,tally=0,xpos=0,error=0,correction=0,halt=false,shown='',reads=0,lightReads=0;
+ const log=[];let x2=0,y2=0,a2=0,driveSpeed=25,driveKind='';
+ const move2=(dist,angle=0)=>{const rad=(a2+angle/2)*Math.PI/180;x2+=Math.cos(rad)*dist;y2+=Math.sin(rad)*dist;a2+=angle;};
+ const elapsed2=seconds=>{if(driveKind==='go')move2(seconds*driveSpeed/50);if(driveKind==='gr')move2(0,seconds*driveSpeed*3);};
+ let running=false,ports=false,time=0,state=0,tally=0,xpos=0,error=0,correction=0,halt=false,shown='',reads=0,lightReads=0;
  const lightValue=()=>lightReads++&&data.lightAfter!=null?data.lightAfter:data.light??62;
  const distance=()=>data.distSeq?.[Math.min(reads++,data.distSeq.length-1)]??data.dist??32;
  const val=x=>String(x).replace('.',',');
- const status=(label,txt)=>{if(log.length<200)log.push({label,txt});else halt=true;};
+ const status=(label,txt)=>{if(log.length<200)log.push({label,txt,pose:{x:x2,y:y2,a:a2},speed:driveSpeed});else halt=true;};
  function run(xs){
   for(const x of xs){
    if(halt)break;
@@ -205,15 +208,21 @@ function model(seq,data){
     case 'start': status(label,'Пуск.');break;
     case 'ports': ports=true;status(label,'Соединяем управление левым и правым приводом.');break;
     case 'hold': status(label,'Выбрано удержание после остановки.');break;
-    case 'speed': case 'ms': status(label,'Скорость: '+val(v)+'%.');break;
+    case 'speed': driveSpeed=v;
+    case 'ms': status(label,'Скорость: '+val(v)+'%.');break;
     case 'f': case 'b': case 'r': case 'l': case 'sr': case 'sl': case 'go': case 'gr': case 'steer':
      if(!ports){status(label,'Сначала задай пару моторов движения B и C.');halt=true;break;}
-     running=x.id==='go'||x.id==='gr';status(label,running?'Движение началось; следующий блок выполнится сразу.':(x.id==='steer'?'Руление '+val(correction)+', ':'')+'Движение на '+val(v)+' оборота; ограниченный ход закончен.');break;
-    case 'stop':running=false;status(label,'Привод остановлен.');break;
+     running=x.id==='go'||x.id==='gr';
+     driveKind=running?x.id:'';
+     if(x.id==='f'||x.id==='b')move2(x.id==='f'?v:-v);
+     if(x.id==='r'||x.id==='l')move2(0,(x.id==='r'?1:-1)*v*180);
+     if(x.id==='sr'||x.id==='sl'||x.id==='steer')move2(v,(x.id==='sr'?30:x.id==='sl'?-30:correction)*v*1.8);
+     status(label,running?'Движение началось; следующий блок выполнится сразу.':(x.id==='steer'?'Руление '+val(correction)+', ':'')+'Движение на '+val(v)+' оборота; ограниченный ход закончен.');break;
+    case 'stop':running=false;driveKind='';status(label,'Привод остановлен.');break;
     case 'm':case 'mr':status(label,'Пробный ход A: '+val(v)+'°.');break;
     case 'mx':status(label,'Мотор A остановлен.');break;
     case 'beep':status(label,'Сработал сигнал.');break;
-    case 'wait':time+=v;status(label,'Условная пауза: '+val(v)+' с.');break;
+    case 'wait':time+=v;elapsed2(v);status(label,'Условная пауза: '+val(v)+' с.');break;
     case 'press':case 'release':case 'far':case 'angle':case 'both':{
      if(x.id==='press')yes=Boolean(data.touch);
      if(x.id==='release')yes=true;
@@ -221,7 +230,7 @@ function model(seq,data){
      if(x.id==='angle')yes=(data.gyro??0)>v;
      if(x.id==='both'){time=data.time??1;yes=Boolean(data.touch)||time>v;}
      if(!yes){status(label,'Условие пока не выполнено; цепочка ждёт. '+(running?'Движение ещё включено. Это причина добавить ограничение времени на EV3.':''));halt=true;}
-     else status(label,'Условие выполнено; продолжаем.');
+     else {if(x.id==='angle'&&driveKind==='gr')move2(0,data.gyro??v);else if(running)elapsed2(Math.min(3,data.time??1));status(label,'Условие выполнено; продолжаем.');}
      break;
     }
     case 'rep': for(let j=1;j<=v&&!halt;j++){status(label,'Повтор '+j+' из '+v+'.');run(x.a||[]);}break;
@@ -319,7 +328,63 @@ function addLectureBackLink(root,y,week){
  link.dataset.ev3LectureBack='';
  nav.prepend(link);
 }
+Object.assign(DECKS,{
+ 4:[
+ ['Миссия','Найди первую неверную команду','На сетке обе программы начинают в одной клетке, нос направлен вправо. Поставь фишку на старт. После каждого блока отмечай клетку и направление носа.','order-grid'],
+ ['Подготовка','Клетка и направление — разные данные','Поворот на месте меняет стрелку, но не клетку. Попроси партнёра показывать пальцем вперёд от носа после каждого поворота.','order-grid'],
+ ['Прогноз','Сравни два вторых блока','Вариант А: вперёд → вправо → вперёд. Вариант Б: вперёд → влево → вперёд. Предскажи, когда различится направление, а когда различатся клетки.','blocks',[['f',.5],['r',.5],['f',1]]],
+ ['Разбор','Сначала меняется направление','После команды 2 обе фишки в одной клетке. Но одна смотрит вниз, другая вверх. После команды 3 фишки впервые попадут в разные клетки.','order-grid'],
+ ['Проверка','Измени один блок и повтори тест','Замени только команду 2. С той же стартовой клетки снова проверь фишку после 2-й и 3-й команды. Не меняй длину отрезков и остальные повороты.','blocks',[['f',.5],['l',.5],['f',1]]],
+ ['На настоящем EV3','Проверь разворот на своей базе','На сетке поворот задан как 90°. В EV3 Classroom обороты относятся к колёсам. Для нужного угла сделай пробный поворот по метке.','base'],
+ ['Запись пары','Зафиксируй первый сбой','Запиши: «В команде __ изменилось направление; в команде __ впервые изменилась клетка». Затем по плану задания собери свою полную цепочку.','order-grid'],
+ ['Самопроверка','Когда впервые различаются клетки?','Даны две цепочки. В обеих команды 1 и 3 — «вперёд», но команда 2 в одной «вправо», а в другой «влево».','quiz',['После команды 3.','Сразу после поворота.','Никогда.'],0,'Поворот на месте меняет направление, но не переносит фишку.']
+ ],
+ 5:[
+ ['Миссия','Сократи квадрат до одного повторяемого шага','Разложи квадрат из четырёх бумажных полос. До запуска покажи, какая пара действий повторяется на каждой стороне.','square-grid'],
+ ['Приготовь робота','Проверь сторону и угол отдельно','На сетке сторона — одна клетка, а поворот — ровно 90°. На настоящей базе сначала подбери прямой ход и поворот по меткам. Не переносите настройку с другой базы вслепую.','base'],
+ ['Конструктор','Вставь оба блока внутрь цикла','В оранжевом блоке «повторить» поставь 4. Внутри: вперёд и поворот. Эти два блока образуют тело цикла и выполняются в каждой итерации.','blocks',[['rep',4,[['f',1],['r',.5]]],['stop']]],
+ ['Снаружи','Остановка только после четырёх сторон','Розовый блок «остановить движение» расположен под циклом, вне оранжевой рамки. Поэтому он применяется один раз после четвёртого поворота.','blocks',[['rep',4,[['f',1],['r',.5]]],['stop']]],
+ ['Опыт 1','Проследи путь с последним поворотом','Перемещай фишку по сторонам и поворачивай её после каждой. Когда вернёшься на старт, дорисуй стрелку: она совпала с начальной?','square-grid'],
+ ['Опыт 2','Убери только последний поворот','Для сравнения разыграй полную цепочку вручную, пропустив только четвёртый поворот. Координаты совпадут, но направление будет другим.','square-grid'],
+ ['Разбор','Что менять, если квадрат не замыкается?','Если ошибка появилась на первом повороте, повтор цикла её не исправит. Вернись к одиночному повороту, запиши поправку и только потом пробуй квадрат.','base'],
+ ['Самопроверка','Где должны стоять «вперёд» и «поворот»?','Ты хочешь повторить одну и ту же пару команд четыре раза.','quiz',['Обе команды внутри, стоп снаружи.','Только поворот внутри.','Обе команды снаружи.'],0,'В каждой итерации выполняются только команды из тела цикла.']
+ ],
+ 6:[
+ ['Миссия','Припаркуйся в нужной клетке и повернись правильно','На финише проверяются две вещи: место робота и направление его носа. Договоритесь, кто управляет, а кто отмечает оба критерия.','park-grid'],
+ ['План','Прочитай схему до запуска','Старт направлен вправо. Пройди три клетки, поверни направо, пройди две клетки. Ожидаем финиш в клетке (3, 2), нос вниз.','park-grid'],
+ ['Ловушка','Одна клетка, две возможные оценки','Сделай ещё поворот направо на месте. Робот в той же клетке, но смотрит влево. Считай его место правильным, а направление — ошибкой.','park-grid'],
+ ['Робот','Подготовьте настоящую парковку','Наклейте ленту с запасом по ширине. Отметьте стрелкой, куда должен смотреть перед робота. Проверьте колёса и кабели до первого заезда.','base'],
+ ['Блоки','Снизь скорость перед коротким въездом','В примере для Classroom начни с обычной скорости. После поворота поставь 15%, затем короткий въезд и явную остановку. Обороты — отправная точка, а не универсальная мера.','blocks',[['f',1],['r',.5],['speed',15],['f',.3],['stop']]],
+ ['Две попытки','Сохраняй одинаковый старт','В каждой попытке записывай два ответа: «Все колёса в зоне: да/нет» и «Нос по стрелке: да/нет». При второй попытке измени один параметр, не все сразу.','park-grid'],
+ ['Диагностика','Выбери причину по признаку','Въехал слишком далеко, но направление верно? Проверь короткий въезд. Нос не по стрелке? Начни с поворота. Не лечи обе ошибки увеличением скорости.','park-grid'],
+ ['Самопроверка','Засчитать парковку или нет?','Робот в целевой клетке, но смотрит влево вместо вниз.','quiz',['Нет, направление неверное.','Да, клетка верная.','Да, если он доехал быстро.'],0,'Парковка считается выполненной только при совпадении места и направления.']
+ ],
+ 7:[
+ ['Миссия','Прочитай сигнал датчика касания','У датчика два состояния: отпущен и нажат. Сегодня проверяем кнопку, пока робот не движется, а затем учим его коротко отъезжать назад.','touch-real'],
+ ['Сборка','Найди вход 1 на блоке EV3','Установи датчик по схеме LEGO. Подключи его во вход 1; выходы B и C заняты моторами. Проверь, что кнопка свободно нажимается и возвращается.','touch-real'],
+ ['Без движения','Проверь три состояния','На неподвижном роботе сделай три наблюдения: отпущен → нажат → отпущен. Партнёр записывает нет → да → нет. Если показания не меняются, проверь провод и номер входа.','touch-real'],
+ ['Блоки','Вложи отъезд внутрь условия','Голубой блок «нажат?» выдаёт ответ. Если ответ «да», выполняется вложенный отъезд назад. Стоп стоит после условия и выполняется в обоих случаях.','blocks',[['touch',null,[['b',.2]]],['stop']]],
+ ['Прогноз','Что произойдёт, если кнопка отпущена?','Программа пропустит вложенный отъезд и дойдёт до остановки. Проверь на сайте два варианта входа и прочитай журнал выполнения.','blocks',[['touch',null,[['b',.2]]],['stop']]],
+ ['На полу','Отдельно проверь отъезд','Останови программу перед перестановкой. На свободном участке запусти отдельно короткое движение назад без препятствия, чтобы убедиться, что направление выбрано правильно.','base'],
+ ['Разбор','Одно «если» не следит за датчиком постоянно','В этой программе сигнал проверяется один раз в момент выполнения «если». Нажатие позже ничего не изменит. Проверку во время движения изучаем отдельно, после проверки неподвижного датчика.','touch-real'],
+ ['Самопроверка','Что выполнится при отпущенной кнопке?','В этом примере отъезд находится внутри «если», а стоп — после него.','quiz',['Только стоп.','Отъезд и стоп.','Робот поедет вперёд.'],0,'При ответе «нет» тело условия пропускается, выполнение продолжается со следующего общего блока.']
+ ]
+});
+const EV3_TOUCH_PDF='https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt95682a19090a6923/5f8801e2ad20281d51fbc1cc/ev3-touch-sensor-driving-base.pdf?locale=en-us';
+function extendedDeckFigure(kind){
+ if(kind==='touch-real')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-touch-driving.jpg" alt="Готовая база LEGO EV3 с датчиком касания, установленным перед колёсами"><figcaption>Датчик касания на базе EV3. Иллюстрация из инструкции LEGO Education.</figcaption><a class="ev3d-source" href="'+EV3_TOUCH_PDF+'" target="_blank" rel="noopener">Открыть инструкцию установки датчика ↗</a></figure>';
+ const fig={
+ 'order-grid':{path:'M110 110H180V180',other:'M180 110V40',marks:[[110,110],[180,110],[180,40],[180,180]],caption:'Схема сравнения: после команды 2 клетка общая. После команды 3 маршруты расходятся вверх и вниз.'},
+ 'square-grid':{path:'M110 40H250V180H110Z',marks:[[110,40],[250,40],[250,180],[110,180]],caption:'Схема квадрата. Начальная и конечная клетка совпадают. Нарисуй две стрелки финиша: с последним поворотом и без него.'},
+ 'park-grid':{path:'M40 40H250V180',marks:[[40,40],[250,40],[250,180]],caption:'На сетке: 3 клетки вправо, затем 2 вниз. В целевой клетке робот должен смотреть вниз.'}
+ }[kind];
+ if(!fig)return '';
+ let grid='';for(let x=40;x<=390;x+=70)grid+='M'+x+' 22V193 ';for(let y=40;y<=180;y+=70)grid+='M22 '+y+'H409 ';
+ return '<figure class="ev3d-fig"><svg viewBox="0 0 430 220" role="img" aria-label="'+escape(fig.caption)+'"><path d="'+grid+'" stroke="#cbd5e1" fill="none"/><path d="'+fig.path+'" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'+(fig.other?'<path d="'+fig.other+'" stroke="#a73a06" stroke-width="7" stroke-dasharray="8 8" stroke-linecap="round" fill="none"/>':'')+fig.marks.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i===0?10:6)+'" fill="'+(i===0?'#166534':'#172554')+'"/>').join('')+'<text x="22" y="215" fill="#14532d" font-size="17" font-weight="700">● Старт</text></svg><figcaption>'+escape(fig.caption)+'</figcaption></figure>';
+}
+
 const deckFigure=kind=>{
+ const extended=extendedDeckFigure(kind);if(extended)return extended;
  if(kind==='base')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-driving-base.png" width="900" height="506" alt="Колёсная база LEGO EV3 из набора Education: блок с экраном, широкие колёса и кабели"><figcaption>Колёсная база EV3. Иллюстрация LEGO Education из урока «Moves and Turns».</figcaption></figure>';
  if(kind==='ports')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-port-b.jpg" width="700" height="290" alt="Шаг 43 инструкции LEGO: стрелка показывает выход B на блоке EV3"><img src="assets/lecture/ev3-port-c.jpg" width="700" height="290" alt="Шаг 44 инструкции LEGO: стрелка показывает выход C на блоке EV3"><figcaption>Проследи кабели от моторов до разъёмов B и C. Источник: LEGO Education, «Driving Base», шаги 43 и 44.</figcaption></figure>';
  const path=kind==='turn'?'M56 156H238Q268 156 268 126V52':kind==='back'?'M56 110H357V154H201':'M56 130H348';
@@ -327,7 +392,8 @@ const deckFigure=kind=>{
  const labels=kind==='turn'?'<text x="291" y="67">После</text><text x="293" y="155">Поворот</text>':kind==='back'?'<text x="298" y="98">Дальняя метка</text><text x="215" y="184">Назад</text>':'<text x="294" y="104">Финиш</text>';
  return '<figure class="ev3d-fig"><svg viewBox="0 0 440 214" role="img" aria-label="Учебная схема траектории"><path d="'+path+'" stroke="#93c5fd" stroke-width="27" fill="none" stroke-linecap="round"/><path d="'+path+' '+end+'" stroke="#1e40af" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="#172554" font-size="19" font-weight="700"><text x="33" y="88">Старт</text>'+labels+'</g></svg><figcaption>'+ (kind==='turn'?'Это схема последовательности, а не масштабная траектория.':kind==='back'?'Обратный путь показан ниже для наглядности. На полу это та же дорожка.':'На полу отметь старт и финиш малярной лентой.') +'</figcaption></figure>';
 };
-function mountDeck(root,y,week,title,src){
+const deckNodes=rows=>rows?.map(([id,value,a,b])=>n(id,value,deckNodes(a),deckNodes(b)));
+function mountDeck(root,y,week,title,src,scaffold){
  const slides=y===1?DECKS[week]:null;if(!slides)return;
  const section=document.createElement('section');section.className='ev3d';section.setAttribute('aria-label','Презентация занятия');
  section.innerHTML='<div class="ev3d-head"><strong>EV3 LAB / ПРЕЗЕНТАЦИЯ</strong><span class="ev3d-count"></span></div><progress class="ev3d-progress" aria-label="Прогресс презентации" max="'+slides.length+'"></progress><div class="ev3d-slide" aria-live="off"></div><div class="ev3d-nav"><button type="button" data-dir="-1">← Назад</button><button type="button" data-dir="1">Дальше →</button><a class="ev3d-practice" hidden href="kurs.html?cabinet=practice&amp;page=lesson#week-'+week+'">К практике →</a></div>';
@@ -348,7 +414,7 @@ function mountDeck(root,y,week,title,src){
   section.querySelector('progress').value=idx+1;prev.disabled=idx===0;next.hidden=idx===slides.length-1;practice.hidden=!next.hidden;finalBack.hidden=!next.hidden;
   let diagram;
   if(kind==='blocks'){
-   diagram='<div class="ev3d-blocks" aria-label="Порядок блоков">'+extra.map(([id,value])=>renderLabel(n(id,value),false,'')).join('')+'</div><a class="ev3d-source" href="'+base+src+'" target="_blank" rel="noopener">Оригинальный пример «'+escape(title)+'» в EV3 Classroom ↗</a>';
+   diagram='<div class="ev3d-blocks" aria-label="Порядок блоков">'+scaffold(deckNodes(extra))+'</div><a class="ev3d-source" href="'+base+src+'" target="_blank" rel="noopener">Оригинальный пример «'+escape(title)+'» в EV3 Classroom ↗</a>';
   }else if(kind==='quiz'){
    diagram='<div class="ev3d-choices">'+extra.map((txt,i)=>'<button type="button" data-answer="'+i+'">'+escape(txt)+'</button>').join('')+'</div><p class="ev3d-answer" role="status"></p>';
   }else{
@@ -361,10 +427,102 @@ function mountDeck(root,y,week,title,src){
    if(answers.has(idx))respond(answers.get(idx));
   }
  };
- const step=d=>{const target=idx+d;if(target<0||target>=slides.length)return;idx=target;show();body.querySelector('h3').focus({preventScroll:true});};
+ const step=d=>{const target=idx+d;if(target<0||target>=slides.length)return;idx=target;show();const h=body.querySelector('h3');h.focus({preventScroll:true});
+ const rect=h.getBoundingClientRect();if(matchMedia('(max-width:650px)').matches&&(rect.top<4||rect.bottom>innerHeight-15))h.scrollIntoView({block:'start',behavior:'instant'});};
  nav.addEventListener('click',e=>{const btn=e.target.closest('[data-dir]');if(btn)step(Number(btn.dataset.dir));});
  section.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}});
  show();
+}
+
+const legacyFieldOpen=new Set();
+function addPracticeField(root,y,week){
+ const field=document.createElement('section');
+ field.className='cb-fieldbox';
+ field.setAttribute('aria-label','Полигон программы');
+ field.innerHTML='<div class="cb-fieldhead"><div><strong>Полигон EV3</strong><small>Учебная 2D-модель</small></div><span class="cb-fieldcounter">Старт</span></div>'+
+ '<svg class="cb-playsvg" viewBox="-170 -100 340 200" role="img" aria-label="Поле, старт, цель и след робота"><path class="cb-gridlines"/><path class="cb-trail"/>'+
+ '<circle class="cb-startmark" cx="0" cy="0" r="5"/><g class="cb-goalmark" hidden><circle r="10"/><path d="M0 -7v14 M-7 0h14"/></g>'+
+ '<g class="cb-robot" aria-hidden="true"><rect x="-9" y="-13" width="13" height="5" rx="2" fill="#0f172a"/><rect x="-9" y="8" width="13" height="5" rx="2" fill="#0f172a"/><rect x="-13" y="-9" width="28" height="18" rx="4" fill="#e2e8f0" stroke="#334155" stroke-width="1.3"/><rect x="-5" y="-4" width="9" height="8" rx="1.5" fill="#7dd3fc"/><path d="M7 -5l7 5-7 5z" fill="#b91c1c"/></g></svg>'+
+ '<p class="cb-fieldinfo">Пуск с отмеченной точки. Красная стрелка показывает нос.</p>'+
+ '<p class="cb-fieldlegend"><span class="cb-fieldkey start">Старт</span> <span class="cb-fieldkey goal" hidden>Цель маршрута</span> <span class="cb-fieldkey trail">След робота</span></p>'+
+ '<div class="cb-fieldbuttons"><button type="button" data-cb="run" class="cb-primary">▶ Запустить</button><button type="button" data-cb="simstep">Шаг</button><button type="button" data-cb="simstop" disabled>Стоп</button><button type="button" data-cb="simreset">На старт</button></div>';
+ root.querySelector('.cb-main').append(field);
+ root.classList.add('cb-field-active');
+ field.tabIndex=-1;
+ const go=(title,target)=>{
+  const b=document.createElement('button');b.type='button';b.textContent=title;b.className='cb-mobilejump';
+  b.addEventListener('click',()=>{target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});});return b;
+ };
+ root.querySelector('.cb-side h4').after(go('К полигону ↓',field));
+ field.querySelector('.cb-fieldbuttons').append(go('К блокам ↑',root.querySelector('.cb-board')));
+
+ const svg=field.querySelector('svg'), robot=field.querySelector('.cb-robot'), trail=field.querySelector('.cb-trail'),grid=field.querySelector('.cb-gridlines'),goal=field.querySelector('.cb-goalmark'),goalKey=field.querySelector('.cb-fieldkey.goal'),counter=field.querySelector('.cb-fieldcounter'),status=field.querySelector('.cb-fieldinfo'),stop=field.querySelector('[data-cb="simstop"]');
+ const st={x:0,y:0,a:0},cell=36;
+ const speedQuery=matchMedia('(prefers-reduced-motion: reduce)');
+ let entries=[],i=0,points=[st],aim=null,pose=st,playing=false,token=0;
+ const xy=q=>[q.x*cell,q.y*cell];
+ const show=q=>{pose=q;robot.setAttribute('transform','translate('+xy(q).join(' ')+') rotate('+q.a+')');robot.dataset.pose=[q.x,q.y,q.a].join(',');};
+ const view=()=>{
+  let l=-155,r=155,t=-90,b=90;
+  for(const q of [st,aim,...points,...entries.map(e=>e.pose)].filter(Boolean)){const [x,y]=xy(q);l=Math.min(l,x-28);r=Math.max(r,x+28);t=Math.min(t,y-28);b=Math.max(b,y+28);}
+  svg.setAttribute('viewBox',[l,t,r-l,b-t].join(' '));
+  let lines='';const skip=cell*Math.max(1,Math.ceil(Math.max(r-l,b-t)/(cell*42)));
+  for(let x=Math.ceil(l/skip)*skip;x<r;x+=skip)lines+='M'+x+' '+t+'v'+(b-t)+' ';
+  for(let y=Math.ceil(t/skip)*skip;y<b;y+=skip)lines+='M'+l+' '+y+'h'+(r-l)+' ';
+  grid.setAttribute('d',lines);
+ };
+ const streak=q=>trail.setAttribute('d',[...points,q].map((a,k)=>(k?'L':'M')+xy(a).join(' ')).join(' '));
+ const pause=()=>{playing=false;token++;stop.disabled=true;};
+ const reset=(s='Робот на старте.')=>{pause();i=0;entries=[];points=[st];show(st);streak(st);view();counter.textContent='Старт';status.textContent=s;};
+ const setGoal=q=>{
+  aim=q&& (Math.abs(q.x)+Math.abs(q.y)>.02)?q:null;
+  goal.toggleAttribute('hidden',!aim);goalKey.hidden=!aim;
+  if(aim)goal.setAttribute('transform','translate('+xy(aim).join(' ')+')');
+  view();
+ };
+ const prepare=logs=>{reset();entries=logs;view();};
+ const applyStep=(entry,q)=>{
+  show(q);points.push(q);streak(q);view();
+  counter.textContent=i+' / '+entries.length;
+  status.textContent=entry.label+': '+entry.txt;
+ };
+ const step=()=>{if(playing)pause();if(i>=entries.length)return;const e=entries[i++];applyStep(e,e.pose);};
+ const run=()=>{
+  pause();playing=true;stop.disabled=false;const seq=token;
+  const next=()=>{
+   if(!playing||seq!==token||!root.isConnected)return;
+   if(i>=entries.length){pause();return;}
+   const entry=entries[i],q=entry.pose,old=pose;
+   const motion=Math.abs(q.x-old.x)+Math.abs(q.y-old.y)+Math.abs(q.a-old.a)/90;
+   const span=speedQuery.matches?0:motion>0?Math.max(180,Math.min(1100,Math.min(2.2,motion)*430*25/(entry.speed||25))):155;
+   const began=performance.now();
+   const frame=now=>{
+    if(!playing||seq!==token||!root.isConnected)return;
+    const k=span?Math.max(0,Math.min(1,(now-began)/span)):1;
+    const nowPose={x:old.x+(q.x-old.x)*k,y:old.y+(q.y-old.y)*k,a:old.a+(q.a-old.a)*k};
+    if(k<1){show(nowPose);streak(nowPose);requestAnimationFrame(frame);}
+    else {i++;applyStep(entry,q);requestAnimationFrame(next);}
+   };
+   requestAnimationFrame(frame);
+  };
+  next();
+ };
+ setGoal(null);reset('Красная стрелка показывает, куда смотрит робот.');
+ if(y===1&&document.documentElement.dataset.focused){
+  const mission=root.parentElement.querySelector('#missions');
+  if(mission?.previousElementSibling?.matches('h3')){
+   const box=document.createElement('details');
+   box.className='cb-legacy';
+   const key=String(week);box.open=legacyFieldOpen.has(key);
+   box.addEventListener('toggle',()=>{if(box.open)legacyFieldOpen.add(key);else legacyFieldOpen.delete(key);});
+   const title=document.createElement('summary');title.textContent='Дополнительно: три задания на клетках';
+   box.append(title);
+   const first=mission.previousElementSibling;
+   first.before(box);
+   for(let el=first;el;){const next=el.nextElementSibling;box.append(el);el=next;}
+  }
+ }
+ return {prepare,step,run,setGoal,reset,pause,hasSteps:()=>i<entries.length};
 }
 
 function mount(root){
@@ -401,11 +559,11 @@ function mount(root){
   '<div class="cb-ui"><aside class="cb-side" aria-label="Категории блоков"><h4>Блоки</h4><div class="cb-categories"></div><div class="cb-palette"></div></aside>'+
   '<div class="cb-main"><div class="cb-board" tabindex="0" aria-label="Рабочее поле программы"></div><div class="cb-controls">'+
    (sample?'':'<button type="button" class="cb-primary" data-cb="check">Проверить сборку</button>')+
-   '<button type="button" data-cb="run">▶ '+ (sample?'Разобрать пример':'Прогнать цепочку')+'</button>'+
+   (sample?'<button type="button" data-cb="run">▶ Разобрать пример</button>':'')+
    (sample?'':'<button type="button" data-cb="hint">Подсказка</button><button type="button" data-cb="clear">Очистить</button>')+
    '</div>'+(p.test?'<label class="cb-scenario">Входные данные <select aria-label="Входные данные">'+examples.map(([s],i)=>'<option value="'+i+'">'+escape(s)+'</option>').join('')+'</select></label>':'')+
    '<p class="cb-result" role="status"></p><details class="cb-trace" hidden><summary>Порядок выполнения</summary><ol></ol></details></div></div>'+
-  '<p class="cb-note">Блоки воспроизведены по образцам EV3 Classroom с русскими подсказками. Наведи на блок, чтобы увидеть английское название. Учебная панель проверяет логику, но не подключается к EV3 и не моделирует его физику.</p>'+
+  '<p class="cb-note">Блоки воспроизведены по образцам EV3 Classroom с русскими подсказками. Наведи на блок, чтобы увидеть английское название. Полигон показывает условный маршрут. Здесь 1 оборот вперёд равен 1 клетке, 0,5 оборота при развороте — 90°. Датчики берут значения выбранного сценария, а не считывают поле. Это не физическая модель и не подключение к EV3.</p>'+
   '<details class="cb-source cb-original"><summary>Как это выглядит в настоящей программе</summary><p>Оригинальный пример LEGO Education по теме «'+escape(title)+'». Это не решение задания на сайте.</p><div class="cb-picture"></div><a href="'+base+src+'" target="_blank" rel="noopener">Открыть урок LEGO Education ↗</a></details>';
  const sourceDetails=root.querySelector('.cb-original');
  sourceDetails.addEventListener('toggle',()=>{
@@ -415,6 +573,9 @@ function mount(root){
   img.onerror=()=>{img.hidden=true;img.parentNode?.append('Изображение не загрузилось. Пример можно открыть по ссылке ниже.');};
   img.src='https://assets.education.lego.com/v3/assets/blt293eea581807678a/'+pictures[p.src]+'?locale=en-us';sourceDetails.querySelector('.cb-picture').append(img);
  });
+ const field=sample?null:addPracticeField(root,y,week);
+ const setFieldGoal=()=>{if(field)field.setGoal(model(port.concat(p.practice),examples[scenarioIndex][1]).at(-1)?.pose);};
+ setFieldGoal();
  const board=root.querySelector('.cb-board'),palette=root.querySelector('.cb-palette'),catRoot=root.querySelector('.cb-categories'),rstatus=root.querySelector('.cb-result'),trace=root.querySelector('.cb-trace');
  const activeIds=sample?[...new Set(actions(port.concat(p.sample)))]:options;
  const presentCats=[...new Set(activeIds.map(id=>D[id][0]))];
@@ -426,7 +587,7 @@ function mount(root){
  };
  const say=(s)=>{rstatus.textContent=s;};
  const clearTrace=()=>{trace.hidden=true;trace.open=false;trace.querySelector('ol').replaceChildren();};
- const notifyEdit=(s)=>{clearTrace();say(s||'');};
+ const notifyEdit=(s)=>{clearTrace();field?.reset();say(s||'');};
  function addBlock(id){
   if(sample||!options.includes(id)||actions(code).length>=48)return;
   const d=D[id],target=branchOf(zone)||code;
@@ -441,7 +602,7 @@ function mount(root){
  root.addEventListener('dragover',e=>{if(e.target.closest('.cb-board')&&e.dataTransfer.types.includes('application/x-ev3-classroom')){e.preventDefault();e.dataTransfer.dropEffect='copy';}});
  root.addEventListener('drop',e=>{if(!e.target.closest('.cb-board'))return;const id=e.dataTransfer.getData('application/x-ev3-classroom');if(!options.includes(id))return;e.preventDefault();const b=e.target.closest('.cb-insert');if(b)zone=b.dataset.key;addBlock(id);});
  root.addEventListener('input',e=>{if(!e.target.matches('[data-param]'))return;const [a,i]=row(e.target.dataset.param);if(a?.[i])a[i].v=e.target.valueAsNumber;notifyEdit('');});
- root.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){scenarioIndex=+e.target.value;clearTrace();say('Данные изменены. Запусти программу с новым сигналом.');}});
+ root.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){scenarioIndex=+e.target.value;clearTrace();field?.reset();setFieldGoal();say('Данные изменены. Запусти программу с новым сигналом.');}});
  root.addEventListener('click',e=>{
   const btn=e.target.closest('button[data-cb]');if(!btn)return;
   const {cb,key}=btn.dataset;let a,i,parent;
@@ -458,15 +619,20 @@ function mount(root){
    say(error?'Пока не зачтено. '+(count>1?error:'Сверь порядок, вложенность и значения. Можно открыть подсказку.'):'Готово: цепочка собрана правильно. Прогони её'+(examples.length>1?' с разными входными данными.':'.'));
    return;
   }
-  if(cb==='run'){
+  if(cb==='simstop'){field?.pause();say('Остановлено. Можно выполнить следующий шаг или запустить сначала.');return;}
+  if(cb==='simreset'){field?.reset();clearTrace();say('');return;}
+  if(cb==='simstep'&&field?.hasSteps()){field.step();return;}
+  if(cb==='run'||cb==='simstep'){
    if(!sample&&!code.length){say('Сначала добавь блоки из палитры.');return;}
    const entries=model(port.concat(sample?p.sample:code),examples[scenarioIndex][1]);
    trace.querySelector('ol').innerHTML=entries.map(({label,txt})=>'<li><strong>'+escape(label)+'</strong><br>'+escape(txt)+'</li>').join('');
-   trace.hidden=false;trace.open=true;say('Разбор: '+entries.length+' '+(entries.length===1?'действие':'шагов')+'. Смотри, что сделала цепочка и почему.');
+   trace.hidden=false;trace.open=sample;
+   if(field){field.prepare(entries);if(cb==='simstep')field.step();else field.run();}
+   say('Разбор: '+entries.length+' '+(entries.length===1?'действие':'шагов')+'. Смотри, что сделала цепочка и почему.');
   }
  });
  paint();
- if(sample){mountDeck(root,y,week,title,src);addLectureBackLink(root,y,week);}
+ if(sample){mountDeck(root,y,week,title,src,scaffold);addLectureBackLink(root,y,week);}
 }
 const html=(y,w,mode)=>'<section class="cb-panel" data-year="'+y+'" data-week="'+w+'" data-mode="'+mode+'" aria-label="Блоки EV3 Classroom"><noscript>Включи JavaScript, чтобы открыть тренажёр.</noscript></section>';
 window.EV3Classroom={html,mount,mountAll(root=document){root.querySelectorAll('.cb-panel').forEach(mount);}};
