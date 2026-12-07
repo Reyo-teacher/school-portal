@@ -725,3 +725,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая реконструкция по инструкции LEGO Education: Robot Educator Driving Base, 46 страниц.
 Инструкция: https://drive.google.com/file/d/1cZo2HqD3g2b4UnLu8ZbbKYdeHdvA8Eio/view
 Атрибуция деталей: assets/drive360/khodovaya-telezhka-40-credits.txt
+
+Тележка с датчиком касания · № 41
+Независимая реконструкция по инструкции LEGO Education: EV3 Touch Sensor Driving Base, 7 страниц.
+Инструкция: https://drive.google.com/file/d/1ha8paWSGuD3M-83B5VT2SbB1rIbhYbWX/view
+Атрибуция деталей: assets/drive360/telezhka-s-datchikom-kasaniya-41-credits.txt
