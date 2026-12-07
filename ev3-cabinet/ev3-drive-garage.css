@@ -1,6 +1,7 @@
 .ev3-cover-frame{position:relative;display:grid;place-items:center;min-width:0;isolation:isolate;overflow:hidden;min-height:106px;border-radius:11px;background-color:#e9eef2;background-repeat:no-repeat;background-position:center;background-size:contain}
 .ev3-cover-frame img{max-width:100%;width:100%;max-height:215px;object-fit:contain;display:block}
-.ev3-cover-frame[data-ready=true] img{visibility:hidden}
+/* Once the turntable is loaded, show it instead of either type of static poster. */
+.ev3-cover-frame[data-ready=true] :is(img,.ev3-tile-photo){visibility:hidden}
 .ev3-cover-frame[data-ready=true]{touch-action:pan-y;cursor:grab}
 .ev3-cover-frame[data-ready=true]:active{cursor:grabbing}
 .ev3-cover-frame [data-ev3-spin]{position:absolute;z-index:1;right:6px;bottom:6px;min-height:44px;padding:4px 8px;background:#172938;color:white;border:1px solid #fff;border-radius:7px;font-size:.78rem;cursor:pointer}
