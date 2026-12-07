@@ -100,3 +100,21 @@
  script.src=new URL('ev3-layout.js?v=1',document.currentScript.src).href;
  document.head.append(script);
 })();
+
+/* Do not collect real roster data in the publicly available prototype. */
+(() => {
+ if (document.documentElement.dataset.ev3Theme!=='cabinet') return;
+ const href='teacher-preview/index.html';
+ const nav=document.querySelector('.sidebar nav');
+ if(nav&&!nav.querySelector('[data-ev3-teacher-preview]')){
+  const a=document.createElement('a');a.href=href;a.dataset.ev3TeacherPreview='';
+  const no=document.createElement('span');no.textContent='05';no.setAttribute('aria-hidden','true');no.style.background='#d9c9ff';
+  a.append(no,' Кабинет · демо');nav.append(a);
+ }
+ const form=document.querySelector('#gate form');
+ if(form){
+  const p=document.createElement('p');p.className='quiet';
+  const a=document.createElement('a');a.href=href;a.textContent='Посмотреть демо кабинета преподавателя';
+  p.append(a);form.after(p);
+ }
+})();

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Кабинет преподавателя EV3 · демонстрация</title><link rel="stylesheet" href="teacher.css"><script src="teacher.js" defer></script></head><body>
+<main>
+ <header><a href="../index.html">← В EV3 LAB</a><span>05 / КАБИНЕТ</span></header>
+ <section class="intro"><p class="tag">РОБОТОТЕХНИКА · РЕЖИМ ПРОСМОТРА</p><h1>Кабинет преподавателя</h1><p>Группы, ученики и прогресс за три года.</p></section>
+ <p class="warning" role="note"><strong>Демонстрация.</strong> Только вымышленные имена. Здесь нет школьной базы и настоящих учётных записей. Изменения не отправляются и исчезнут после обновления страницы.</p>
+ <nav id="groups" aria-label="Группы обучения"></nav>
+ <section class="panel" aria-labelledby="group-title"><div class="toolbar"><div><p class="tag">ВЫБРАННАЯ ГРУППА</p><h2 id="group-title"></h2></div><button class="primary" id="new" type="button" aria-expanded="false" aria-controls="add-form">＋ Добавить ученика</button></div>
+ <dl class="totals" id="totals"></dl>
+ <form id="add-form" hidden autocomplete="off"><label>Вымышленное ФИО <input id="name" required maxlength="80" placeholder="Например, Тестовый Ученик"></label><label>Учебный логин <input id="login" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]{3,30}" placeholder="ev3-demo-01" autocapitalize="none"></label><button class="primary" type="submit">Создать пример</button></form>
+ <p class="notice" id="notice" role="status" hidden></p>
+ <div id="students" aria-label="Статистика учеников"></div>
+ </section>
+ <footer>В настоящем кабинете результаты видит преподаватель, а ученик — только свои. Временный пароль выдаётся лично и меняется при первом входе.</footer>
+</main></body></html>
