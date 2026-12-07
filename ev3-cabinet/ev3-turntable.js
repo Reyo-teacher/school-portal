@@ -120,10 +120,21 @@
   const guest=form.querySelector('[data-action="guest"]');
   const footnote=form.nextElementSibling;
   if(footnote?.matches('p.quiet'))footnote.remove();
+  const box=document.createElement('section');
+  box.className='login';box.setAttribute('aria-labelledby','ev3-entry-title');
+  const title=document.createElement('h2');title.id='ev3-entry-title';title.textContent='Вход по учётной записи';
+  const note=document.createElement('p');note.id='ev3-entry-status';note.className='quiet';note.textContent='Вход по учётной записи пока не подключён.';
+  box.append(title,note);
+  for(const [type,label] of [['text','Логин'],['password','Пароль']]){
+   const l=document.createElement('label');l.textContent=label;
+   const input=document.createElement('input');input.type=type;input.disabled=true;input.autocomplete='off';input.setAttribute('aria-describedby',note.id);input.style.minHeight='44px';
+   l.append(input);box.append(l);
+  }
   const row=document.createElement('div');row.className='actions';
-  if(guest){guest.classList.remove('outline');guest.classList.add('primary');guest.textContent='Открыть материалы';row.append(guest);}
-  const a=document.createElement('a');a.href=href;a.className='btn outline';a.textContent='Кабинет преподавателя';row.append(a);
-  form.before(row);form.replaceChildren();form.hidden=true;
+  const login=document.createElement('button');login.type='button';login.className='btn outline';login.disabled=true;login.textContent='Войти';login.setAttribute('aria-describedby',note.id);row.append(login);
+  if(guest){guest.classList.remove('outline');guest.classList.add('primary');guest.textContent='Войти без логина и пароля';row.append(guest);}
+  const a=document.createElement('a');a.href=href;a.textContent='Кабинет преподавателя';
+  box.append(row,a);form.before(box);form.replaceChildren();form.hidden=true;
   form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();});
  }
  document.querySelector('.shell > footer > span')?.remove();
