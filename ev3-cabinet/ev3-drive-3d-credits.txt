@@ -740,3 +740,13 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая реконструкция по инструкции LEGO Education: EV3 Color Sensor Driving Base, 7 страниц.
 Инструкция: https://drive.google.com/file/d/1zCPhhGy17DsEUB_DWwG9HVLs7IvEjWJr/view
 Атрибуция деталей: assets/drive360/telezhka-cvet-snizu-39-credits.txt
+
+Тележка с гироскопом · № 37
+Независимая реконструкция по инструкции LEGO Education: EV3 Gyro Sensor Driving Base, 10 страниц.
+Инструкция: https://drive.google.com/file/d/1WY05a7TvYHBnNmqqPA4OSISjH8WdOy_C/view
+Атрибуция деталей: assets/drive360/telezhka-giroskop-37-credits.txt
+
+Тележка с датчиком расстояния · № 42
+Независимая реконструкция по инструкции LEGO Education: EV3 Ultrasonic Sensor Driving Base, 9 страниц.
+Инструкция: https://drive.google.com/file/d/1xxdI4vI7_MA97wgnifBXuBBCgHYKnCd-/view
+Атрибуция деталей: assets/drive360/telezhka-rasstoyanie-42-credits.txt
