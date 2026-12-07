@@ -133,8 +133,7 @@
   const row=document.createElement('div');row.className='actions';
   const login=document.createElement('button');login.type='button';login.className='btn outline';login.disabled=true;login.textContent='Войти';login.setAttribute('aria-describedby',note.id);row.append(login);
   if(guest){guest.classList.remove('outline');guest.classList.add('primary');guest.textContent='Войти без логина и пароля';row.append(guest);}
-  const a=document.createElement('a');a.href=href;a.textContent='Кабинет преподавателя';
-  box.append(row,a);form.before(box);form.replaceChildren();form.hidden=true;
+  box.append(row);form.before(box);form.replaceChildren();form.hidden=true;
   form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();});
  }
  document.querySelector('.shell > footer > span')?.remove();
