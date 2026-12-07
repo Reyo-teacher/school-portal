@@ -710,3 +710,8 @@ parts/s/99377s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 parts/s/99385s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 parts/s/99550s01.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
+
+Двухпальцевый захват · № 261
+Реконструкция по инструкции: Александр Ившин, Robo-wiki.ru, 2020.
+Инструкция: https://drive.google.com/file/d/1wozSkgJ1-gZTS8ExCGOnYh3nHIDJzuwZ/view
+Атрибуция деталей: assets/drive360/dvuhpaltsevyi-zahvat-261-credits.txt
