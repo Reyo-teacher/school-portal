@@ -730,3 +730,13 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая реконструкция по инструкции LEGO Education: EV3 Touch Sensor Driving Base, 7 страниц.
 Инструкция: https://drive.google.com/file/d/1ha8paWSGuD3M-83B5VT2SbB1rIbhYbWX/view
 Атрибуция деталей: assets/drive360/telezhka-s-datchikom-kasaniya-41-credits.txt
+
+Тележка с датчиком цвета спереди · № 36
+Независимая реконструкция по инструкции LEGO Education: EV3 Color Sensor Driving Base, 7 страниц.
+Инструкция: https://drive.google.com/file/d/155ExAiTnKbPq25iaeSEHID3mlQKS3ET-/view
+Атрибуция деталей: assets/drive360/telezhka-cvet-speredi-36-credits.txt
+
+Тележка с датчиком цвета снизу · № 39
+Независимая реконструкция по инструкции LEGO Education: EV3 Color Sensor Driving Base, 7 страниц.
+Инструкция: https://drive.google.com/file/d/1zCPhhGy17DsEUB_DWwG9HVLs7IvEjWJr/view
+Атрибуция деталей: assets/drive360/telezhka-cvet-snizu-39-credits.txt
