@@ -4,6 +4,7 @@
  <section class="intro"><p class="tag">РОБОТОТЕХНИКА · РЕЖИМ ПРОСМОТРА</p><h1>Кабинет преподавателя</h1><p>Группы, ученики и прогресс за три года.</p></section>
  <p class="warning" role="note"><strong>Демонстрация.</strong> Только вымышленные имена. Здесь нет школьной базы и настоящих учётных записей. Изменения не отправляются и исчезнут после обновления страницы.</p>
  <nav id="groups" aria-label="Группы обучения"></nav>
+ <details id="new-group"><summary>＋ Добавить группу</summary><form id="group-form" autocomplete="off"><label>Название для примера <input id="group-name" required maxlength="42" placeholder="Например, EV3 · Суббота"></label><button class="primary" type="submit">Добавить группу</button></form></details>
  <section class="panel" aria-labelledby="group-title"><div class="toolbar"><div><p class="tag">ВЫБРАННАЯ ГРУППА</p><h2 id="group-title"></h2></div><button class="primary" id="new" type="button" aria-expanded="false" aria-controls="add-form">＋ Добавить ученика</button></div>
  <dl class="totals" id="totals"></dl>
  <form id="add-form" hidden autocomplete="off"><label>Вымышленное ФИО <input id="name" required maxlength="80" placeholder="Например, Тестовый Ученик"></label><label>Учебный логин <input id="login" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]{3,30}" placeholder="ev3-demo-01" autocapitalize="none"></label><button class="primary" type="submit">Создать пример</button></form>

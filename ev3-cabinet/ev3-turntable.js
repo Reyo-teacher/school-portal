@@ -109,12 +109,23 @@
  if(nav&&!nav.querySelector('[data-ev3-teacher-preview]')){
   const a=document.createElement('a');a.href=href;a.dataset.ev3TeacherPreview='';
   const no=document.createElement('span');no.textContent='05';no.setAttribute('aria-hidden','true');no.style.background='#d9c9ff';
-  a.append(no,' Кабинет · демо');nav.append(a);
+  a.append(no,' Кабинет');nav.append(a);
  }
- const form=document.querySelector('#gate form');
+ const badge=document.querySelector('#mode-badge');if(badge)badge.hidden=true;
+ const entry=document.querySelector('#gate'),heading=entry?.querySelector('.eyebrow');
+ if(heading)heading.textContent='Робототехника';
+ entry?.querySelector('#gate-title + p')?.remove();
+ const form=entry?.querySelector('#test-login');
  if(form){
-  const p=document.createElement('p');p.className='quiet';
-  const a=document.createElement('a');a.href=href;a.textContent='Посмотреть демо кабинета преподавателя';
-  p.append(a);form.after(p);
+  const guest=form.querySelector('[data-action="guest"]');
+  const footnote=form.nextElementSibling;
+  if(footnote?.matches('p.quiet'))footnote.remove();
+  const row=document.createElement('div');row.className='actions';
+  if(guest){guest.classList.remove('outline');guest.classList.add('primary');guest.textContent='Открыть материалы';row.append(guest);}
+  const a=document.createElement('a');a.href=href;a.className='btn outline';a.textContent='Кабинет преподавателя';row.append(a);
+  form.before(row);form.replaceChildren();form.hidden=true;
+  form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();});
  }
+ document.querySelector('.shell > footer > span')?.remove();
+ const oldMode=document.querySelector('.sidebar [data-action="mode"]');if(oldMode)oldMode.hidden=true;
 })();
