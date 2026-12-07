@@ -97,6 +97,14 @@ PDF: https://drive.google.com/file/d/1dWHqBB2wFu4OZ5SuntlxwTbeMkkS2PrI/view
 PDF: https://drive.google.com/file/d/1BvWSxBugDl21UfHcwvjNZe6W-Fyj0kPL/view
 Автор инструкции: Александр Ившин, Robo-wiki.ru, 2020. Цифровая реконструкция по шагам 1–10. Обзор показывает сборку в открытом положении.
 
+Двухпальцевый захват · № 259
+PDF: https://drive.google.com/file/d/1LPHN6o59npoAir7ZhsUo4PdGZm9Yx5hR/view
+Александр Ившин, Robo-wiki.ru, 2020. Ручная цифровая реконструкция по восьми шагам инструкции, вариант показан в открытом положении.
+
+Двухпальцевый захват · № 260
+PDF: https://drive.google.com/file/d/1JusAtPKjlQzJknyrj4xca_ITxFnS4wBp/view
+Александр Ившин, Robo-wiki.ru, 2020. Ручная цифровая реконструкция по восьми шагам инструкции, вариант показан в открытом положении.
+
 АВТОРЫ ГЕОМЕТРИИ ДЕТАЛЕЙ
 p/1-16chrd.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt
 p/1-16cyli.dat | Author: Marc Klein [marckl] | !LICENSE Licensed under CC BY 4.0 : see CAreadme.txt

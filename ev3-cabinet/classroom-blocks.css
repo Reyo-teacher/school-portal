@@ -96,3 +96,32 @@
  background:var(--tone);color:var(--bc,#082516);border-radius:10px;vertical-align:baseline}
 .cb-condition.cb-operator{--tone:#a3dc94;--edge:#3e8b4b}
 .cb-panel .cb-original a{display:inline-block;margin-bottom:.35rem}
+
+/* In-lesson, keyboard-accessible deck; the existing workbench stays below. */
+.cb-panel .ev3d{--deck-ink:#0f172a;--deck-accent:#1d4ed8;margin:0 0 22px;border:2px solid #7c9ecb;border-radius:16px;background:#f1f7ff;color:var(--deck-ink);box-shadow:0 10px 24px #11346118;overflow:hidden;text-align:left}
+.ev3d .ev3d-head{display:flex;justify-content:space-between;align-items:center;gap:6px;position:static;background:#142f57;color:#fff;padding:10px 16px;border:0;font:750 .82rem/1.4 system-ui}
+.ev3d .ev3d-count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev3d .ev3d-progress{display:block;width:100%;height:7px;accent-color:#2563eb;margin:0}
+.ev3d .ev3d-slide{padding:clamp(14px,4vw,30px);min-height:280px;min-width:0}
+.ev3d .ev3d-phase{color:#1e40af;font-size:.86rem;font-weight:850;letter-spacing:.04em}
+.cb-panel .ev3d h3{margin:3px 0 9px;color:var(--deck-ink);font-size:clamp(1.35rem,4vw,2.15rem);line-height:1.12;overflow-wrap:anywhere;font-weight:850}
+.cb-panel .ev3d p{margin:0 0 12px;max-width:65ch;font-size:clamp(1rem,2vw,1.22rem);line-height:1.46;color:var(--deck-ink)}
+.ev3d .ev3d-fig{margin:12px 0;max-width:600px;background:#fff;border:1px solid #b3c8e6;border-radius:12px;padding:10px;text-align:center}
+.ev3d .ev3d-fig svg{display:block;width:100%;height:auto;max-width:480px;margin:auto}
+.ev3d .ev3d-fig figcaption{font-size:.86rem;color:#334155;margin:3px auto}
+.ev3d .ev3d-blocks{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:3px;padding:10px;background:#fff;border:1px solid #b3c8e6;border-radius:12px}
+.ev3d .ev3d-blocks .cb-block{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.ev3d .ev3d-source{display:inline-flex;align-items:center;min-height:44px;color:#1e40af;line-height:1.25}
+.ev3d .ev3d-nav{padding:11px 14px;display:flex;justify-content:space-between;gap:6px;background:#dbeafe;border-top:1px solid #b3c8e6}
+.ev3d .ev3d-nav :is(button,a),.ev3d .ev3d-choices button{min-height:44px;border:1px solid #315790;border-radius:9px;background:#fff;color:#172554;padding:7px 12px;font:750 .94rem/1.25 system-ui;cursor:pointer}
+.ev3d .ev3d-nav :is(a,button[data-dir="1"]){background:var(--deck-accent);color:#fff;text-decoration:none}
+.ev3d .ev3d-nav a{display:inline-flex;align-items:center}
+.ev3d [hidden]{display:none!important}
+.ev3d button:disabled{opacity:.5;cursor:default}
+.ev3d .ev3d-choices{display:grid;gap:7px;margin-bottom:9px}
+.ev3d .ev3d-choices button{text-align:left}
+.ev3d .ev3d-choices button:hover{background:#e0ecff}
+.cb-panel .ev3d .ev3d-answer[data-state]{padding:8px 10px;border-radius:8px;color:#14532d;background:#dcfce7;margin:0}
+.cb-panel .ev3d .ev3d-answer[data-state="retry"]{color:#7c2d12;background:#ffedd5}
+.ev3d :is(a,button):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.ev3d h3:focus{outline:none}

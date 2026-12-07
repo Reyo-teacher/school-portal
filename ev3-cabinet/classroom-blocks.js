@@ -272,6 +272,74 @@ const renderLabel=(x,editable,k)=>{
  const out=format(before)+(condition?'<span class="cb-condition cb-'+kind+'">'+format(inside)+'</span>'+format(after):'');
  return '<div class="cb-block cb-'+cat+(x.id==='start'?' cb-hat':'')+'" title="'+escape(en)+'">'+out+'</div>';
 };
+const DECKS={
+ 1:[
+ ['Миссия','Запусти робота по прямой','Робот стартует по команде и проезжает короткий отрезок. Твоя цель: добиться одинакового старта два раза.','forward'],
+ ['Сборка','Сначала собери колёсную базу','По схеме LEGO собери симметричную раму с двумя ведущими колёсами одинакового размера и опорой. Закрепи блок EV3: колёса должны свободно вращаться.', 'base'],
+ ['Подключение','Проверь порты моторов','На учебной базе левый мотор идёт в B, правый — в C. Подключай при остановленных моторах. Если на вашей базе порты другие, укажи их в блоке движения.','ports'],
+ ['Программа · шаг 1','Дай программе точку старта','Открой новый проект EV3 Classroom. Возьми жёлтый блок события. Под ним укажи моторы движения и режим удержания при остановке.','blocks',[['start'],['ports'],['hold']]],
+ ['Программа · шаг 2','Задай скорость и обороты','Начни с 25%. Поставь «вперёд», 0,5, «оборотов». Половина оборота относится к колесу, а не к повороту корпуса.','blocks',[['speed',25],['f',0.5]]],
+ ['Проверка','Смотри на корпус, а не только на число','На свободном участке пола отметь старт лентой. Подключи EV3 в приложении и запусти. После заезда отметь финиш. Не держи руки у колёс при старте.','forward'],
+ ['Диагностика','Если робот свернул','Останови программу. Проверь, свободно ли крутятся оба колеса и совпадают ли порты. Исправляй по одной причине, затем повторяй старт с той же метки.','ports'],
+ ['Самопроверка','Что означает 0,5 оборота?','Выбери ответ. Затем перейди в практику: твоя программа должна проехать уже один оборот.','quiz',['Колесо сделает пол-оборота.','Корпус повернётся на 180°.'],0,'Это единица пути колеса, а не угол корпуса.']
+ ],
+ 2:[
+ ['Миссия','Вернись назад, не разворачиваясь','Представь, что у робота мало места: он подъехал к метке и должен отъехать задним ходом. Положение передней части корпуса не меняется.','back'],
+ ['Подготовка','Положи две метки','Отметь старт и дальнюю точку на прямой. Поверни перед робота к дальней метке и проверь B/C. Тестируй на полу, оставив запас места по обе стороны.','ports'],
+ ['Программа · шаг 1','Проедь вперёд один оборот','Начни с события, двух моторов и скорости 25%. Выбери направление «вперёд» и единицу «обороты».','blocks',[['start'],['ports'],['hold'],['speed',25],['f',1]]],
+ ['Программа · шаг 2','Измени направление, а не порядок моторов','Добавь второй блок движения. Выбери «назад», оставь «обороты» и поставь 0,5. Отдельный блок в конце явно останавливает движение.','blocks',[['f',1],['b',.5],['stop']]],
+ ['Опыт','Сравни старт и финиш','На рисунке робот едет вперёд до дальней точки, возвращается на половину пути и смотрит в ту же сторону. На реальной базе измерь от одной и той же точки корпуса.','back'],
+ ['Диагностика','Если он поехал ещё дальше','Проверь, что второй блок действительно «назад». Не подменяй его поворотом. Если робот едет назад, но уходит вбок, проверь колёса и поверхность.','back'],
+ ['Самопроверка','Где окажется робот после 1 и 0,5?','Идеальная модель: 1 оборот вперёд, затем 0,5 назад. В практике замени 0,5 на 0,75 и добавь остановку.','quiz',['На 0,5 оборота впереди старта.','На старте.','На 1,5 оборота впереди старта.'],0,'Из пройденного вперёд пути вычитаем путь назад: 1 − 0,5 = 0,5.']
+ ],
+ 3:[
+ ['Миссия','Сверни на соседнюю дорожку','Сегодня нужно не просто остановиться в другом месте. После поворота сам корпус смотрит в новом направлении, и следующий блок «вперёд» ведёт уже туда.','turn'],
+ ['Подготовка','Отметь угол на полу','Сделай две перпендикулярные линии из ленты. Поставь перед робота вдоль первой линии. Прямой угол здесь ориентир для проверки, а не обещание точности.','turn'],
+ ['Принцип','Два колеса могут крутиться в разные стороны','При рулении +100 или −100 колёса вращаются навстречу друг другу. Корпус меняет направление. Знак руления выбирает сторону, а величина в оборотах — длительность по вращению колёс.','ports'],
+ ['Программа · шаг 1','Собери движение до угла','Как раньше: начни с события, укажи моторы, задай удержание и 25%. До поворота проедь один оборот вперёд.','blocks',[['start'],['ports'],['hold'],['speed',25],['f',1]]],
+ ['Программа · шаг 2','Поверни и снова поезжай вперёд','В примере: руление вправо (+100), 0,5 оборота, затем 0,75 оборота прямо. На схеме показан порядок, а угол на EV3 подбирают по меткам.','blocks',[['r',0.5],['f',0.75]]],
+ ['Калибровка','Подбери значение на своей базе','Сделай пробный поворот с одной позиции. Если недокрутил, немного увеличь обороты; если перекрутил — уменьши. Повтори с той же метки на той же скорости.','turn'],
+ ['Самопроверка','Как изменить правый поворот на левый?','Сохрани порядок команд. В практике выполни поворот влево, не меняя начальный и конечный прямые отрезки.','quiz',['Выбрать руление −100.','Убрать дальний блок «вперёд».','Увеличить скорость вместо изменения знака.'],0,'−100 меняет сторону поворота. Величину угла по-прежнему проверяют на базе.']
+ ]
+};
+const deckFigure=kind=>{
+ if(kind==='base'||kind==='ports')return '<figure class="ev3d-fig"><svg viewBox="0 0 440 238" role="img" aria-label="Вид на колёсную базу сверху: блок EV3, два мотора и два колеса"><rect x="122" y="33" width="196" height="172" rx="22" fill="#e2e8f0" stroke="#334155" stroke-width="4"/><rect x="167" y="57" width="106" height="108" rx="13" fill="#fff" stroke="#334155" stroke-width="4"/><rect x="192" y="69" width="56" height="25" rx="4" fill="#dbeafe"/><text x="220" y="120" text-anchor="middle" font-size="24" fill="#0f172a" font-weight="800">EV3</text><circle cx="220" cy="185" r="11" fill="#94a3b8" stroke="#334155" stroke-width="3"/><rect x="94" y="106" width="48" height="48" rx="9" fill="#be123c"/><rect x="298" y="106" width="48" height="48" rx="9" fill="#be123c"/><rect x="64" y="98" width="30" height="64" rx="8" fill="#172554"/><rect x="346" y="98" width="30" height="64" rx="8" fill="#172554"/><path d="M118 105V85H163 M322 105V85H277" fill="none" stroke="#be123c" stroke-width="4" stroke-linecap="round"/><text x="116" y="139" text-anchor="middle" fill="white" font-size="24" font-weight="800">B</text><text x="323" y="139" text-anchor="middle" fill="white" font-size="24" font-weight="800">C</text><path d="M220 38V13m-9 9 9-9 9 9" stroke="#0f172a" stroke-width="3" fill="none"/><text x="220" y="226" text-anchor="middle" fill="#334155" font-size="18">Вид сверху · перед направлен вверх</text></svg><figcaption>'+ (kind==='base'?'Два одинаковых ведущих колеса по бокам, опора сзади. Это схема, не инструкция по деталям.':'B и C — буквенные выходы для моторов. Кабели на схеме выделены красным.') +'</figcaption></figure>';
+ const path=kind==='turn'?'M56 156H238Q268 156 268 126V52':kind==='back'?'M56 110H357V154H201':'M56 130H348';
+ const end=kind==='turn'?'M257 65l11-13 11 13':kind==='back'?'M214 143l-13 11 13 11':'M335 118l13 12-13 12';
+ const labels=kind==='turn'?'<text x="291" y="67">После</text><text x="293" y="155">Поворот</text>':kind==='back'?'<text x="298" y="98">Дальняя метка</text><text x="215" y="184">Назад</text>':'<text x="294" y="104">Финиш</text>';
+ return '<figure class="ev3d-fig"><svg viewBox="0 0 440 214" role="img" aria-label="Учебная схема траектории"><path d="'+path+'" stroke="#93c5fd" stroke-width="27" fill="none" stroke-linecap="round"/><path d="'+path+' '+end+'" stroke="#1e40af" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="#172554" font-size="19" font-weight="700"><text x="33" y="88">Старт</text>'+labels+'</g></svg><figcaption>'+ (kind==='turn'?'Это схема последовательности, а не масштабная траектория.':kind==='back'?'Обратный путь показан ниже для наглядности. На полу это та же дорожка.':'На полу отметь старт и финиш малярной лентой.') +'</figcaption></figure>';
+};
+function mountDeck(root,y,week,title,src){
+ const slides=y===1?DECKS[week]:null;if(!slides)return;
+ const section=document.createElement('section');section.className='ev3d';section.setAttribute('aria-label','Презентация занятия');
+ section.innerHTML='<div class="ev3d-head"><strong>EV3 LAB / ПРЕЗЕНТАЦИЯ</strong><span class="ev3d-count"></span></div><progress class="ev3d-progress" aria-label="Прогресс презентации" max="'+slides.length+'"></progress><div class="ev3d-slide" aria-live="off"></div><div class="ev3d-nav"><button type="button" data-dir="-1">← Назад</button><button type="button" data-dir="1">Дальше →</button><a class="ev3d-practice" hidden href="kurs.html?cabinet=practice&amp;page=lesson#week-'+week+'">К практике →</a></div>';
+ root.prepend(section);let idx=0; const answers=new Map();
+ const body=section.querySelector('.ev3d-slide'),nav=section.querySelector('.ev3d-nav'),[prev,next]=nav.querySelectorAll('button');
+ const show=()=>{
+  const [phase,heading,copy,kind,extra,correct,reason]=slides[idx];
+  section.querySelector('.ev3d-count').textContent=(idx+1)+' / '+slides.length;
+  section.querySelector('progress').value=idx+1;prev.disabled=idx===0;next.hidden=idx===slides.length-1;nav.querySelector('a').hidden=!next.hidden;
+  let diagram;
+  if(kind==='blocks'){
+   diagram='<div class="ev3d-blocks" aria-label="Порядок блоков">'+extra.map(([id,value])=>renderLabel(n(id,value),false,'')).join('')+'</div><a class="ev3d-source" href="'+base+src+'" target="_blank" rel="noopener">Оригинальный пример «'+escape(title)+'» в EV3 Classroom ↗</a>';
+  }else if(kind==='quiz'){
+   diagram='<div class="ev3d-choices">'+extra.map((txt,i)=>'<button type="button" data-answer="'+i+'">'+escape(txt)+'</button>').join('')+'</div><p class="ev3d-answer" role="status"></p>';
+  }else{
+   diagram=deckFigure(kind)+(kind==='base'?'<a class="ev3d-source" href="https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt64a00da973685ad1/5fe34bddd67afa0b165a0182/en-us_14a6e4c4-d896-4621-a71b-5f42290aa9a9.pdf?locale=en-us" target="_blank" rel="noopener">Открыть PDF сборки колёсной базы LEGO ↗</a>':'');
+  }
+  body.innerHTML='<div class="ev3d-phase">'+escape(phase)+'</div><h3 tabindex="-1">'+escape(heading)+'</h3><p>'+escape(copy)+'</p>'+diagram;
+  if(kind==='quiz'){
+   const respond=i=>{answers.set(idx,i);const target=body.querySelector('.ev3d-answer');target.dataset.state=i===correct?'yes':'retry';target.textContent=(i===correct?'Верно. ':'Попробуй ещё. ')+reason;};
+   body.querySelectorAll('[data-answer]').forEach(btn=>btn.addEventListener('click',()=>respond(+btn.dataset.answer)));
+   if(answers.has(idx))respond(answers.get(idx));
+  }
+ };
+ const step=d=>{const target=idx+d;if(target<0||target>=slides.length)return;idx=target;show();body.querySelector('h3').focus({preventScroll:true});};
+ nav.addEventListener('click',e=>{const btn=e.target.closest('[data-dir]');if(btn)step(Number(btn.dataset.dir));});
+ section.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}});
+ show();
+}
+
 function mount(root){
  if(!root||root.dataset.ready)return;
  const y=Number(root.dataset.year),week=Number(root.dataset.week),p=topic(y,week);
@@ -371,6 +439,7 @@ function mount(root){
   }
  });
  paint();
+ if(sample)mountDeck(root,y,week,title,src);
 }
 const html=(y,w,mode)=>'<section class="cb-panel" data-year="'+y+'" data-week="'+w+'" data-mode="'+mode+'" aria-label="Блоки EV3 Classroom"><noscript>Включи JavaScript, чтобы открыть тренажёр.</noscript></section>';
 window.EV3Classroom={html,mount,mountAll(root=document){root.querySelectorAll('.cb-panel').forEach(mount);}};
