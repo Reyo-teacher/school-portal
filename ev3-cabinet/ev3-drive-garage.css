@@ -38,8 +38,8 @@
 #workspace .garage-tile.ev3-portrait,
 #workspace .robot-hero.ev3-portrait,
 .ev3-detail-scene.ev3-portrait {
-  --scene:var(--ev3-card,#dceade);
-  --scene-strong:color-mix(in srgb,var(--scene) 70%,var(--ev3-border,#82a28b));
+  --scene: #c8f7d4;
+  --scene-strong: #4ade80;
   --scene-text:#172631;
   position:relative; isolation:isolate; overflow:hidden;
   display:flex; flex-direction:column; justify-content:flex-end;
@@ -144,4 +144,71 @@
  #catalog #items>.pdf-card.ev3-portrait:focus-within,
  #workspace .garage-grid>.garage-tile.ev3-portrait:focus-within{outline:2px solid var(--ev3-mark);outline-offset:-2px}
  .ev3-portrait .robot-actions{justify-content:flex-start}
+}
+
+/* Saturated EV3 palette: preview, contrast-safe text and controls share level tokens. */
+html[data-ev3-theme="garage"]:not([data-cabinet-view]) body.ev3-gallery-page{
+  background:
+    url(assets/ev3-blueprint-edge.svg) left top / clamp(145px,20vw,330px) auto repeat-y,
+    url(assets/ev3-blueprint-edge-right.svg) right top / clamp(145px,20vw,330px) auto repeat-y,
+    #eef4ff;
+  color:#0f172a;
+}
+html[data-ev3-theme="garage"] .ev3-gallery-page #catalog{background:#f7faff;border-color:#c5d4ed}
+:is(#catalog .ev3-portrait,#workspace .ev3-portrait,.ev3-detail-scene.ev3-portrait,#catalog .ev3-drive-help span)[data-ev3-level="1"]{
+  --scene:#c8f7d4;--scene-strong:#4ade80;--ev3-border:#16a34a;--ev3-mark:#14532d;--ev3-action:#12813f
+}
+:is(#catalog .ev3-portrait,#workspace .ev3-portrait,.ev3-detail-scene.ev3-portrait,#catalog .ev3-drive-help span)[data-ev3-level="2"]{
+  --scene:#b7f3dd;--scene-strong:#26c6a2;--ev3-border:#0d9488;--ev3-mark:#134e4a;--ev3-action:#0d766a
+}
+:is(#catalog .ev3-portrait,#workspace .ev3-portrait,.ev3-detail-scene.ev3-portrait,#catalog .ev3-drive-help span)[data-ev3-level="3"]{
+  --scene:#cfe3ff;--scene-strong:#4d9bff;--ev3-border:#2563eb;--ev3-mark:#0b3c9e;--ev3-action:#1d63e8
+}
+:is(#catalog .ev3-portrait,#workspace .ev3-portrait,.ev3-detail-scene.ev3-portrait,#catalog .ev3-drive-help span)[data-ev3-level="4"]{
+  --scene:#ffe8b0;--scene-strong:#ffa726;--ev3-border:#ea7a00;--ev3-mark:#9a3412;--ev3-action:#bf4208
+}
+:is(#catalog .ev3-portrait,#workspace .ev3-portrait,.ev3-detail-scene.ev3-portrait,#catalog .ev3-drive-help span)[data-ev3-level="5"]{
+  --scene:#ffd0e8;--scene-strong:#ff5caa;--ev3-border:#db2777;--ev3-mark:#831843;--ev3-action:#c2185b
+}
+.ev3-drive-help span[data-ev3-level]{background:var(--scene);border-color:var(--ev3-border)}
+#catalog .pdf-card.ev3-portrait,
+#workspace .garage-tile.ev3-portrait,
+#workspace .robot-hero.ev3-portrait,
+.ev3-detail-scene.ev3-portrait{
+  --scene-text:#0f172a;
+  border:2px solid var(--ev3-border,#16a34a);
+  background:linear-gradient(150deg,var(--scene,#c8f7d4) 0%,var(--scene-strong,#4ade80) 73%,var(--scene,#c8f7d4) 100%);
+}
+#catalog #items>.pdf-card.ev3-portrait:is(:hover,[data-active],:has(:focus-visible)){
+  border-color:var(--ev3-border);
+}
+.ev3-portrait>.card-body,#catalog .ev3-portrait>.card-body{
+  background:linear-gradient(to bottom,transparent 0%,var(--scene) 23%,var(--scene) 100%);
+}
+.ev3-portrait .ev3-scene-tag,
+.ev3-portrait>.ev3-cover-frame [data-ev3-spin]{
+  color:#0f172a;background:#fff;border-color:var(--ev3-mark);
+  box-shadow:0 2px 10px #0f172a26;
+}
+.ev3-portrait .robot-stars,.ev3-portrait .ev3-meta .ev3-stars{
+  color:#ffc400;font-size:1.22rem;font-weight:850;line-height:1.14;letter-spacing:.05em;
+  -webkit-text-stroke:.55px #0f172a;
+}
+#catalog .ev3-portrait .star-full{color:#ffc400}
+#catalog .ev3-portrait .star-empty,
+#workspace .ev3-portrait .ev3-stars .ev3-open-star{color:#cbd5e1}
+.ev3-portrait .robot-actions .open-pdf,
+#workspace .ev3-portrait .robot-actions .btn{
+  background:var(--ev3-action,#12813f);
+  border-color:var(--ev3-action,#12813f);
+  color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ev3-action,#12813f) 35%,transparent);
+}
+.ev3-portrait .robot-actions .source{color:#0f172a}
+.ev3-portrait .robot-actions .open-pdf:is(:hover,:focus-visible),
+#workspace .ev3-portrait .robot-actions .btn:is(:hover,:focus-visible){
+  background:color-mix(in srgb,var(--ev3-action,#12813f) 88%,#0f172a);
+}
+@media(max-width:600px){
+  #catalog #items>.pdf-card.ev3-portrait,
+  #workspace .garage-grid>.garage-tile.ev3-portrait{min-height:322px}
 }
