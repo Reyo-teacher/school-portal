@@ -309,6 +309,16 @@ const DECKS={
  ['Самопроверка','Как изменить правый поворот на левый?','Сохрани порядок команд. В практике выполни поворот влево, не меняя начальный и конечный прямые отрезки.','quiz',['Выбрать руление −100.','Убрать дальний блок «вперёд».','Увеличить скорость вместо изменения знака.'],0,'−100 меняет сторону поворота. Величину угла по-прежнему проверяют на базе.']
  ]
 };
+const lectureListHref=(year,week)=>'index.html?'+new URLSearchParams({year:String(year),week:String(week)})+'#lecture';
+function addLectureBackLink(root,y,week){
+ const nav=root.closest('.ev3-lesson,#lesson')?.querySelector('.cb-lesson-nav');
+ if(!nav||nav.querySelector('[data-ev3-lecture-back]'))return;
+ const link=document.createElement('a');
+ link.href=lectureListHref(y,week);
+ link.textContent='← К списку лекций';
+ link.dataset.ev3LectureBack='';
+ nav.prepend(link);
+}
 const deckFigure=kind=>{
  if(kind==='base')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-driving-base.png" width="900" height="506" alt="Колёсная база LEGO EV3 из набора Education: блок с экраном, широкие колёса и кабели"><figcaption>Колёсная база EV3. Иллюстрация LEGO Education из урока «Moves and Turns».</figcaption></figure>';
  if(kind==='ports')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-port-b.jpg" width="700" height="290" alt="Шаг 43 инструкции LEGO: стрелка показывает выход B на блоке EV3"><img src="assets/lecture/ev3-port-c.jpg" width="700" height="290" alt="Шаг 44 инструкции LEGO: стрелка показывает выход C на блоке EV3"><figcaption>Проследи кабели от моторов до разъёмов B и C. Источник: LEGO Education, «Driving Base», шаги 43 и 44.</figcaption></figure>';
@@ -323,10 +333,19 @@ function mountDeck(root,y,week,title,src){
  section.innerHTML='<div class="ev3d-head"><strong>EV3 LAB / ПРЕЗЕНТАЦИЯ</strong><span class="ev3d-count"></span></div><progress class="ev3d-progress" aria-label="Прогресс презентации" max="'+slides.length+'"></progress><div class="ev3d-slide" aria-live="off"></div><div class="ev3d-nav"><button type="button" data-dir="-1">← Назад</button><button type="button" data-dir="1">Дальше →</button><a class="ev3d-practice" hidden href="kurs.html?cabinet=practice&amp;page=lesson#week-'+week+'">К практике →</a></div>';
  root.prepend(section);let idx=0; const answers=new Map();
  const body=section.querySelector('.ev3d-slide'),nav=section.querySelector('.ev3d-nav'),[prev,next]=nav.querySelectorAll('button');
+ const finalBack=document.createElement('a');
+ finalBack.className='ev3d-back-to-list';
+ finalBack.style.cssText='color:#1e3a8a;background:#fff;text-align:center';
+ finalBack.href=lectureListHref(y,week);
+ finalBack.textContent='← К списку лекций';
+ finalBack.hidden=true;
+ nav.style.flexWrap='wrap';
+ nav.prepend(finalBack);
+ const practice=nav.querySelector('.ev3d-practice');
  const show=()=>{
   const [phase,heading,copy,kind,extra,correct,reason]=slides[idx];
   section.querySelector('.ev3d-count').textContent=(idx+1)+' / '+slides.length;
-  section.querySelector('progress').value=idx+1;prev.disabled=idx===0;next.hidden=idx===slides.length-1;nav.querySelector('a').hidden=!next.hidden;
+  section.querySelector('progress').value=idx+1;prev.disabled=idx===0;next.hidden=idx===slides.length-1;practice.hidden=!next.hidden;finalBack.hidden=!next.hidden;
   let diagram;
   if(kind==='blocks'){
    diagram='<div class="ev3d-blocks" aria-label="Порядок блоков">'+extra.map(([id,value])=>renderLabel(n(id,value),false,'')).join('')+'</div><a class="ev3d-source" href="'+base+src+'" target="_blank" rel="noopener">Оригинальный пример «'+escape(title)+'» в EV3 Classroom ↗</a>';
@@ -447,7 +466,7 @@ function mount(root){
   }
  });
  paint();
- if(sample)mountDeck(root,y,week,title,src);
+ if(sample){mountDeck(root,y,week,title,src);addLectureBackLink(root,y,week);}
 }
 const html=(y,w,mode)=>'<section class="cb-panel" data-year="'+y+'" data-week="'+w+'" data-mode="'+mode+'" aria-label="Блоки EV3 Classroom"><noscript>Включи JavaScript, чтобы открыть тренажёр.</noscript></section>';
 window.EV3Classroom={html,mount,mountAll(root=document){root.querySelectorAll('.cb-panel').forEach(mount);}};
