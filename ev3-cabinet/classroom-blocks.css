@@ -127,3 +127,51 @@
 .ev3d h3:focus{outline:none}
 .ev3d .ev3d-real img{display:block;width:100%;height:auto;margin:0 auto 7px;object-fit:contain}
 .ev3d .ev3d-real img+img{border-top:1px solid #c6d5e9;padding-top:7px}
+
+/* EV3 Classroom workbench with the live route on the same screen. */
+.cb-panel.cb-field-active .cb-ui{grid-template-columns:minmax(110px,23%) minmax(0,1fr)}
+.cb-field-active .cb-main{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
+.cb-field-active .cb-main>.cb-board{order:0}
+.cb-field-active .cb-main>.cb-scenario{order:1}
+.cb-field-active .cb-main>.cb-fieldbox{order:2}
+.cb-field-active .cb-main>.cb-controls{order:3;margin:0}
+.cb-field-active .cb-main>.cb-result{order:4}
+.cb-field-active .cb-main>.cb-trace{order:5}
+.cb-fieldbox{border:1px solid #a8bde3;background:#f2f7ff;border-radius:11px;overflow:hidden;min-width:0}
+.cb-fieldhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#183765;color:white}
+.cb-fieldhead small{display:block;font-size:.73rem;color:#e0efff}
+.cb-fieldcounter{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.84rem;color:#fff}
+.cb-panel .cb-playsvg{display:block;width:100%;height:auto;aspect-ratio:1.7/1;background:#f9fcff;min-width:0}
+.cb-fieldbox [hidden]{display:none!important}
+.cb-gridlines{fill:none;stroke:#d6e1f1;stroke-width:1}
+.cb-trail{fill:none;stroke:#2563eb;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.cb-startmark{fill:#f59e0b;stroke:#78350f;stroke-width:1.3}
+.cb-goalmark{fill:#dcfce7;stroke:#166534;stroke-width:1.6}
+.cb-fieldbox .cb-fieldinfo{min-height:2.5em;padding:7px 10px;margin:0;color:#15335e;font-size:.83rem;line-height:1.35;overflow-wrap:anywhere;background:#e6efff}
+.cb-fieldlegend{margin:5px 10px 0;font-size:.72rem;color:#28456d;display:flex;flex-wrap:wrap;gap:5px 10px}
+.cb-fieldkey::before{content:"";display:inline-block;border-radius:50%;margin-right:.3em;width:.58em;height:.58em;background:#2563eb}
+.cb-fieldkey.start::before{background:#a94e07}.cb-fieldkey.goal::before{background:#15803d}
+.cb-fieldbuttons{display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.cb-panel .cb-fieldbuttons button{min-height:44px;font-size:.84rem;font-weight:700}
+.cb-legacy{border:1px solid #bccde5;border-radius:12px;padding:.75rem 1rem;margin:1rem 0;background:#f8fbff}
+.cb-legacy>summary{cursor:pointer;color:#193b7f;font-weight:800}
+@media(min-width:960px){
+ .cb-field-active .cb-main{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:start}
+ .cb-field-active .cb-main>.cb-board{grid-row:1/4;grid-column:1}
+ .cb-field-active .cb-main>.cb-scenario{grid-row:1;grid-column:2;margin:.1rem 0}
+ .cb-field-active .cb-main>.cb-fieldbox{grid-row:2/4;grid-column:2}
+ .cb-field-active .cb-main>.cb-controls,.cb-field-active .cb-main>.cb-result,.cb-field-active .cb-main>.cb-trace{grid-column:1/-1}
+}
+@media(max-width:650px){
+ .cb-panel.cb-field-active .cb-ui{grid-template-columns:minmax(0,1fr)}
+ .cb-panel.cb-field-active .cb-controls button{min-height:44px}
+}
+.cb-panel .cb-mobilejump{display:none}
+@media(max-width:650px){
+ .cb-panel .cb-mobilejump{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+ .cb-panel .cb-side>.cb-mobilejump{margin:0 0 7px;color:#244da5}
+ .cb-panel.cb-field-active button,.cb-panel.cb-field-active select{min-height:44px}
+ .cb-panel.cb-field-active .cb-order button{min-width:44px;min-height:44px}
+ .cb-panel.cb-field-active .cb-block input{min-height:44px}
+ .cb-fieldbox,.cb-board,.ev3d h3{scroll-margin-top:12px}
+}
