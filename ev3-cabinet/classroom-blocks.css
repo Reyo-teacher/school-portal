@@ -125,3 +125,5 @@
 .cb-panel .ev3d .ev3d-answer[data-state="retry"]{color:#7c2d12;background:#ffedd5}
 .ev3d :is(a,button):focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 .ev3d h3:focus{outline:none}
+.ev3d .ev3d-real img{display:block;width:100%;height:auto;margin:0 auto 7px;object-fit:contain}
+.ev3d .ev3d-real img+img{border-top:1px solid #c6d5e9;padding-top:7px}
