@@ -91,3 +91,12 @@
   new MutationObserver(refresh).observe(document.body,{childList:true,subtree:true});
   refresh();requestAnimationFrame(tick);
 })();
+
+/* Shared display preferences for standalone EV3 pages. */
+(() => {
+ if (window.top !== window || !document.currentScript || document.getElementById('ev3-view-loader')) return;
+ const script=document.createElement('script');
+ script.id='ev3-view-loader';
+ script.src=new URL('ev3-layout.js?v=1',document.currentScript.src).href;
+ document.head.append(script);
+})();
