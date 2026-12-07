@@ -750,3 +750,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая реконструкция по инструкции LEGO Education: EV3 Ultrasonic Sensor Driving Base, 9 страниц.
 Инструкция: https://drive.google.com/file/d/1xxdI4vI7_MA97wgnifBXuBBCgHYKnCd-/view
 Атрибуция деталей: assets/drive360/telezhka-rasstoyanie-42-credits.txt
+
+Тележка со средним мотором · № 38
+Независимая реконструкция по инструкции LEGO Education: EV3 Medium Motor Driving Base, 21 страниц.
+Инструкция: https://drive.google.com/file/d/1ojhv6XrGNnfahAzWVdWyoVOWdJe3Fez0/view
+Атрибуция деталей: assets/drive360/telezhka-srednii-motor-38-credits.txt
