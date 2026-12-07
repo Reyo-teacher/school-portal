@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s), all=(s,r=document)=>[...r.querySelec
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pre='ev3-cabinet-public-test-v1-';
 const profiles={pilot1:'Пилот-01',pilot2:'Пилот-02'};
-const fresh=()=>({year:1,bot:'base',lecture:{},practice:{},build:{},week:{}});
+const fresh=()=>({year:1,bot:'',lecture:{},practice:{},build:{},week:{}});
 const profile=(id)=>Object.hasOwn(profiles,id);
 let mode='',mem=fresh();
 function setMode(m,remember=true){
@@ -25,7 +25,19 @@ const isTest=()=>profile(mode);
 const pilot=()=>profiles[mode]||'Гость';
 let student=true, detail=null, response='', filter='year', storageFail=false, previousTab='';
 const ws=$('#workspace'), gate=$('#gate'), desk=$('#desk');
-const full=[...GARAGE,...RESERVE.map(([id,n,ys,t,k,d,u])=>[id,n,ys.split(',').map(Number),t,k,d,u,'#e8ede3',''])];
+const catalogue=globalThis.EV3_DRIVE_GARAGE||[];
+const byBuildId=Object.fromEntries(catalogue.map(r=>[r.id,r]));
+const spins=globalThis.EV3_TURNTABLES||{};
+const full=catalogue.map(r=>[r.id,r.title,r.year,r.time,r.category,'Инструкция из школьной подборки LEGO EV3. Перед сборкой сверь комплект деталей.',r.pdf,'',r.cover]);
+const garageYear=Number(returnParams.get('garageYear'));
+if([1,2,3].includes(garageYear)&&/^#garage\/drive-\d+$/.test(location.hash)){
+ if(!mode)setMode('guest');
+ mem.year=garageYear;
+ const url=new URL(location.href);url.searchParams.delete('garageYear');
+ try{history.replaceState(null,'',url)}catch{}
+}
+let garageDifficulty='', garageLimit=24;
+
 const getBot=id=>full.find(b=>b[0]===id);
 const active=()=>Object.entries(mem.build).find(([k,v])=>Number.isFinite(v.start)&&v.start>0);
 const weeks=()=>CURRICULUM[mem.year];
@@ -62,7 +74,7 @@ const minutes=(time)=>Math.floor(time/60000)+' мин '+String(Math.floor((time%
 const timeString=(time)=>[Math.floor(time/3600000),Math.floor((time%3600000)/60000),Math.floor((time%60000)/1000)].map(n=>String(n).padStart(2,'0')).join(':');
 const elapsed=(b)=>b.ms+(b.start?Math.max(0,Date.now()-b.start):0);
 const buildKey=(id)=>mem.year+':'+id;
-const realTab=()=>location.hash.slice(1).match(/^(home|lecture|practice|garage)(?:\/[a-z]+)?$/)?.[1]||'home';
+const realTab=()=>location.hash.slice(1).match(/^(home|lecture|practice|garage)(?:\/[a-z0-9-]+)?$/)?.[1]||'home';
 const ratings={1:[['Болт-07',25,45,60],['Шестерня-12',15,30,20],['Импульс-02',10,15,30]],2:[['Линия-01',25,60,50],['Мотор-04',20,45,30],['Контур-08',10,30,20]],3:[['Вектор-06',30,75,60],['Поворот-03',20,45,40],['Датчик-11',15,30,30]]};
 const quiz={
  1:{1:['Робот смотрит на финиш. Он находится ровно в трёх клетках перед роботом. Какие команды нужны?',['Вперёд, вперёд, вперёд','Направо, вперёд, вперёд','Назад, назад, назад'],0,'Каждый блок «Вперёд» сдвигает робота на одну клетку.'],2:['Робот смотрит вперёд. Что изменится после команды «Назад»?',['Только направление корпуса','Место, но не направление корпуса','И место, и направление корпуса'],1,'Шаг назад не разворачивает корпус.'],7:['Робот должен отъехать от перегородки при касании. Какое условие использовать?',['Если цвет зелёный, ехать','Если время вышло, ехать','Если бампер нажат, отъехать'],2,'Для реакции на касание нужен сигнал бампера.']},
@@ -88,8 +100,19 @@ function ranking(){
  values.map(({v,total},i)=>'<tr class="'+(v[4]?'self':'')+'"><td>'+(values.findIndex(r=>r.total===total)+1)+'</td><td>'+esc(v[0])+'</td><td>'+v[1]+'</td><td>'+v[2]+'</td><td>'+v[3]+'</td><td><strong>'+total+'</strong></td></tr>').join('')+
  '</tbody></table></div>';
 }
-const photo=(bot,alt='')=>bot[8]?'<img src="assets/'+bot[8]+'" alt="'+esc(alt)+'">':'';
-const buildMeta=globalThis.EV3_BUILD_META||{};
+function photo(bot,alt='',interactive=true){
+ if(!bot)return '';
+ const turn=interactive&&spins[bot[0]], tile=byBuildId[bot[0]]?.tile;
+ const asset=tile?'<span role="img" aria-label="'+esc(alt||bot[1])+'" class="ev3-tile-photo" style="background-image:url(&quot;'+esc(tile[0])+'&quot;);background-position:'+tile[1]+'% '+tile[2]+'%"></span>':
+  (bot[8]?'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="'+esc(bot[8])+'" alt="'+esc(alt||bot[1])+'">':'');
+ return '<div class="ev3-cover-frame'+(!bot[8]?' ev3-photo-failed':'')+'"'+
+  (turn?' tabindex="0" aria-label="Обзор 360°: '+esc(bot[1])+'. Повернуть стрелками." data-ev3-turntable="'+esc(bot[0])+'"':'')+'>'+
+  asset+
+  '<span class="ev3-drive-no-photo">Фото в PDF</span>'+
+  (turn?'<button type="button" data-ev3-spin hidden>Крутить 360°</button>':'')+'</div>';
+}
+document.addEventListener('error',e=>{if(e.target instanceof HTMLImageElement)e.target.closest('.ev3-cover-frame')?.classList.add('ev3-photo-failed');},true);
+const buildMeta=Object.fromEntries(catalogue.map(x=>[x.id,[x.pages,x.level]]));
 const levelLabels=['','Начальный','Лёгкий','Средний','Сложный','Продвинутый'];
 function buildLevel(bot){const level=buildMeta[bot[0]]?.[1];return Number.isInteger(level)&&level>=1&&level<=5?' data-ev3-level="'+level+'"':'';}
 function buildMetrics(bot){
@@ -101,13 +124,15 @@ function buildMetrics(bot){
 
 const header=(pre,title,desc='')=>'<div class="titlebar"><p class="eyebrow">'+esc(pre)+'</p><h1>'+esc(title)+'</h1>'+(desc?'<p class="quiet">'+esc(desc)+'</p>':'')+'</div>';
 function home(){
- const card=GARAGE.find(b=>b[0]===mem.bot)||GARAGE[0];
- const list=GARAGE.filter(b=>b[2]===mem.year||['base','grip','plot'].includes(b[0])).filter((b,i,a)=>a.findIndex(x=>x[0]===b[0])===i);
+ const list=full.filter(b=>b[2]===mem.year).sort((a,b)=>Number(!!spins[b[0]])-Number(!!spins[a[0]])).slice(0,14);
+ const card=list.find(b=>b[0]===mem.bot)||list[0];
+ if(!card)return header('РОБОТОТЕХНИКА','Твоя мастерская','Пока не удалось загрузить карточки гаража.');
+
  const [l,p,b]=totals();
  return header('ПАНЕЛЬ УЧЕНИКА / ГОД '+mem.year,'Твоя мастерская','Выбери сборку, продолжи занятие или посмотри свой прогресс.')+
  '<div class="home-grid"><div><section aria-labelledby="models-title"><h2 id="models-title">Роботы из гаража</h2><div class="rail" aria-label="Карточки роботов">'+
- list.map(r=>'<button class="robot-card ev3-rated"'+buildLevel(r)+' data-action="bot" data-id="'+r[0]+'" aria-pressed="'+(r[0]===card[0])+'">'+photo(r)+'<strong>'+esc(r[1])+'</strong>'+buildMetrics(r)+'</button>').join('')+
- '</div><p class="quiet ev3-home-note">От 1 до 5 звёзд. Время и сложность ориентировочные; страницы посчитаны по PDF.</p><a href="#garage">Открыть гараж →</a></section><section class="panel" style="margin-top:16px"><h2>Рейтинг группы</h2><div class="stats"><div class="stat"><strong>'+l+'</strong><span>Лекции</span></div><div class="stat"><strong>'+p+'</strong><span>Практика</span></div><div class="stat"><strong>'+b+'</strong><span>Сборки</span></div></div>'+ranking()+
+ list.map(r=>'<button class="robot-card ev3-rated"'+buildLevel(r)+' data-action="bot" data-id="'+r[0]+'" aria-pressed="'+(r[0]===card[0])+'">'+photo(r,'',false)+'<strong>'+esc(r[1])+'</strong>'+buildMetrics(r)+'</button>').join('')+
+ '</div><p class="quiet ev3-home-note">От 1 до 5 звёзд. Время и сложность ориентировочные. Точное число страниц показано, если его удалось проверить.</p><a href="#garage">Открыть гараж →</a></section><section class="panel" style="margin-top:16px"><h2>Рейтинг группы</h2><div class="stats"><div class="stat"><strong>'+l+'</strong><span>Лекции</span></div><div class="stat"><strong>'+p+'</strong><span>Практика</span></div><div class="stat"><strong>'+b+'</strong><span>Сборки</span></div></div>'+ranking()+
  '<p class="quiet">Результаты вымышленные. '+(isTest()?'Твой результат в этом браузере.':'Ты смотришь гостевой пример рейтинга; твои действия не записываются.')+' За скорость баллов нет.</p></section></div>'+
  '<article class="robot-hero ev3-rated"'+buildLevel(card)+'><p class="eyebrow">EV3 / ВЫБРАННАЯ СБОРКА</p><figure>'+photo(card,card[1])+'</figure><h2>'+esc(card[1])+'</h2><p>'+esc(card[5])+'</p>'+buildMetrics(card)+'<div class="actions"><a class="btn primary" href="#garage/'+card[0]+'">Открыть карточку</a></div></article></div>';
 }
@@ -128,21 +153,23 @@ function markWeek(){const b=$('[data-action="week"][data-id="'+wk()+'"]');if(b&&
 function stateLabel(b){return !b?'Не начато':b.status==='approved'?'Подтверждено · '+b.score+' баллов':b.status==='pending'?'Ждёт проверки':b.start?'Идёт сборка':'На паузе'}
 function garage(){
  const current=active(), r=detail&&getBot(detail), e=r&&mem.build[buildKey(detail)], busy=current&&current[0]!==buildKey(detail), any=filter==='all';
- const pool=full.filter(x=>any||(Array.isArray(x[2])?x[2].includes(mem.year):x[2]===mem.year)||(mem.year>1&&x[0]==='base'));
- const preview=r?'<section class="panel"><p class="eyebrow">СБОРКА / '+esc(r[4])+'</p><h2>'+esc(r[1])+'</h2><p>'+esc(r[5])+'</p><div class="garage-rating ev3-rated"'+buildLevel(r)+'>'+buildMetrics(r)+'</div><p class="hint">Сначала проверь детали по схеме и освободите зону движения. Секундомер нужен для планирования, не для баллов. Нажми паузу на перерыве.</p><div class="timer" data-timer="'+esc(detail)+'">'+timeString(e?elapsed(e):0)+'</div><p>'+esc(stateLabel(e))+'</p><div class="actions">'+
+ const pool=full.filter(x=>(any||x[2]===mem.year)&&(!garageDifficulty||String(buildMeta[x[0]][1])===garageDifficulty)).sort((a,b)=>Number(!!spins[b[0]])-Number(!!spins[a[0]]));
+ const preview=r?'<section class="panel"><p class="eyebrow">СБОРКА / '+esc(r[4])+'</p><h2>'+esc(r[1])+'</h2>'+photo(r,r[1])+'<p>'+esc(r[5])+'</p><div class="garage-rating ev3-rated"'+buildLevel(r)+'>'+buildMetrics(r)+'</div><p class="hint">Сначала проверь детали по схеме и освободи зону движения. Секундомер нужен для планирования, не для баллов. Нажми паузу на перерыве.</p><div class="timer" data-timer="'+esc(detail)+'">'+timeString(e?elapsed(e):0)+'</div><p>'+esc(stateLabel(e))+'</p><div class="actions">'+
  (!isTest()?'<span class="quiet">Войди в тестовый кабинет, чтобы проверить таймер и сохранение сборки.</span>':!e?'<button class="btn primary" data-action="start">Начать сборку и открыть инструкцию</button>':'')+
  (e?.status==='open'?(e.start?'<button class="btn" data-action="pause">Пауза</button>':'<button class="btn" data-action="start">Продолжить</button>')+'<button class="btn primary" data-action="submit">Готово, отправить учителю</button>':'')+
  '<a class="btn outline" href="'+esc(r[6])+'" target="_blank" rel="noopener">Смотреть PDF без запуска ↗</a></div>'+
  (busy?'<p class="quiet">Если запустишь эту сборку, другая активная сборка автоматически встанет на паузу.</p>':'')+
  (e?.status==='pending'?'<p class="quiet">В демоверсии можно переключиться в «Вид учителя» и проверить, как работает приёмка. Ничего в интернет не отправлено.</p>':'')+
  '</section>':'';
- return header('КОНСТРУКТОРСКАЯ / ГОД '+mem.year,'Гараж','Схемы LEGO Education, секундомер и журнал выполненных сборок. Время не влияет на рейтинг.')+
- '<section class="panel"><p class="eyebrow">3D И PDF / НОВОЕ</p><h2>Большой гараж EV3</h2><p>Discovery из деталей LEGO EV3 с обзором на 360° и '+(globalThis.EV3_PDFS?.length||151)+' прямых ссылок на инструкции.</p><a class="btn primary" href="garage-library.html">Открыть 3D и инструкции →</a></section>'+
-
- (current&&!r?'<p class="hint">Таймер сборки запущен. <a href="#garage/'+current[0].split(':')[1]+'">Открыть сборку</a> или <button class="btn outline" data-action="pause-current">Поставить на паузу</button></p>':'')+preview+
- '<label>Фильтр <select id="garage-filter"><option value="year" '+(!any?'selected':'')+'>Для этого года</option><option value="all" '+(any?'selected':'')+'>Все модели</option></select></label><div class="garage-grid">'+
- pool.map(bot=>'<article class="garage-tile ev3-rated"'+buildLevel(bot)+'>'+photo(bot)+'<h3>'+esc(bot[1])+'</h3><p class="quiet">'+esc(bot[4])+'</p>'+buildMetrics(bot)+'<p>'+esc(stateLabel(mem.build[buildKey(bot[0])]))+'</p><a class="btn outline" href="#garage/'+bot[0]+'">Карточка сборки →</a></article>').join('')+
- '</div><p style="margin-top:16px"><a href="kurs.html#garage-reserve" target="_blank" rel="noopener">Все исходные схемы и мастерская из курса ↗</a></p>';
+ return header('КОНСТРУКТОРСКАЯ / ГОД '+mem.year,'Гараж','Сборки из папки на Google Диске. Время не влияет на рейтинг.')+
+ '<section class="panel"><p class="eyebrow">ЕДИНЫЙ КАТАЛОГ / LEGO EV3</p><h2>'+full.length+' моделей</h2><p>У карточек с пометкой «360°» модель вращается, пока видна на экране. Остальные показывают фото из школьной подборки.</p><a class="btn primary" href="garage-library.html?year='+mem.year+'">Открыть весь каталог и поиск →</a></section>'+
+ (current&&!r?'<p class="hint">Таймер сборки запущен. <button class="btn outline" data-action="pause-current">Поставить на паузу</button></p>':'')+preview+
+ (detail&&!r?'<p class="hint">Этой сборки нет в текущем гараже. Выбери новую карточку ниже.</p>':'')+
+ '<div class="ev3-drive-controls"><label>Год обучения <select id="garage-filter"><option value="year" '+(!any?'selected':'')+'>Для этого года</option><option value="all" '+(any?'selected':'')+'>Все модели</option></select></label>'+
+ '<label>Сложность <select id="garage-difficulty"><option value="">Все уровни</option>'+levelLabels.slice(1).map((l,i)=>'<option value="'+(i+1)+'" '+(garageDifficulty===String(i+1)?'selected':'')+'>'+('★'.repeat(i+1))+' · '+l+'</option>').join('')+'</select></label></div>'+
+ '<p role="status">Показано '+Math.min(garageLimit,pool.length)+' из '+pool.length+'.</p><div class="garage-grid">'+
+ pool.slice(0,garageLimit).map(bot=>'<article class="garage-tile ev3-rated"'+buildLevel(bot)+'>'+photo(bot)+'<h3>'+esc(bot[1])+'</h3><p class="quiet">Год '+bot[2]+' · '+esc(bot[4])+(spins[bot[0]]?' · 360°':'')+'</p>'+buildMetrics(bot)+'<p>'+esc(stateLabel(mem.build[buildKey(bot[0])]))+'</p><a class="btn outline" href="#garage/'+bot[0]+'">Карточка сборки →</a></article>').join('')+
+ '</div>'+(pool.length>garageLimit?'<p><button id="garage-more" class="btn outline" data-action="garage-more">Показать ещё</button></p>':'');
 }
 function teacher(){
  const rows=Object.entries(mem.build);
@@ -173,6 +200,7 @@ function userAction(button){
  if(action==='guest'){setMode('guest');location.hash='home';render();return}
  if(action==='exit'){const c=active();if(c)timeStop(c[1]);save();setMode('');student=true;response='';$('#test-login').reset();render();return}
  if(action==='mode'&&isTest()){student=!student;render();return}
+ if(action==='garage-more'){garageLimit+=24;render();return}
  if(action==='bot'){mem.bot=button.dataset.id;save();render();document.querySelector('[data-action=bot][data-id="'+mem.bot+'"]')?.focus({preventScroll:true});return}
  if(action==='week'){mem.week[mem.year]=Number(button.dataset.id);response='';save();render();const b=$('[data-action=week][data-id="'+wk()+'"]');b?.scrollIntoView({block:'nearest'});b?.focus({preventScroll:true});return}
  if(action==='lecture'&&isTest()){mem.lecture[idFor(wk())]=true;save();if(!storageFail){button.textContent='Лекция зачтена · 5 баллов';button.disabled=true;markWeek();}else render();return}
@@ -198,10 +226,10 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('a[data-tab]');
  if(a&&!student){student=true;if(location.hash===a.getAttribute('href')){e.preventDefault();render();return}}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.year){mem.year=Number(b.dataset.year);mem.bot=(GARAGE.find(r=>r[2]===mem.year)||GARAGE[0])[0];response='';filter='year';save();if(realTab()==='garage'&&detail)location.hash='garage';else render();return}
+ if(b.dataset.year){mem.year=Number(b.dataset.year);mem.bot=full.find(r=>r[2]===mem.year)?.[0]||'';response='';filter='year';garageDifficulty='';garageLimit=24;save();if(realTab()==='garage'&&detail)location.hash='garage';else render();return}
  if(b.dataset.action)userAction(b);
 });
-document.addEventListener('change',e=>{if(e.target.id==='garage-filter'){filter=e.target.value;render();$('#garage-filter')?.focus()}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='garage-filter'||id==='garage-difficulty'){if(id==='garage-filter')filter=e.target.value;else garageDifficulty=e.target.value;garageLimit=24;render();document.getElementById(id)?.focus();}});
 document.addEventListener('submit',e=>{
  if(e.target.id==='test-login'){
   e.preventDefault();const fd=new FormData(e.target),m=String(fd.get('user')||'').trim().toLowerCase();
