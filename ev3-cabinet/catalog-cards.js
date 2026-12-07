@@ -34,7 +34,8 @@
     const footer=make('div','robot-actions');
     footer.append(link(r.pdf,'Инструкция PDF','open-pdf'));
     const a=make('a','source','В кабинет');a.href='index.html?garageYear='+r.year+'#garage/'+r.id;footer.append(a);
-    body.append(make('p','robot-category','Год '+r.year+' · '+r.category+(S[r.id]?' · 360°':'')),make('h3','',r.title),meta,rank,footer);
+    body.append(make('p','robot-category','Год '+r.year+' · '+r.category+(S[r.id]?.rebuilt?' · 360° по PDF':S[r.id]?' · 360°':'')),make('h3','',r.title),meta,rank,footer);
+    if(S[r.id]?.note)body.insertBefore(make('p','quiet',S[r.id].note),footer);
     node.append(cover,body);return node;
   }
   function render(append=false){
