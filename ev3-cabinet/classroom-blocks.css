@@ -132,8 +132,7 @@
 .cb-panel.cb-field-active .cb-ui{grid-template-columns:minmax(110px,23%) minmax(0,1fr)}
 .cb-field-active .cb-main{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start}
 .cb-field-active .cb-main>.cb-board{order:0}
-.cb-field-active .cb-main>.cb-scenario{order:1}
-.cb-field-active .cb-main>.cb-fieldbox{order:2}
+.cb-field-active .cb-main>.cb-field-side{order:1;min-width:0;display:grid;gap:8px;align-content:start}
 .cb-field-active .cb-main>.cb-controls{order:3;margin:0}
 .cb-field-active .cb-main>.cb-result{order:4}
 .cb-field-active .cb-main>.cb-trace{order:5}
@@ -157,9 +156,9 @@
 .cb-legacy>summary{cursor:pointer;color:#193b7f;font-weight:800}
 @media(min-width:960px){
  .cb-field-active .cb-main{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:start}
- .cb-field-active .cb-main>.cb-board{grid-row:1/4;grid-column:1}
- .cb-field-active .cb-main>.cb-scenario{grid-row:1;grid-column:2;margin:.1rem 0}
- .cb-field-active .cb-main>.cb-fieldbox{grid-row:2/4;grid-column:2}
+ .cb-field-active .cb-main>.cb-board{grid-row:1;grid-column:1}
+ .cb-field-active .cb-main>.cb-field-side{grid-row:1;grid-column:2}
+ .cb-field-active .cb-field-side>.cb-scenario{margin:.1rem 0}
  .cb-field-active .cb-main>.cb-controls,.cb-field-active .cb-main>.cb-result,.cb-field-active .cb-main>.cb-trace{grid-column:1/-1}
 }
 @media(max-width:650px){
