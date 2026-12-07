@@ -212,3 +212,44 @@ html[data-ev3-theme="garage"] .ev3-gallery-page #catalog{background:#f7faff;bord
   #catalog #items>.pdf-card.ev3-portrait,
   #workspace .garage-grid>.garage-tile.ev3-portrait{min-height:322px}
 }
+
+/* A phone shows one full-width model at a time. A forced PC viewport skips this layout. */
+@media (max-width:680px){
+ #catalog #items,#workspace .garage-grid{
+   grid-template-columns:minmax(0,1fr);gap:16px;
+ }
+ #catalog #items>.pdf-card.ev3-portrait,
+ #workspace .garage-grid>.garage-tile.ev3-portrait{
+   aspect-ratio:auto;
+   min-width:0;
+   min-height:0;
+   border-radius:18px;
+   display:flex;
+   flex-direction:column;
+   justify-content:flex-end;
+   padding-top:clamp(210px,76vw,360px);
+   transform:none!important;
+ }
+ #catalog .ev3-portrait>.robot-cover.ev3-cover-frame,
+ #workspace .garage-tile.ev3-portrait>.ev3-cover-frame{
+   width:min(100%,420px);
+   left:50%;
+   transform:translateX(-50%);
+   top:0;
+ }
+ #catalog .ev3-portrait>.card-body,
+ #workspace .garage-tile.ev3-portrait>.card-body{
+   padding:clamp(28px,8vw,42px) 15px 15px;
+   background:linear-gradient(to bottom,transparent 0%,var(--scene) 24%,var(--scene) 100%);
+ }
+ #catalog .ev3-portrait>.card-body h3,
+ #workspace .garage-tile.ev3-portrait>.card-body h3{
+   font-size:clamp(1.23rem,5.2vw,1.65rem);
+ }
+ #catalog .ev3-portrait .robot-category,
+ #workspace .garage-tile.ev3-portrait .robot-category{font-size:.83rem}
+ #catalog .ev3-portrait .robot-actions :is(a,.btn),
+ #workspace .garage-tile.ev3-portrait .robot-actions :is(a,.btn){font-size:.9rem}
+ .ev3-portrait .robot-metrics :is(dt,dd),
+ .ev3-portrait .ev3-meta-value{font-size:.82rem}
+}
