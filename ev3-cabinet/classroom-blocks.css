@@ -175,3 +175,9 @@
  .cb-panel.cb-field-active .cb-block input{min-height:44px}
  .cb-fieldbox,.cb-board,.ev3d h3{scroll-margin-top:12px}
 }
+
+.ev3d-cases{display:grid;gap:.55rem;margin:0;padding:.75rem;background:#eef4ff;border:1px solid #b9cdf0;border-radius:.75rem;color:#172554;text-align:left}
+.ev3d-cases>div{display:grid;grid-template-columns:minmax(6rem,1fr) minmax(0,1.5fr);gap:.65rem;align-items:center;padding:.4rem .55rem;background:white;border-left:4px solid #2563eb;border-radius:.45rem}
+.ev3d-cases dt{font-weight:800}.ev3d-cases dd{margin:0}
+.ev3d-sensors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}.ev3d-sensors img{height:auto;max-height:245px;object-fit:contain}
+@media(max-width:510px){.ev3d-sensors{grid-template-columns:1fr}.ev3d-sensors img{max-height:175px}}
