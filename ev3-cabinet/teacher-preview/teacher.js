@@ -48,4 +48,11 @@ by('add-form').onsubmit=e=>{
  e.target.reset();e.target.hidden=true;by('new').setAttribute('aria-expanded','false');
  render();message('Пример учётной записи создан. В демо действующий пароль не выдаётся.');by('new').focus();
 };
+by('group-form').onsubmit=e=>{
+ e.preventDefault();
+ const name=by('group-name').value.trim();
+ if(!name||groupNames.some(g=>g.toLowerCase()===name.toLowerCase())){message('Введите новое название группы.');return;}
+ groupNames.push(name);group=groupNames.length-1;e.target.reset();by('new-group').open=false;
+ render();message('Демонстрационная группа добавлена.');by('groups').children[group].focus();
+};
 render();
