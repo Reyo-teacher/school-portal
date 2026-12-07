@@ -32,3 +32,116 @@
 .garage-grid .ev3-tile-photo{max-width:148px}
 .robot-card .ev3-tile-photo{max-width:76px}
 .robot-hero .ev3-tile-photo{max-width:220px}
+
+/* Catalogue and cabinet: the colour, robot and captions are one uninterrupted stage. */
+#catalog .pdf-card.ev3-portrait,
+#workspace .garage-tile.ev3-portrait,
+#workspace .robot-hero.ev3-portrait,
+.ev3-detail-scene.ev3-portrait {
+  --scene:var(--ev3-card,#dceade);
+  --scene-strong:color-mix(in srgb,var(--scene) 70%,var(--ev3-border,#82a28b));
+  --scene-text:#172631;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  min-width:0; min-height:0; aspect-ratio: 1 / 1.31;
+  padding:0; border-radius:22px;
+  border:1px solid var(--ev3-border,#789885);
+  color:var(--scene-text);
+  background:
+    radial-gradient(ellipse at 47% 30%,color-mix(in srgb,var(--scene) 73%,white) 0%,transparent 64%),
+    linear-gradient(156deg,var(--scene) 0%,var(--scene-strong) 100%);
+  box-shadow:0 4px 0 color-mix(in srgb,var(--ev3-mark,#2c5a45) 24%,transparent), 0 10px 22px #17263121;
+}
+.ev3-portrait>.ev3-cover-frame,
+#catalog .ev3-portrait>.robot-cover.ev3-cover-frame {
+  position:absolute; z-index:0; top:1%; left:0; width:100%; height:auto;
+  min-height:0; max-height:none; aspect-ratio:1;
+  margin:0; padding:0; border:0; border-radius:0; box-shadow:none;
+  background-color:transparent;background-image:none;
+  background-repeat:no-repeat;box-sizing:border-box;overflow:visible;
+}
+.ev3-portrait>.ev3-cover-frame img,
+#catalog .ev3-portrait>.robot-cover img{
+  position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:none;min-height:0;
+  object-fit:contain; animation:none; transition:none;
+  filter:drop-shadow(0 11px 13px #101b282b);
+}
+#catalog .ev3-portrait:hover>.robot-cover img{transform:none}
+.ev3-portrait .ev3-tile-photo {
+ width:100%;height:100%;max-width:none; border-radius:0;
+ filter:drop-shadow(0 11px 13px #101b282b);
+}
+.ev3-portrait .ev3-drive-no-photo {background:transparent!important}
+.ev3-scene-tag{
+ position:absolute;z-index:2;top:10px;left:11px;
+ margin:0;max-width:76%;padding:4px 9px;border-radius:99px;
+ font:750 .73rem/1.25 system-ui,sans-serif;letter-spacing:.014em;
+ color:var(--ev3-mark,#275447);background:#ffffffa8;
+ border:1px solid #ffffffb8;pointer-events:none;
+}
+.ev3-portrait>.ev3-cover-frame [data-ev3-spin]{
+ z-index:4; top:7px; right:7px; bottom:auto;
+ min-height:44px; min-width:44px; padding:5px 8px;
+ border-radius:999px; background:#142736dc;border:1px solid #ffffffaa;color:#fff;
+ font-size:.69rem;line-height:1.05;
+}
+.ev3-portrait>.card-body,
+#catalog .ev3-portrait>.card-body{
+ position:relative;z-index:1;display:flex;
+ justify-content:flex-end;flex:none; min-width:0;
+ padding:38px 13px 12px;
+ background:linear-gradient(to bottom,transparent 0%,var(--scene) 39%,var(--scene) 98%);
+ pointer-events:none;
+}
+.ev3-portrait .card-body :is(a,button){pointer-events:auto}
+.ev3-portrait>.card-body :is(h2,h3),#catalog .ev3-portrait>.card-body h3{
+ color:var(--scene-text);font-size:clamp(1.13rem,1.75vw,1.52rem);font-weight:850;
+ line-height:1.1;letter-spacing:-.025em;
+ margin:3px 0 5px;overflow-wrap:anywhere;
+}
+.ev3-portrait .robot-category,
+#workspace .ev3-portrait .robot-category{
+ margin:0;color:var(--ev3-mark,#275447);font-size:.71rem;font-weight:750;line-height:1.24;
+}
+.ev3-portrait .robot-rank {min-height:0; gap:6px; margin:0 0 4px}
+.ev3-portrait .robot-rank .level-word{display:none}
+.ev3-portrait .robot-stars,.ev3-portrait .ev3-stars{letter-spacing:0;font-size:1rem}
+.ev3-portrait .robot-metrics,.ev3-portrait .ev3-meta{display:flex;flex-wrap:wrap;gap:2px 9px;margin:2px 0 5px;font-size:.72rem}
+.ev3-portrait .ev3-meta{display:grid;grid-template-columns:auto auto;justify-content:start;gap:3px 9px}
+.ev3-portrait .ev3-meta .ev3-stars{grid-row:1;grid-column:1/-1;color:var(--ev3-mark)}
+.ev3-portrait .ev3-meta-value{font-size:.72rem}
+.ev3-portrait .robot-metrics>div{border-radius:0;background:none;padding:0;display:flex;gap:4px;align-items:baseline}
+.ev3-portrait .robot-metrics :is(dt,dd){color:var(--scene-text);font-size:.71rem;margin:0}
+.ev3-portrait .robot-actions{display:flex;align-items:center;gap:3px 8px;margin:0;min-width:0}
+.ev3-portrait .robot-actions :is(a,.btn){min-height:44px;max-width:100%;font-size:.77rem;line-height:1.15;border-radius:999px;box-shadow:none;border-width:1px}
+.ev3-portrait .robot-actions .open-pdf,
+#workspace .ev3-portrait .robot-actions .btn{background:var(--ev3-mark,#275447);color:#fff;border-color:var(--ev3-mark,#275447);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:5px 12px}
+.ev3-portrait .ev3-status,.ev3-portrait .ev3-model-note{font-size:.69rem;line-height:1.17;margin:2px 0 4px;color:var(--scene-text)}
+#workspace .robot-hero.ev3-portrait .card-body{padding:45px 18px 15px}
+#workspace .robot-hero.ev3-portrait{min-height:330px}
+#workspace .ev3-detail-scene.ev3-portrait{max-width:460px;width:100%;aspect-ratio:1;margin-block:10px}
+#workspace .ev3-detail-scene>.ev3-cover-frame{top:0}
+@media(max-width:600px){
+ #catalog .pdf-card.ev3-portrait,#workspace .garage-tile.ev3-portrait{aspect-ratio:1 / 1.63;min-height:266px;border-radius:15px}
+ .ev3-portrait>.card-body,#catalog .ev3-portrait>.card-body{padding:27px 7px 7px}
+ .ev3-portrait>.card-body :is(h2,h3),#catalog .ev3-portrait>.card-body h3{font-size:1rem}
+ .ev3-portrait .robot-category,#workspace .ev3-portrait .robot-category{font-size:.64rem}
+ .ev3-portrait .ev3-meta{grid-template-columns:auto}
+ .ev3-portrait .robot-actions :is(a,.btn){font-size:.70rem}
+ .ev3-portrait .ev3-model-note{display:none}
+ .ev3-scene-tag{top:7px;left:6px;font-size:.62rem;padding:3px 5px}
+ .ev3-portrait>.ev3-cover-frame [data-ev3-spin]{font-size:.62rem;padding:4px;right:4px;top:4px}
+}
+.ev3-portrait>.card-body,#catalog .ev3-portrait>.card-body{flex-direction:column}
+@media(max-width:600px){
+ #catalog .ev3-portrait:has(.ev3-model-note),#workspace .ev3-portrait:has(.ev3-model-note){min-height:310px}
+ .ev3-portrait .ev3-model-note{display:block}
+}
+/* Keep neighboring cards tappable on narrow screens; emphasis does not move the layout. */
+@media(max-width:600px){
+ #catalog #items>.pdf-card.ev3-portrait,
+ #workspace .garage-grid>.garage-tile.ev3-portrait{transform:none!important; min-height:300px}
+ #catalog #items>.pdf-card.ev3-portrait:focus-within,
+ #workspace .garage-grid>.garage-tile.ev3-portrait:focus-within{outline:2px solid var(--ev3-mark);outline-offset:-2px}
+ .ev3-portrait .robot-actions{justify-content:flex-start}
+}

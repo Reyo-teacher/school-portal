@@ -28,7 +28,35 @@
     preview.onerror=()=>{observer.unobserve(el);visible.delete(el);};
     preview.src=state.spec.src;
   }
+  // The cabinet can serve older markup from its cache. Upgrade only robot cards.
+  function dressLegacyCards(){
+    for(const card of document.querySelectorAll('.garage-tile.ev3-rated:not(.ev3-portrait),.robot-hero.ev3-rated:not(.ev3-portrait)')){
+      const hero=card.classList.contains('robot-hero'), media=card.querySelector('.ev3-cover-frame');
+      const title=card.querySelector(hero?'h2':'h3');
+      if(!media||!title)continue;
+      card.classList.add('ev3-portrait');
+      const note=[...card.querySelectorAll(':scope > p.quiet')];
+      const category=hero?null:note[0], label=category?.textContent||'';
+      if(category){category.classList.add('robot-category');category.textContent=label.replace(/ · 360°(?: по PDF)?$/,'');}
+      for(const p of note.slice(1))p.classList.add('ev3-model-note');
+      const tag=document.createElement('span');tag.className='ev3-scene-tag';
+      tag.textContent=hero?'EV3 · ВЫБРАННАЯ СБОРКА':label.includes('по PDF')?'360° · по PDF':media.dataset.ev3Turntable?'360°':'LEGO EV3';
+      const body=document.createElement('div');body.className='card-body';
+      const metrics=card.querySelector(':scope > .ev3-meta');
+      const actions=document.createElement('div');actions.className='robot-actions';
+      const action=card.querySelector('a.btn');
+      const status=[...card.querySelectorAll(':scope > p:not([class])')].at(-1);
+      if(action){const route=action.getAttribute('href')?.match(/^#garage\/(drive-\d+)$/);if(route)card.dataset.model=route[1];actions.append(action);}
+      if(!hero&&status){status.classList.add('ev3-status');actions.append(status);}
+      if(category)body.append(category);
+      body.append(title);
+      if(metrics)body.append(metrics);
+      for(const p of note.slice(1))body.append(p);
+      body.append(actions);card.replaceChildren(media,tag,body);
+    }
+  }
   function refresh(){
+    dressLegacyCards();
     for(const el of nodes.keys())if(!el.isConnected){nodes.delete(el);visible.delete(el);observer.unobserve(el);}
     for(const el of document.querySelectorAll('[data-ev3-turntable]')){
       if(nodes.has(el))continue;

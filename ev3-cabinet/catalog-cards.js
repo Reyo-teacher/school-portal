@@ -13,7 +13,7 @@
   D.sort((a,b)=>Number(!!S[b.id])-Number(!!S[a.id]));
   let limit=24;
   function card(r,index){
-    const node=make('article','pdf-card');node.dataset.ev3Level=String(r.level);
+    const node=make('article','pdf-card ev3-portrait');node.dataset.ev3Level=String(r.level);
     const cover=make('div','robot-cover ev3-cover-frame');
     const fallback=make('span','ev3-drive-no-photo','Фото в PDF');cover.append(fallback);
     if(r.tile){
@@ -34,9 +34,10 @@
     const footer=make('div','robot-actions');
     footer.append(link(r.pdf,'Инструкция PDF','open-pdf'));
     const a=make('a','source','В кабинет');a.href='index.html?garageYear='+r.year+'#garage/'+r.id;footer.append(a);
-    body.append(make('p','robot-category','Год '+r.year+' · '+r.category+(S[r.id]?.rebuilt?' · 360° по PDF':S[r.id]?' · 360°':'')),make('h3','',r.title),meta,rank,footer);
-    if(S[r.id]?.note)body.insertBefore(make('p','quiet',S[r.id].note),footer);
-    node.append(cover,body);return node;
+    body.append(make('p','robot-category','Год '+r.year+' · '+r.category),make('h3','',r.title),rank,meta,footer);
+    if(S[r.id]?.note)body.insertBefore(make('p','quiet ev3-model-note',S[r.id].note),footer);
+    const top=make('span','ev3-scene-tag',S[r.id]?.rebuilt?'360° · по PDF':S[r.id]?'360°':'LEGO EV3');
+    node.append(cover,top,body);return node;
   }
   function render(append=false){
     const terms=normalize(q.value).split(/\s+/).filter(Boolean);
