@@ -760,3 +760,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая цифровая визуализация по инструкции LEGO Education, 42 страницы. Для сборки используйте PDF.
 Инструкция: https://drive.google.com/file/d/1IAhCI5wyocz-6cnKKJLnVdVbs_SUXaPf/view
 Атрибуция деталей: assets/drive360/telezhka-s-sharovoi-oporoi-43-credits.txt
+
+Гусеничная тележка · № 50
+Независимая цифровая визуализация по инструкции LEGO Education, 31 страница. Для сборки используйте PDF.
+Инструкция: https://drive.google.com/file/d/1-fxG4XdKhvpirTEyt7il_eeefcyDL8_Q/view
+Атрибуция деталей: assets/drive360/gusenichnaya-telezhka-50-credits.txt
