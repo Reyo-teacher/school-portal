@@ -765,3 +765,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая цифровая визуализация по инструкции LEGO Education, 31 страница. Для сборки используйте PDF.
 Инструкция: https://drive.google.com/file/d/1-fxG4XdKhvpirTEyt7il_eeefcyDL8_Q/view
 Атрибуция деталей: assets/drive360/gusenichnaya-telezhka-50-credits.txt
+
+Гексапод · № 268
+Независимая цифровая визуализация по инструкции Александра Ившина, robo-wiki.ru, 10 страниц. Для сборки используйте PDF.
+Инструкция: https://drive.google.com/file/d/1Nn5UhkLMHfqUljO9t9ncHgzJUqanwTwJ/view
+Атрибуция деталей: assets/drive360/geksapod-268-credits.txt
