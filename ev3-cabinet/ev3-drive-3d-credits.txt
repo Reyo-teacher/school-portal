@@ -755,3 +755,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая реконструкция по инструкции LEGO Education: EV3 Medium Motor Driving Base, 21 страниц.
 Инструкция: https://drive.google.com/file/d/1ojhv6XrGNnfahAzWVdWyoVOWdJe3Fez0/view
 Атрибуция деталей: assets/drive360/telezhka-srednii-motor-38-credits.txt
+
+Тележка с шаровой опорой · № 43
+Независимая цифровая визуализация по инструкции LEGO Education, 42 страницы. Для сборки используйте PDF.
+Инструкция: https://drive.google.com/file/d/1IAhCI5wyocz-6cnKKJLnVdVbs_SUXaPf/view
+Атрибуция деталей: assets/drive360/telezhka-s-sharovoi-oporoi-43-credits.txt
