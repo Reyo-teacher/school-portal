@@ -237,15 +237,39 @@ const replanA=[...checkpointA,b(1),l(.5),...eastRoute];
 const replanD=[...checkpointD,b(1),r(.5),f(3),l(.5),f(3),l(.5),f(3)];
 const mapReplan=move(n('mapRead'),cond('st',0,eastRoute),cond('st',1,replanA),cond('st',2,replanD),cond('st',3,[...checkpointA,n('err')]),n('stop'));
 p('mapReplan','project','Запасной путь начинается от клетки, где реально остановился робот.','Код закрытия задан в испытании. Браузер исполняет заранее выбранные ветви, не читает физическую преграду и не строит маршрут.','Считай код закрытия. 0 — верхний путь (прямо 3, вправо, прямо 3). 1 — вправо, прямо 1 до A2, стоп, назад 1, влево и верхний путь. 2 — прямо 3, вправо, прямо 1 до D2, стоп, назад 1, вправо, прямо 3, влево, прямо 3, влево, прямо 3. 3 — как подъезд в A2, затем STOP без движения. Каждый поворот 0,5; общий стоп.',mapReplan,mapReplan,'mapReplan');
+D.sampleRange=['sensor','считать [4] расстояние (см)','read ultrasonic distance'];
+D.rawBelow=['display','отметить: замер < {n}','record raw reading below …',5,50,1];
+D.medianBelow=['display','отметить: медиана последних 3 < {n}','record rolling median below …',5,50,1];
+D.batchBelow=['display','отметить: медиана новой тройки < {n}','record completed batch median below …',5,50,1];
+D.pairRead=['sensor','сохранить [4] расстояние и [1] кнопку','read one synchronized sensor pair'];
+D.pairClear=['control','если <оба сигнала свободны>, то','if both inputs are clear',null,null,null,2];
+D.pairNear=['control','если <оба показывают преграду>, то','if both inputs report an obstacle',null,null,null,2];
+D.fitThreshold=['variables','вычислить [порог] из замеров тёмного и светлого','calibrate threshold from recorded samples'];
+D.validRange=['control','если <диапазоны не пересекаются>, то','if calibration ranges are separate',null,null,null,2];
+D.learnedError=['variables','задать [ошибка] = ([3] отражённый свет) − [порог]','set error to measured light minus calibrated threshold'];
+P.lineGain={...P.proportion,sample:P.proportion.practice,test:'lineGain'};
+const filtering= [rep(3,rep(3,n('sampleRange'),n('rawBelow',20),n('medianBelow',20),n('batchBelow',20),w(.2)))];
+p('filtering','obstacle','Фильтры сравниваем по одному набору показаний и времени реакции.','Полигон только записывает решения, двигатель не включается. Порог строгий: меньше 20.','Цикл 3 × 3: считай расстояние, сравни с 20 по одиночному, скользящему и групповому правилам, затем выжди 0,2 секунды.',filtering,filtering,'filtering');
+const mismatch=move(n('pairRead'),cond('pairClear',null,[f(.5)],[n('stop'),cond('pairNear',null,[n('err')],[show(3),w(.3),n('pairRead'),cond('pairClear',null,[show(1)],[n('err')])])]),n('stop'));
+p('mismatch','obstacle','Учитывай обе причины расхождения. Перед повторной проверкой привод уже остановлен.','Порог ультразвука — меньше 18 см; второе показание кнопки задаётся отдельно. После конфликта готовность не начинает движение.','Сохрани пару. Оба свободны — вперёд 0,5. Иначе стоп; оба видят преграду — STOP; конфликт — 3, пауза 0,3 и новый замер. Если оба свободны, выведи 1, иначе STOP. Общий стоп.',mismatch,mismatch,'mismatch');
+const aux=[n('learnedError'),n('k',.8),cond('gt',20,[n('cap',20)]),cond('lt',20,[n('cap',-20)]),n('report'),n('steer',.2)];
+const fitSurface=move(n('fitThreshold'),cond('validRange',null,aux,[n('err')]),n('stop'));
+p('fitSurface','line','Сначала проверь, что диапазоны разделены; не всякие измерения дают пригодный порог.','Регулятор прежний: K=0,8, пределы ±20. Покажи новый результат, потом сделай один проверочный шаг.','Вычисли порог из замеров. Если диапазоны разделены: ошибка, K=0,8, ограничение ±20, вывод, руление 0,2 оборота; иначе STOP. Останови привод.',fitSurface,fitSurface,'fitSurface');
+const mountAck=move(n('stop'),n('beep'),n('press'),show(1),n('release'),show(2));
+p('mountAck','project','Готовность подтверждается полным циклом, а не длительным удержанием.','В браузере проверка проходит с отключёнными моторами. Правильность монтажа проверяет напарник на наборе.','Стоп и сигнал. Дождись нажатия, покажи 1. Дождись отпускания, покажи 2.',mountAck,mountAck,'frameAck');
 const lineup={
  1:'first back turn order square park touch object color branch threshold two guard read calibrate edgeOnce edge bend exit lineAudit measure orient route repeat debug routeCompare grasp collect cargo sort double collect square demo',
  2:'measure wheel60 slow timeout drift frameAck read edgeBorder propCompare crossBoundary recoverLine countPress confirmSeq hystEdges priorityEdges motor bevelTest slow lift collect square sort signal homeSteps orderedStops chooseStored courierCompare coloredCargo diagnoseCourse repeat passportProbe passportContract bench passportDemo',
- 3:'baselineDelivery fourStates inclusiveStop clockTrace contractCarry matrixTest coordinateFix mapNeighbors mapBfs mapReplan proportion filter agree calibrate ack lift collect signal bench uphill states drift repeat detour signal bench states divide lift timeout divide bench debug demo'
+ 3:'baselineDelivery fourStates inclusiveStop clockTrace contractCarry matrixTest coordinateFix mapNeighbors mapBfs mapReplan lineGain filtering mismatch fitSurface mountAck lift collect signal bench uphill states drift repeat detour signal bench states divide lift timeout divide bench debug demo'
 };
 // These lecture examples match their slide walkthroughs and scenario predictions.
 for(const id of ['object','color','branch','threshold','two','guard','read','calibrate','edge','exit','measure','orient','route','repeat','grasp']) P[id].sample=P[id].practice;
 lineup[2]=lineup[2].replace('slow timeout drift','slow orient drift');
 const scenario={
+ lineGain:[['Отражённый свет: 18',{light:18}],['Отражённый свет: 48',{light:48}],['Отражённый свет: 78',{light:78}]],
+ filtering:[['Шум и реальное препятствие',{distSeq:[48,47,12,49,46,18,17,16,15]}],['Ровно 20 см девять раз',{distSeq:[20,20,20,20,20,20,20,20,20]}]],
+ mismatch:[['Оба свободны',{distSeq:[32],touchSeq:[false]}],['Оба видят преграду',{distSeq:[12],touchSeq:[true]}],['Близко, кнопка отпущена; конфликт остаётся',{distSeq:[12,14],touchSeq:[false,false]}],['Далеко, кнопка нажата; конфликт остаётся',{distSeq:[32,30],touchSeq:[true,true]}],['Конфликт → оба свободны',{distSeq:[12,32],touchSeq:[false,false]}],['Конфликт → преграда подтверждена',{distSeq:[32,12],touchSeq:[true,true]}]],
+ fitSurface:[['A: медианы 20 и 74',{darkSet:[19,20,21],lightSet:[72,74,76],light:54}],['Б: медианы 32 и 88',{darkSet:[30,32,34],lightSet:[86,88,90],light:54}],['Перекрытие диапазонов',{darkSet:[30,45,50],lightSet:[44,51,63],light:54}]],
  matrixTest:[['Касание 2,9 с · красная · 32 см',{time:2.9,touch:true,color:'red',dist:32}],['Касание 2,9 с · белая',{time:2.9,touch:true,color:'white'}],['Касание 2,9 с · красная · 12 см',{time:2.9,touch:true,color:'red',dist:12}],['Без касания · 2,9 с',{time:2.9}],['Без касания · 3,1 с',{time:3.1}],['Без касания · ровно 3 с',{time:3}],['Касание ровно в 3 с',{time:3,touch:true,color:'red',dist:32}],['Касание 2,9 с · красная · ровно 15 см',{time:2.9,touch:true,color:'red',dist:15}]],
  coordinateFix:[['Отметки нет',{color:'white'}],['Красная опорная отметка',{color:'red'}]],
  mapRoute:[['Сетка 4 × 4: A1 → D4',{}]],
@@ -310,6 +334,9 @@ function model(seq,data){
  const move2=(dist,angle=0)=>{const rad=(a2+angle/2)*Math.PI/180;x2+=Math.cos(rad)*dist;y2+=Math.sin(rad)*dist;a2+=angle;};
  const elapsed2=seconds=>{if(driveKind==='go')move2(seconds*driveSpeed/50);if(driveKind==='gr')move2(0,seconds*driveSpeed*3);};
  let running=false,ports=false,time=0,state=0,tally=0,xpos=0,error=0,correction=0,halt=false,shown='',reads=0,lightReads=0,touchReads=0,colorReads=0,capturedColor=null,targetPos=null;
+ const rangeWindow=[];let usable=false,fitted=null,pair=null;
+ const middle=a=>[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)];
+ const touchValue=()=>data.touchSeq?.[Math.min(touchReads++,data.touchSeq.length-1)]??!!data.touch;
  const colorValue=()=>data.colorSeq?.[Math.min(colorReads++,data.colorSeq.length-1)]??data.color??'white';
  const colorName=x=>({red:'красный',blue:'синий',white:'белый',green:'зелёный'}[x]??'неизвестный');
  const poseLabel=()=> '('+val(+x2.toFixed(2))+'; '+val(+y2.toFixed(2))+')';
@@ -368,6 +395,22 @@ function model(seq,data){
     }
     case 'logClock':status(label,'Запись времени: '+val(time)+' с.');break;
     case 'mapRead':state=data.closure??0;status(label,'Код закрытия: '+state+'.');break;
+    case 'sampleRange':rangeWindow.push(distance());status(label,'Замер № '+rangeWindow.length+': '+val(rangeWindow.at(-1))+' см.');break;
+    case 'rawBelow':case 'medianBelow':case 'batchBelow':{
+     const count=rangeWindow.length;
+     if(!count||(x.id==='medianBelow'&&count<3)||(x.id==='batchBelow'&&count%3)){status(label,'Ждём нужного числа замеров.');break;}
+     const value=x.id==='rawBelow'?rangeWindow.at(-1):middle(rangeWindow.slice(-3));
+     const kind={rawBelow:'Одиночный',medianBelow:'Скользящий',batchBelow:'Тройками'}[x.id];
+     status(label,kind+' № '+count+': '+val(value)+' см, '+(value<v?'БЛИЗКО':'далеко')+'.');break;
+    }
+    case 'pairRead':pair={near:distance()<18,hit:touchValue()};status(label,'Пара: дальномер '+(pair.near?'близко':'свободно')+', кнопка '+(pair.hit?'нажата':'отпущена')+'.');break;
+    case 'fitThreshold':{
+     const dark=data.darkSet||[],light=data.lightSet||[];
+     usable=dark.length>=3&&light.length>=3&&Math.max(...dark)<Math.min(...light);
+     fitted=usable?(middle(dark)+middle(light))/2:null;
+     status(label,usable?'Порог: '+val(fitted)+'.':'Диапазоны перекрываются или замеров недостаточно.');break;
+    }
+    case 'learnedError':if(!usable){status(label,'Порог не принят.');halt=true;}else{error=lightValue()-fitted;status(label,'Ошибка: '+val(error)+'.');}break;
     case 'storeTarget':targetPos=data.target??0;status(label,'Аргумент: '+val(targetPos)+'.');break;
     case 'timer':time=0;status(label,'Отсчёт времени с нуля.');break;
     case 'captureColor':capturedColor=colorValue();status(label,'Метка на станции: '+colorName(capturedColor)+'.');break;
@@ -381,7 +424,10 @@ function model(seq,data){
     case 'setx':xpos=v;status(label,'x = '+xpos+'.');break;
     case 'addx':xpos+=v;status(label,'x = '+xpos+'.');break;
     default:
-     if(['touch','touch2'].includes(x.id))yes=data.touchSeq?.[Math.min(touchReads++,data.touchSeq.length-1)]??!!data.touch;
+     if(['touch','touch2'].includes(x.id))yes=touchValue();
+     if(x.id==='pairClear')yes=!!pair&&!pair.near&&!pair.hit;
+     if(x.id==='pairNear')yes=!!pair&&pair.near&&pair.hit;
+     if(x.id==='validRange')yes=usable;
      if(['close','dist2'].includes(x.id))yes=distance()<v;
      if(['red','color2'].includes(x.id))yes=data.color==='red';
      if(['blue','blue2'].includes(x.id))yes=data.color==='blue';
@@ -1247,6 +1293,58 @@ Object.assign(YEAR3_DECKS,{
  ['Самопроверка','Ты в A2, обе боковые дороги отрезаны','Что делает робот?','quiz',['Сворачивает через B2.','Стоит в A2 и сообщает STOP.','Едет в D4 через D3.'],1,'B2 и середина закрыты, оба прохода разорваны. Двигаться в непроверенном направлении не нужно.']
 ]
 });
+Object.assign(YEAR3_DECKS,{
+11:[
+ ['Миссия','Настрой поворот без зигзагов','У маленькой поправки робот реагирует плавно, но может поздно возвращаться к линии. Слишком крупная поправка может раскачивать базу. Проверяй оба риска.','color-real'],
+ ['Расчёт','Ошибка = отражение минус порог','Порог 48. Замер 18 даёт −30, замер 48 даёт 0, замер 78 даёт +30. Знак поправки зависит от того, у какого края стоит датчик.','cases',[['Пример слева от порога','18 − 48 = −30'],['На пороге','48 − 48 = 0']]],
+ ['Регулятор','Умножь на K и примени предел','При K=0,8 получаем −24, 0, +24; после ограничения ±20 получаем −20, 0, +20. Это значения руления, а не углы корпуса.','cases',[['До ограничения','−24 / 0 / +24'],['После ограничения','−20 / 0 / +20']]],
+ ['Полигон','Один расчёт и одна короткая поправка','Вычисли, ограничь по обеим границам, выведи число, выполни руление на 0,2 оборота и стоп. Отдельно проверь входы 18, 48, 78.','blocks',[['errval',48],['k',.8],['gt',20,[['cap',20]]],['lt',20,[['cap',-20]]],['report'],['steer',.2],['stop']]],
+ ['План','Три коэффициента и по три заезда','На своей трассе проверь K 0,4; 0,8; 1,2. Не меняй датчик, освещение, скорость и порог. Порядок заездов можно чередовать.','color-real'],
+ ['Наблюдение','Время не заменяет плавность','На каждом запуске запиши: дошёл ли до цели, время успешного заезда, были ли видимые колебания. Быстрый незавершённый заезд не считается победным.','cases',[['Три строки на коэффициент','Финиш + время + колебания'],['Прогноз','Больший K реагирует резче до ограничения']]],
+ ['Ошибки','Не делай новый порог для каждого K','Если одновременно меняешь порог и K, нельзя понять причину улучшения. Для проверки нового предела руления сделай отдельную серию.','base'],
+ ['Самопроверка','Ошибка +30 и K=0,8','Что после ограничения ±20?','quiz',['+24.','+20.','−20.'],1,'0,8 × 30 = 24, но положительную границу ограничивает +20.']
+],
+12:[
+ ['Миссия','Не останавливайся от одного случайного отсчёта','Сравни три способа решения на одном наборе расстояний. Близко означает меньше 20 см. Ровно 20 см уже не считается близким.','ultrasound-real'],
+ ['Вход','Девять замеров с интервалом 0,2 с','48, 47, 12, 49, 46, 18, 17, 16, 15 см. На № 3 ложный короткий провал; с № 6 настоящее препятствие. На модели моторы выключены.','range-trace'],
+ ['Без фильтра','Одиночный порог реагирует немедленно','№ 3: 12 меньше 20, ложная тревога. Устойчивые близкие показания начинаются с № 6. Смотри не только на правильную первую реакцию, но и на ложную.','cases',[['Ложно','№ 3'],['Истинное начало','№ 6']]],
+ ['Скользящее окно','Сравни среднее по порядку из трёх последних','У № 6 окно 49, 46, 18 — медиана 46. У № 7 окно 46, 18, 17 — медиана 18. Первая реакция № 7: на один замер позже начала препятствия.','cases',[['№ 6','18, 46, 49 → 46'],['№ 7','17, 18, 46 → 18']]],
+ ['Фиксированные тройки','Решение только на № 3, 6 и 9','Медианы троек — 47, 46 и 16 см. Первое близкое по этому правилу в конце третьей тройки, № 9. Это на три интервала позже истинного начала.','range-trace'],
+ ['Полигон','Одно чтение сравниваем тремя правилами','Цикл 3 × 3: считай расстояние; отдельно запиши сырое решение, скользящую медиану и медиану группы, если группа завершилась. Затем пауза 0,2. Это журнал, не торможение.','blocks',[['rep',3,[['rep',3,[['sampleRange'],['rawBelow',20],['medianBelow',20],['batchBelow',20],['wait',.2]]]]]]],
+ ['Стенд','Измерь задержку при реальной частоте опроса','В этом учебном наборе задержки 0,2 и 0,6 с относительно № 6. Реальное время включает работу программы и датчика; журнал и фактический стоп проверяй отдельно.','ultrasound-real'],
+ ['Самопроверка','На № 7 последние значения: 46, 18 и 17','Что скажет скользящая медиана?','quiz',['46 см, далеко.','18 см, близко.','17 см, потому что замер последний.'],1,'Сортируем: 17, 18, 46. Среднее по порядку 18, а 18 < 20.']
+],
+13:[
+ ['Миссия','Разберись, если датчики не согласны','Дальномер и кнопка могут расходиться: один видит «близко», второй нет. При конфликте сначала останавливаемся, а не выбираем более удобное показание.','sensors-real'],
+ ['Таблица','Сравни четыре комбинации','Оба свободны — один короткий ход. Оба показывают преграду — стоп. Любое расхождение — стоп и отдельный код 3. Кнопку и дальномер нельзя считать одним и тем же измерением.','cases',[['Совпали','Свободно / преграда'],['Не совпали','Близко + отпущена / далеко + нажата']]],
+ ['Полигон','Сохрани оба показания одной пары','Для пары «близко» строго меньше 18 см и нажатая кнопка. Для «свободно» расстояние не меньше 18 и кнопка отпущена. При подтверждённом свободном пути проедь 0,5 оборота.','blocks',[['pairRead'],['pairClear',null,[['f',.5]],[['stop'],['pairNear',null,[['err']],[['num',3],['wait',.3],['pairRead'],['pairClear',null,[['num',1]],[['err']]]]]]],['stop']]],
+ ['Конфликт','Одна повторная проверка после остановки','Выжди 0,3 с, считай оба датчика ещё раз. Если оба свободны, сообщи готовность 1, но не трогай моторы. При повторном конфликте или подтверждённой преграде — STOP.','cases',[['Повтор: оба свободны','Код 1; нового хода нет'],['Повтор: преграда или конфликт','Остаёмся стоять, STOP']]],
+ ['Сценарии','Проверь обе стороны конфликта','Близко и отпущена; далеко и нажата. Добавь чистый путь, подтверждённую преграду, устойчивое расхождение и один исчезнувший конфликт.','touch-real'],
+ ['Стенд','Запиши форму поверхности и угол','Проведи контролируемые пробы с плоской и наклонной преградой на малой скорости. Не подставляй руку. Отдельно проверь истинное наличие предмета: даже совпавшие датчики могут ошибаться.','ultrasound-real'],
+ ['Ошибка','Не считай вторую проверку разрешением ехать','Готовность после конфликта ещё не старт. В этом уроке нужен явный новый пуск после осмотра поля.','base'],
+ ['Самопроверка','Дальняя цель и при этом нажата кнопка','Что делать сначала?','quiz',['Ехать, ориентируясь только на расстояние.','Стоп: сигналы расходятся.','Выключить кнопку и ехать.'],1,'Касание и дальнее расстояние — конфликт. Сначала стоп, затем повторный замер.']
+],
+14:[
+ ['Миссия','Перенастрой датчик, не переписывая регулятор','Настройки зависят от поверхности и освещения. Передай второй паре лист замеров, чтобы она могла получить свой порог тем же способом.','color-real'],
+ ['Сбор','По три замера на тёмном и на светлом','Возьми медиану тёмных и светлых замеров. Если светлый набор перекрывает тёмный, сначала проверь высоту, свет и поверхность, а не подставляй среднее вслепую.','cases',[['Тёмное','19, 20, 21 → 20'],['Светлое','72, 74, 76 → 74']]],
+ ['Порог','Половина между медианами','Для первой поверхности (20+74)/2=47. Для второй (32+88)/2=60. Регулятор и скорость не заменяем; изменяется только порог.','cases',[['Коврик А','Порог 47'],['Коврик Б','Порог 60']]],
+ ['Полигон','Возьми одинаковое значение, но разные пороги','При замере 54 и K=0,8: для порога 47 поправка +5,6; для порога 60 −4,8. Проведи короткий ход только при неперекрывающихся замерах.','blocks',[['fitThreshold'],['validRange',null,[['learnedError'],['k',.8],['gt',20,[['cap',20]]],['lt',20,[['cap',-20]]],['report'],['steer',.2]],[['err']]],['stop']]],
+ ['Граница','Не утверждай, что любой набор годится','Например тёмное 30, 45, 50; светлое 44, 51, 63. Диапазоны пересекаются. Проверка переводит в STOP без нового движения.','cases',[['Пересечение','44–50 встречается в обоих диапазонах'],['Следующий шаг','Повторить замер после проверки условий']]],
+ ['Стенд','Передай второму экипажу чистый лист','Впиши поверхность, показания, порог, скорость, положение датчика и время подготовки. Попроси вторую пару калибровать и выполнить по три заезда на каждой поверхности.','passport-link'],
+ ['Контроль','Оставь настройки как числа рядом с кодом','Проверь, что при замене коврика изменился порог, но последовательность блоков та же. Если понадобилось менять крепление, отметь, что начинается новая контрольная серия.','color-real'],
+ ['Самопроверка','Тёмная медиана 32, светлая 88','Какой порог при разделённых диапазонах?','quiz',['56.','60.','88.'],1,'(32+88) ÷ 2 = 60. Прежде чем брать середину, убедись, что диапазоны разделены.']
+],
+15:[
+ ['Миссия','Поменяй насадку, не разбирая основу','Выбери две насадки для общей базы № 40. В примере это передний датчик цвета № 36 и кнопка № 41. У каждого модуля свой способ проверки.','owner-touch'],
+ ['Чертёж','Укажи точки крепления, направление и разъём','В паспорте подпиши две точки на раме, сторону установки, вход и свободный ход. Сверяй фактические разъёмы по набору, не по рисунку кабеля.','owner-color'],
+ ['Приёмка','Проверяют на неподвижной базе','Для кнопки: 0 → 1 → 0. Для датчика цвета: покажи несколько известных карточек и сравни названия на экране. Перед сменой насадки выключи питание.','cases',[['№ 41','Свободная кнопка и три верных чтения'],['№ 36','Поднеси карточку к рабочей стороне датчика']]],
+ ['Полигон','Репетиция подтверждения замены','Сначала стоп и сигнал. Дождись нажатия, покажи 1; дождись отпускания, покажи 2. Один удерживаемый вход не означает готовность 2.','blocks',[['stop'],['beep'],['press'],['num',1],['release'],['num',2]]],
+ ['Три проверки','Никаких поездок на этапе приёмки','Без нажатия ждём. Если нажали и удерживают, журнал заканчивается после 1 на ожидании. Если нажали и отпустили, появляются 1 и 2.','cases',[['Кнопку держат','Только 1'],['Полный цикл','1 → 2']]],
+ ['Зачёт пары','Другой ученик меняет обе насадки по листу','Пара ставит и снимает каждый модуль, не разбирая ходовую часть и не тянув за провод. Проверьте крепление, порт и один измеряемый признак для каждого.','passport-link'],
+ ['Обратная связь','Найди первую непонятную подсказку','Например, вместо «ставь спереди» отметь отверстия и покажи сторону рабочего окна. Исправленный паспорт отдайте третьему ученику.','owner-color'],
+ ['Самопроверка','Подтверждение нажали, но не отпустили','Что видно на экране?','quiz',['Только 1, ждём отпускания.','Сразу 2.','Начинается движение.'],0,'Шаг 2 ждёт отпускания; тренировочная программа вообще не запускает движение.']
+]
+});
 const EV3_TOUCH_PDF='https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt95682a19090a6923/5f8801e2ad20281d51fbc1cc/ev3-touch-sensor-driving-base.pdf?locale=en-us';
 function extendedDeckFigure(kind){
  if(kind==='touch-real')return '<figure class="ev3d-fig ev3d-real"><img src="assets/lecture/ev3-touch-driving.jpg" alt="Готовая база LEGO EV3 с датчиком касания, установленным перед колёсами"><figcaption>Датчик касания на базе EV3. Иллюстрация из инструкции LEGO Education.</figcaption><a class="ev3d-source" href="'+EV3_TOUCH_PDF+'" target="_blank" rel="noopener">Открыть инструкцию установки датчика ↗</a></figure>';
@@ -1287,6 +1385,12 @@ const realSensors={
 };
 const sensorFigure=([file,alt,caption,url])=>'<figure class="ev3d-fig ev3d-real"><img width="590" height="450" src="assets/lecture/'+file+'" alt="'+escape(alt)+'"><figcaption>'+escape(caption)+'. Иллюстрация LEGO Education.</figcaption><a class="ev3d-source" href="'+url+'" target="_blank" rel="noopener">Открыть инструкцию LEGO ↗</a></figure>';
 const deckFigure=kind=>{
+ if(kind==='owner-color')return '<figure class="ev3d-fig ev3d-real"><img width="384" height="384" src="assets/drive360/telezhka-cvet-speredi-36-poster-hd.webp" alt="Тележка LEGO EV3 № 36 с передним датчиком цвета"><figcaption>Модуль № 36 на общей базе. Реконструкция по инструкции школьного гаража, детали LDraw.</figcaption><a class="ev3d-source" href="index.html#garage/drive-36">Посмотреть модель и инструкцию ↗</a></figure>';
+ if(kind==='range-trace'){
+  const readings=[48,47,12,49,46,18,17,16,15],x=i=>34+37*i,y=n=>170-2.8*n;
+  const mark=readings.map((n,i)=>'<circle cx="'+x(i)+'" cy="'+y(n)+'" r="5" fill="'+(n<20?'#b53418':'#245fbd')+'"/><text x="'+x(i)+'" y="'+(y(n)-10)+'" text-anchor="middle" font-size="14" fill="#17264b">'+n+'</text><text x="'+x(i)+'" y="192" text-anchor="middle" font-size="14" fill="#17264b">'+(i+1)+'</text>').join('');
+  return '<figure class="ev3d-fig"><svg viewBox="0 0 368 213" role="img" aria-label="Девять замеров: 48, 47, 12, 49, 46, 18, 17, 16, 15. Порог 20 сантиметров"><path d="M14 '+y(20)+'H352" stroke="#9b360e" stroke-dasharray="5 4" fill="none"/><text x="15" y="'+(y(20)-5)+'" fill="#822b0c" font-size="13">20 см</text><polyline points="'+readings.map((n,i)=>x(i)+','+y(n)).join(' ')+'" stroke="#426bb7" stroke-width="2" fill="none"/>'+mark+'</svg><figcaption>№ 3 — одиночный шум. Начиная с № 6 препятствие остаётся. Порог — строго ниже 20 см.</figcaption></figure>';
+ }
  if(kind==='coordinate-map')return '<figure class="ev3d-fig"><svg viewBox="0 0 404 214" role="img" aria-label="Маршрут по двадцатисантиметровой сетке: 40 на восток, 20 на север, 20 на восток"><path d="M50 45V170 M143 45V170 M236 45V170 M329 45V170 M38 145H365 M38 63H365" fill="none" stroke="#b7c5e3"/><path d="M50 145H236V63H329" fill="none" stroke="#185acd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="236" cy="63" r="9" fill="#ae2e10"/><g fill="#15254e" font-size="17" font-weight="700"><text x="30" y="193">(0; 0)</text><text x="198" y="36">Метка (40; 20)</text><text x="307" y="105">(60; 20)</text><text x="42" y="32">Север ↑</text></g></svg><figcaption>Схема в сантиметрах. Один интервал — 20 см; север направлен вверх.</figcaption></figure>';
  const mapKinds=['classroom-map','route-east','route-west','bfs-layers'];
  if(mapKinds.includes(kind)){
