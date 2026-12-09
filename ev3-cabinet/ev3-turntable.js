@@ -57,6 +57,13 @@
   }
   function refresh(){
     dressLegacyCards();
+    const introLink=document.querySelector('#workspace .panel > a.btn[href^="garage-library.html?year="]');
+    if(introLink&&!introLink.parentElement.dataset.compactCatalogue){
+      const panel=introLink.parentElement;panel.dataset.compactCatalogue='true';
+      for(const paragraph of panel.querySelectorAll(':scope > p'))paragraph.remove();
+      introLink.textContent='Открыть все';
+    }
+
     for(const el of nodes.keys())if(!el.isConnected){nodes.delete(el);visible.delete(el);observer.unobserve(el);}
     for(const el of document.querySelectorAll('[data-ev3-turntable]')){
       if(nodes.has(el))continue;
