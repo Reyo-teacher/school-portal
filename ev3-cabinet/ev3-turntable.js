@@ -107,9 +107,9 @@
  const href='https://ev3-login-pilot.pages.dev/';
  const nav=document.querySelector('.sidebar nav');
  if(nav&&!nav.querySelector('[data-ev3-teacher-preview]')){
-  const a=document.createElement('a');a.href=href;a.dataset.ev3TeacherPreview='';
+  const a=document.createElement('a');a.href=href+'#cabinet';a.dataset.ev3TeacherPreview='';
   const no=document.createElement('span');no.textContent='05';no.setAttribute('aria-hidden','true');no.style.background='#d9c9ff';
-  a.append(no,' Тестовый кабинет');nav.append(a);
+  a.append(no,' Кабинет');nav.append(a);
  }
  const badge=document.querySelector('#mode-badge');if(badge)badge.hidden=true;
  const entry=document.querySelector('#gate'),heading=entry?.querySelector('.eyebrow');
@@ -122,7 +122,7 @@
   if(footnote?.matches('p.quiet'))footnote.remove();
   const box=document.createElement('section');
   box.className='login';box.setAttribute('aria-labelledby','ev3-entry-title');
-  const title=document.createElement('h2');title.id='ev3-entry-title';title.textContent='Вход в тестовый кабинет EV3';
+  const title=document.createElement('h2');title.id='ev3-entry-title';title.textContent='Вход в кабинет EV3';
   const note=document.createElement('p');note.id='ev3-entry-status';note.className='quiet';note.textContent='Для вымышленных учётных записей. Гость может открыть курс без сохранения прогресса.';
   box.append(title,note);
   const row=document.createElement('div');row.className='actions';
