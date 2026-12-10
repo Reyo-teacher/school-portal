@@ -122,10 +122,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f59e
 .pm-practice-tier{margin:22px 0 10px;border-left:4px solid #4282ba;padding:5px 10px;background:#edf6ff;color:#163f65;border-radius:5px}
 </style>
 <link rel="stylesheet" href="portal-result-share.css?v=1">
-</head>
-<body>
+<link rel="stylesheet" href="ent-studio.css?v=1"></head>
+<body class="ent-studio ent-profile">
 <div class="wrapper">
-  <header><span class="owl">🦉</span><h1 class="teacher-name">Подготовка к ЕНТ — Логунов Г.В.</h1></header>
+<header class="ent-hero"><div><p class="ent-kicker">Подготовка к ЕНТ · курс 02</p><h1>Профильная математика</h1><p>34 занятия: от входной диагностики до двух пробных ЕНТ.</p></div><svg class="ent-graph" viewBox="0 0 260 152" aria-hidden="true" focusable="false"><path d="M20 32H243M20 61H243M20 90H243M20 119H243M43 16V136M85 16V136M127 16V136M169 16V136M211 16V136" fill="none" stroke="#c8f3e4" opacity=".25"/><path d="M20 119H243M43 16V136" fill="none" stroke="#c8f3e4" opacity=".6"/><path d="M43 110C82 105 94 55 127 66S167 91 192 62L229 29" fill="none" stroke="#95f1cf" stroke-linecap="round" stroke-width="3"/><circle cx="127" cy="66" r="5" fill="#aef4d9"/><circle cx="229" cy="29" r="5" fill="#aef4d9"/></svg></header>
   <div class="card" id="pm"></div>
 </div>
 
@@ -217,81 +217,31 @@ function gameStats(done) {
   return {xp, lv: lv + 1, title: LEVELS[lv][1]};
 }
 
-function owlPhrase(d, total) {
-  if (d === 0) return "Привет! Я покажу дорогу. Начнём с первого занятия?";
-  if (d === total) return "Весь маршрут пройден! Вернись к пробникам и посмотри, какие темы ещё стоит повторить." ;
-  if (d / total >= 0.5) return "Больше половины пути позади. Вперёд!";
-  return "Отлично идёшь! Следующая остановка ждёт тебя.";
-}
 
 function renderList() {
   const done = loadDone();
   const st = gameStats(done);
-  view.style.setProperty("--mc", "#0284c7");
-
-  // раскладка: точки дороги и баннеры месяцев
-  const pts = [], banners = [];
-  let y = -20, month = "", idx = 0;
-  for (const t of TOPICS) {
-    if (t.m !== month) {
-      y += banners.length ? 84 : 60;
-      month = t.m;
-      banners.push({m: month, y, count: TOPICS.filter(x => x.m === month).length});
-      y += 62;
-    } else {
-      y += 104;
-    }
-    pts.push({t, x: Math.round((50 + 26 * Math.sin(idx * 0.9)) * 10) / 10, y});
-    idx++;
-  }
-  const H = y + 70;
-
-  let d = `M ${pts[0].x} ${pts[0].y}`;
-  for (let i = 1; i < pts.length; i++) {
-    const p = pts[i - 1], q = pts[i], my = (p.y + q.y) / 2;
-    d += ` C ${p.x} ${my}, ${q.x} ${my}, ${q.x} ${q.y}`;
-  }
-
-  const ready = TOPICS.filter(isReady).length;
   const next = TOPICS.find(t => isReady(t) && !done.includes(t.n));
-  let html = `
+  const stages = [[1,9,"Выражения и уравнения"],[10,20,"Тригонометрия, системы и неравенства"],[21,27,"Прогрессии, функции и анализ"],[28,34,"Моделирование, геометрия и пробники"]];
+  view.style.setProperty("--mc","#12634f");
+  view.innerHTML = `
     <a class="back-btn" href="${BACK_URL}">← К выбору разделов</a>
-    <h2>Путь к ЕНТ: профильная математика</h2>
-    <div class="pm-intro"><span class="pm-owl">🦉</span><div class="pm-bubble">${owlPhrase(done.length, ready)}</div></div>
-    <div class="pm-stats">
-      <span class="pm-chip">⭐ ${st.xp} очков</span>
-      <span class="pm-chip pm-lv">🏅 Уровень ${st.lv}: ${st.title}</span>
-      <span class="pm-chip pm-dn">✅ ${done.length} из ${TOPICS.length}</span>
-      <span class="pm-chip">Готово занятий: ${ready}</span>
-    </div>
-    <div class="pm-map" style="height:${H}px">
-      <svg class="pm-road" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">
-        <path class="bed" d="${d}"/><path class="mid" d="${d}"/>
-      </svg>`;
-
-  for (const b of banners) {
-    html += `<div class="pm-banner" style="top:${b.y}px;--mc:${MCOL[b.m]}">${b.m}<small>${b.count} зан.</small></div>`;
-  }
-  for (const p of pts) {
-    const t = p.t, isDone = done.includes(t.n), isNext = next && next.n === t.n;
-    const flags = (isDone ? " pm-done" : "") + (t.mock ? " pm-mock" : "") + (isReady(t) ? "" : " pm-soon");
-    const right = p.x < 50;
-    const side = right
-      ? `left:calc(${p.x}% + ${t.mock ? 54 : 46}px);max-width:calc(${100 - p.x}% - ${t.mock ? 62 : 54}px)`
-      : `right:calc(${100 - p.x}% + ${t.mock ? 54 : 46}px);max-width:calc(${p.x}% - ${t.mock ? 62 : 54}px);text-align:right`;
-    html += `<button class="pm-node${flags}${isNext ? " pm-next" : ""}" data-n="${t.n}" style="left:${p.x}%;top:${p.y}px;--mc:${MCOL[t.m]}"
-        aria-label="Занятие ${t.n}: ${t.t}${isReady(t) ? "" : " (в разработке)"}"><span>${t.mock ? "🏆" : t.n}</span></button>
-      <div class="pm-label${flags}" data-n="${t.n}" style="top:${p.y}px;${side};--mc:${MCOL[t.m]}">${!isReady(t) ? "<em>В разработке</em>" : t.mock ? "<em>Пробный ЕНТ</em>" : ""}${t.t}</div>`;
-  }
-  const pin = next ? pts.find(p => p.t.n === next.n) : null;
-  if (pin) html += `<div class="pm-pin" style="left:${pin.x}%;top:${pin.y - (pin.t.mock ? 44 : 34)}px">🦉</div>`;
-  html += "</div>";
-
-  view.innerHTML = html;
-  view.querySelectorAll("[data-n]").forEach(b =>
-    b.addEventListener("click", () => { location.hash = "#/t/" + b.dataset.n; }));
+    <h2>Маршрут на год</h2>
+    <div class="ent-progress"><div><strong>Пройдено ${done.length} из ${TOPICS.length} занятий</strong>
+    <progress max="${TOPICS.length}" value="${done.length}" aria-label="Прогресс курса"></progress><small>${st.xp} очков · прогресс в этом браузере</small></div>
+    <div class="ent-actions"><a class="ent-btn primary" href="${next ? '#/t/'+next.n : 'mp-mock.html'}">${next ? 'Продолжить с занятия '+next.n : 'Открыть пробники'}</a><a class="ent-btn" href="mp-mock.html">Пробники ЕНТ</a></div></div>
+    <nav class="ent-stage-nav" aria-label="Этапы маршрута">${stages.map(([, ,name],i)=>'<button type="button" data-stage="'+(i+1)+'">'+(i+1)+'. '+name+'</button>').join('')}</nav>
+    ${stages.map(([start,end,name],i)=>`<section class="ent-route" id="profile-stage-${i+1}" aria-labelledby="profile-title-${i+1}">
+      <p class="ent-kicker">Этап ${i+1} · занятия ${start}–${end}</p><h3 id="profile-title-${i+1}">${name}</h3>
+      <ul>${TOPICS.filter(t=>t.n>=start && t.n<=end).map(t=>`<li><a href="#/t/${t.n}" class="ent-lesson${next?.n===t.n?' is-next':''}">
+      <span class="ent-num">${String(t.n).padStart(2,"0")}</span><strong>${t.t}</strong>
+      <small>${!isReady(t) ? "В разработке" : done.includes(t.n) ? "Пройдено" : t.mock ? "Пробник" : next?.n===t.n ? "Следующее" : "Открыть"} <span aria-hidden="true">→</span></small></a></li>`).join("")}</ul>
+      </section>`).join("")}`;
+  view.querySelectorAll("[data-stage]").forEach(button=>button.addEventListener("click",()=>{
+    const target=document.getElementById("profile-stage-"+button.dataset.stage);
+    target.scrollIntoView();target.querySelector("a")?.focus({preventScroll:true});
+  }));
 }
-
 const practiceAttempt = new Map();
 const attemptFor = n => {
   if (practiceAttempt.has(n)) return practiceAttempt.get(n);
