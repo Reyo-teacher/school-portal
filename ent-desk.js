@@ -32,7 +32,7 @@
   const oldProfile=read('ent-math-done','');
   const profile=savedProfile ?? (Array.isArray(oldProfile)?oldProfile.filter(i=>i===4):[]);
   const mp=[...new Set((Array.isArray(profile)?profile:[]).filter(i=>Number.isInteger(i)&&i>=1&&i<=34))];
-  for(const [name,done,max,url] of [['Задачи по матграмотности',ml,30,'ml-practice.html'],['Профиль',mp,34,'mp-format.html']]){
+  for(const [name,done,max,url] of [['Уровни по матграмотности',ml,30,'ml-practice.html'],['Профиль',mp,34,'mp-format.html']]){
     const row=el('div'),a=el('a',name),p=el('progress'); row.className='desk-course';a.href=url;p.max=max;p.value=done.length;p.setAttribute('aria-label','Прогресс: '+name);row.append(a,el('span',done.length+'/'+max),p);$('ent-my-progress').append(row)
   }
 })();

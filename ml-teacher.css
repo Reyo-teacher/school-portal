@@ -1,0 +1,6 @@
+.teacher-panel,.teacher-card{border:1px solid #d8c9e5;background:#fff;border-radius:.9rem;margin:1rem 0;padding:clamp(.7rem,2vw,1.25rem)}
+.teacher-panel input{display:block;margin:.6rem 0;max-width:100%;min-height:44px;color:#312144;font:inherit}
+.teacher-panel input::file-selector-button{font:inherit;min-height:44px;margin-right:.55rem;border:1px solid #8866a2;border-radius:.55rem;background:#f1e7fa;color:#312144;padding:.4rem .65rem}
+.teacher-card h2{margin-top:0}.teacher-panel button{font:inherit;min-height:44px}.teacher-panel button:disabled{opacity:.65;cursor:not-allowed}
+.t-table{width:100%;border-collapse:collapse}.t-table caption{text-align:left;margin-bottom:.6rem}.t-table :is(th,td){text-align:left;padding:.5em;border-bottom:1px solid #dfd6e8}.t-wrap{overflow-x:auto}
+@media print{.teacher-panel,.ent-bar{display:none!important}.teacher-card{border-color:#777;break-inside:avoid}.ent-hero{padding:0!important}.t-table :is(th,td){font-size:10pt}}

@@ -2,6 +2,9 @@
   'use strict';
   const KEY='school-portal:ml-guided-progress:v1';
   const tasks=window.MLPracticeTasks || [];
+  const variants=window.MLPracticeVariants;
+  const ROTATION='school-portal:ml-guided-rotation:v1';
+  const latest=new Map();
   const titles=['Числа и числовая логика','Текстовые задачи и уравнения','Проценты и диаграммы','Среднее, медиана, мода, размах','Статистика, множества, комбинаторика и вероятность','Зависимости и моделирование','Последовательности и выбор по таблице','Пространственная и геометрическая логика','Периметр и площадь фигур','Площадь поверхности тел'];
   const groups=[['Количественные рассуждения',[1,2,3]],['Данные и случайность',[4,5]],['Изменения и зависимости',[6,7]],['Пространство и форма',[8,9,10]]];
   const desc={A:'Базовый',B:'Средний',C:'Повышенный'};
@@ -28,7 +31,7 @@
   }
   function renderCatalog(){
     const host=$('pr-groups');host.replaceChildren();
-    $('pr-progress').textContent='Решено '+solved.size+' из '+tasks.length+' задач · в этом браузере';
+    $('pr-progress').textContent='Закрыто '+solved.size+' из '+tasks.length+' уровней по темам · в этом браузере';
     groups.forEach(([name,numbers],i)=>{
       const section=make('section','pr-section');section.id='razdel-'+(i+1);
       const header=make('header');header.append(make('h2','',name));section.append(header);
@@ -51,7 +54,7 @@
       history.append(ul);catalog.append(history);
     }
   }
-  function tableFor(key){
+  function tableFor(key,task){
     const tables={
       '4-A':['Исходный ряд',[['Числа','10','7','13','4','7']]],
       '4-B':['Оценки и частоты',[['Оценка','2','3','4','5'],['Число учеников','1','2','5','2']]],
@@ -59,7 +62,7 @@
       '5-C':['Данные гистограммы',[['Интервал','[0;4)','[4;10)','[10;20)'],['Плотность','3','4','2']]],
       '8-C':['Вид сверху и высоты спереди',[['Сторона','Ст. 1','Ст. 2','Ст. 3'],['На плане: задний ряд','■','■','■'],['На плане: передний ряд','■','■','■'],['Спереди: высота','2','4','3']]],
     };
-    const values=tables[key];if(!values)return null;
+    const values=task.table || (task.index==null?tables[key]:null);if(!values)return null;
     const t=make('table','pr-data-grid'), body=make('tbody');
     t.append(make('caption','',values[0]),body);
     for(const row of values[1]){const tr=make('tr'),th=make('th','',row[0]);th.scope='row';tr.append(th);for(const v of row.slice(1))tr.append(make('td','',v));body.append(tr)}
@@ -67,18 +70,38 @@
   }
   function renderTask(task){
     const n=task.topic,key=n+'-'+task.level;
+    const baseHash='#zadacha-'+key, draftKey=task.index==null?key:key+'-'+task.index;
+    if(task.index!=null){
+      latest.set(key,task.index);
+      try{localStorage.setItem(ROTATION+':'+key,String(task.index))}catch{}
+    }
     const section=make('header','pr-topic-head');
     const title=make('h1','',titles[n-1]);title.tabIndex=-1;
     section.append(make('p','ent-kicker','Тема '+String(n).padStart(2,'0')+' · практика'),title);
     const nav=make('nav','ent-actions');nav.setAttribute('aria-label','Выйти из задания');
-    nav.append(link('← Все темы','#'),link('Разобрать в лекции','ml-format.html#part-'+task.lecture),link('Памятка','ml-formulas.html'));section.append(nav);
+    nav.append(link('← Все темы','#'),link('Разобрать в лекции','ml-format.html#part-'+task.lecture),link('Памятка','ml-formulas.html'),link('Журнал ошибок','ml-review.html'));section.append(nav);
     const article=make('article','pr-task');
     article.append(make('p','pr-task-level','Уровень '+task.level+' · '+desc[task.level]),make('h2','',task.title),make('p','pr-task-statement',task.q));
-    const tbl=tableFor(key);if(tbl)article.append(tbl);
+    const tbl=tableFor(key,task);if(tbl)article.append(tbl);
+    const variantControls=make('div','pr-variant-controls');
+    const toolbar=make('div','ent-actions');
+    const nextVariant=()=>{
+      let last=latest.get(key);
+      if(last==null){try{const previous=localStorage.getItem(ROTATION+':'+key); if(previous!=null && /^\d{1,3}$/.test(previous) && Number(previous)<variants.size)last=Number(previous)}catch{}}
+      const index=last==null?Math.floor(Math.random()*variants.size):(last+37)%variants.size;
+      location.hash=baseHash+'-v'+(index+1);
+    };
+    if(variants){
+      const button=make('button','ent-btn','↻ Новое задание');button.type='button';button.addEventListener('click',nextVariant);toolbar.append(button);
+      if(task.index!=null)toolbar.append(link('Первое задание',baseHash));
+      variantControls.append(make('small','',task.index==null?'Первое задание · номер темы и уровень не меняются':'Вариант '+(task.index+1)+' из '+variants.size+' · уровень '+task.level),toolbar);
+      article.append(variantControls);
+    }
     const list=make('ol','pr-step-list'), fields=[];
     const indicator=make('p','pr-result');indicator.setAttribute('aria-live','polite');
-    const selected=drafts.get(key) || [];
+    const selected=drafts.get(draftKey) || [];
     const isChecked=[];
+    const logged=new Set(); let credited=false;
     function updateTotal(){
       const count=isChecked.filter(Boolean).length;
       indicator.textContent=count+' из '+task.slots.length+' шагов верно';
@@ -90,8 +113,9 @@
           try{localStorage.setItem(KEY,JSON.stringify([...solved]))}catch{stored=false}
           const current=article.querySelector('[aria-current=step]');if(current&&!current.textContent.endsWith('✓'))current.textContent+=' ✓';
         }
-        indicator.textContent='✓ Решение верное. '+(stored?'Задача засчитана.':'Задача засчитана до закрытия страницы.');
-      } else if(solved.has(key)) indicator.textContent+=' · задача уже засчитана ранее';
+        if(!credited){credited=true;if(window.MLReview?.credit(n))indicator.dataset.review='done'}
+        indicator.textContent='✓ Решение верное. '+(isNew?(stored?'Уровень засчитан.':'Уровень засчитан до закрытия страницы.'):'Можно решить ещё один вариант.')+(indicator.dataset.review?' Повторение в журнале засчитано.':'');
+      } else if(solved.has(key)) indicator.textContent+=' · уровень по теме уже засчитан';
     }
     task.slots.forEach(([prompt,answer,reason],i)=>{
       const [before,after='']=prompt.split('□');
@@ -123,16 +147,44 @@
         row.append(picks);
       }
       let timer=0;
+      const wrongValues=new Set();
+      const commonHint=()=>{
+        const test=(re,msg)=>re.test(prompt)?msg:'';
+        return test(/первоначальн.*медиан/i,'Отсортируй весь ряд. Если чисел чётное количество, возьми среднее двух средних.')||
+          test(/мод[аыу]/i,'Посчитай, сколько раз встречается каждое число.')||
+          test(/размах/i,'Вычти наименьшее значение из наибольшего.')||
+          test(/наценк/i,'Считай процент от цены после скидки, а не от первоначальной.')||
+          test(/коробок нужно|минимум коробок/i,'Если остался хотя бы один предмет, понадобится ещё одна коробка.')||
+          test(/угол сектора/i,'Полный круг — 360°. Возьми нужный процент от 360°.')||
+          test(/сближен/i,'Туристы идут навстречу: скорости складываются.')||
+          test(/частот|вклад числа/i,'Умножь значение на число его появлений, а не складывай эти два числа.')||
+          test(/хотя бы один/i,'Сложи размеры групп и вычти пересечение: тех, кто ходит в оба кружка, посчитали дважды.')||
+          test(/только робо|только медиа/i,'Из размера этой группы вычти тех, кто одновременно в другой.')||
+          test(/тарифы равны/i,'Разницу фиксированных оплат раздели на разницу ставок за час.')||
+          test(/в последнем ряду/i,'Шаг добавляется после первого ряда: переходов на один меньше, чем рядов.')||
+          test(/после снятия слоя/i,'Один слой — вся площадь основания в кубиках, а не одна башня.')||
+          test(/оставшейся фигуры периметр/i,'Найди, какие отрезки пропали и какие появились вдоль выреза.')||
+          test(/ширина внешнего|длина внешнего/i,'Дорожка добавляет свою ширину с двух противоположных сторон.')||
+          test(/одна дорожка/i,'Вычти из внешнего прямоугольника площадь площадки без дорожки.')||
+          test(/вся открытая коробка/i,'У коробки одно дно и четыре боковые грани; крышка не учитывается.')||
+          test(/вероятность второй/i,'Первую фишку не вернули. Пересчитай и подходящие, и все оставшиеся фишки.')||
+          test(/двух красных/i,'Умножь вероятность первой красной на вероятность второй после первой.')||
+          test(/круг.*см²|площадь дна.*π/i,'Площадь круга — πr². Введи только число перед π.')||
+          test(/поверхность одного открытого/i,'Сложи боковую площадь и площадь одного дна. Крышки нет.')||
+          (sign(answer)?'Сравни вычисленные числа или величины слева и справа.':'Подставь данные из условия в этот шаг. Если застрял, открой разбор.');
+      };
       function apply(wrong=true){
         const value=input.value.trim(), good=Boolean(value)&&correct(value,answer), bad=Boolean(value)&&!good&&wrong;
         isChecked[i]=good;
         input.classList.toggle('is-good',good);input.classList.toggle('is-bad',bad);
         if(bad)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');
-        status.textContent=good?'✓ Верно. '+reason:bad?'× Пока неверно. Проверь этот шаг; разбор есть ниже.':'';
+        if(bad)wrongValues.add(shape(value));
+        if(bad&&!logged.has(i)&&article.isConnected){logged.add(i);window.MLReview?.note(n,'ml-practice.html'+baseHash+(task.index==null?'':'-v'+(task.index+1)))}
+        status.textContent=good?'✓ Верно. '+reason:bad?'× Пока неверно. '+(wrongValues.size>1?'Разбор шага: '+reason:commonHint()):'';
         if(fields.length===task.slots.length)updateTotal();
       }
       input.addEventListener('input',()=>{
-        selected[i]=input.value;drafts.set(key,selected);
+        selected[i]=input.value;drafts.set(draftKey,selected);
         clearTimeout(timer);apply(false);timer=window.setTimeout(()=>apply(),500);
       });
       input.addEventListener('blur',()=>{clearTimeout(timer);apply()});
@@ -145,10 +197,11 @@
     const levels=make('nav','ent-actions');levels.setAttribute('aria-label','Сложность задания');
     for(const t of tasks.filter(t=>t.topic===n)){
       const a=link(t.level+' · '+desc[t.level]+(solved.has(n+'-'+t.level)?' ✓':''),'#zadacha-'+n+'-'+t.level);
-      if(t.level===task.level)a.setAttribute('aria-current','step');levels.append(a);
+      if(t.level===task.level){a.setAttribute('aria-current','step');if(task.index!=null)a.href=location.hash}levels.append(a);
     }
     article.append(list,indicator,help,levels);
     const after=make('nav','ent-actions');after.setAttribute('aria-label','Следующая задача');
+    if(variants){const extra=make('button','ent-btn primary','↻ Решить ещё одно');extra.type='button';extra.addEventListener('click',nextVariant);after.append(extra)}
     const next=task.level==='A'?'B':task.level==='B'?'C':null;
     if(next)after.append(link('К уровню '+next+' →','#zadacha-'+n+'-'+next,'ent-btn primary'));
     else if(n<10)after.append(link('Следующая тема →','#tema-'+(n+1),'ent-btn primary'));
@@ -158,10 +211,10 @@
     updateTotal();title.scrollIntoView({block:'start'});title.focus({preventScroll:true});
   }
   function render(){
-    const h=location.hash.slice(1), hit=h.match(/^zadacha-(\d{1,2})-([ABC])$/i), topic=h.match(/^tema-(\d{1,2})$/);
+    const h=location.hash.slice(1), hit=h.match(/^zadacha-(\d{1,2})-([ABC])(?:-v(\d{1,3}))?$/i), topic=h.match(/^tema-(\d{1,2})$/);
     const choice=hit?tasks.find(t=>t.topic===Number(hit[1])&&t.level===hit[2].toUpperCase()):
       topic?tasks.find(t=>t.topic===Number(topic[1])&&!solved.has(t.topic+'-'+t.level))||tasks.find(t=>t.topic===Number(topic[1])):null;
-    if(choice){renderTask(choice);return}
+    if(choice){renderTask(hit?.[3]&&variants?.generate(choice.topic,choice.level,Number(hit[3])-1)||choice);return}
     view.hidden=true;catalog.hidden=false;renderCatalog();
     const target=/^razdel-[1-4]$/.test(h)?$(h):null;
     if(target)target.scrollIntoView({block:'start'});else window.scrollTo(0,0);

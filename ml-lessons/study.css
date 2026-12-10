@@ -1,0 +1,52 @@
+.study-page main{max-width:940px}
+.study-lesson,.study-practice,.study-pager,.study-index{max-width:850px;margin-inline:auto}
+.study-lesson header h1{font-size:clamp(1.45rem,5vw,2.18rem);line-height:1.15;color:var(--ml-ink);margin:.25rem 0 .55rem}
+.study-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;color:#594665}
+.study-status,.study-done,.study-level{display:inline-flex;align-items:center;font-size:.85rem;font-weight:780;color:#4a2e64;background:#f1e6fa;border-radius:24px;padding:.24rem .65rem;line-height:1.5}
+.study-status[data-status=secured],.study-done[data-status=secured]{color:#135436;background:#e1f8ed}
+.study-status[data-status=review],.study-done[data-status=review]{color:#7c3617;background:#fff0cf}
+.study-status[data-status=new]{color:#534960;background:#f1edf5}
+.study-local,.study-pager{margin-block:1.1rem;display:flex;flex-wrap:wrap}
+.study-local button.ent-btn{cursor:pointer;font:inherit;font-weight:750}
+.study-local button.ent-btn:disabled{color:#135436;background:#edf9f0;border-color:#abd7b7;cursor:default}
+.study-practice{scroll-margin-top:1rem;margin-block:1.45rem}
+.study-practice>header{background:#f2e7fa;padding:clamp(.8rem,3vw,1.35rem);border:1px solid #dfcde9;border-radius:16px}
+.study-practice h2{margin:.3rem 0 .6rem;line-height:1.15;font-size:clamp(1.35rem,5vw,1.75rem)}
+.study-practice>header p:last-child{margin-bottom:0}
+.study-summary{font-weight:750;color:#38264c}
+.study-ex{padding:clamp(.85rem,3vw,1.25rem);margin:1.15rem 0;background:#fff;border:1px solid var(--ml-line);border-radius:16px;scroll-margin-top:1rem}
+.study-ex header{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+.study-ex h3{font-size:1.25rem;line-height:1.2;margin:.1rem 0}
+.study-ex:nth-of-type(3) .study-level,.study-ex:nth-of-type(4) .study-level{background:#e6effb;color:#244d7b}
+.study-ex:nth-of-type(5) .study-level{background:#fff0cf;color:#74441c}
+.study-question{font-weight:630;color:#342847;line-height:1.5}
+.study-fields{padding-inline-start:1.45rem}
+.study-fields li{margin-block:.55rem}
+.study-fields label{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem}
+.study-fields label span{max-width:100%}
+.study-fields input{width:6.35rem;height:44px;min-width:44px;padding:.24rem .55rem;border:2px solid #8062a0;border-radius:9px;background:#fbf8ff;color:#292039;font:inherit;font-weight:740;text-align:center;box-sizing:border-box}
+.study-fields input:focus-visible{outline:3px solid #8854a7;outline-offset:2px}
+.study-fields input.is-good{border-color:#14663e;background:#e1f8ed;color:#105d34}
+.study-fields input.is-bad{border-color:#a42938;background:#fff0ef;color:#8a1d2a}
+.study-response{display:block;font-size:.92rem;margin-top:.2rem;color:#41344e}
+.study-details{border-top:1px solid #e9e0ed;margin-block:.2rem}
+.study-details summary{display:list-item;min-height:44px;box-sizing:border-box;padding:.55rem 0;color:#5e2f91;font-weight:750;cursor:pointer}
+.study-details li+li{margin-top:.45rem}
+.study-index{margin-block:1rem;scroll-margin-top:1rem}
+.study-index h2{font-size:clamp(1.25rem,5vw,1.7rem);margin:.4rem 0 .8rem}
+.study-index ol{list-style:none;padding-inline:0}
+.study-index li{border-top:1px solid var(--ml-line)}
+.study-index li a{display:grid;grid-template-columns:5rem minmax(0,1fr) auto;gap:.45rem .75rem;padding-block:.6rem;text-decoration:none;color:#3b2352;scroll-margin-top:1rem}
+.study-index a:hover strong{text-decoration:underline}
+.study-index-pos{font-size:.85rem;color:#644f70}
+.study-index-meter{font-weight:760;color:#482f5c;margin:.8rem 0}
+@media(max-width:520px){.study-index li a{grid-template-columns:auto minmax(0,1fr)}.study-index .study-status{grid-column:2;justify-self:start}}
+@media print{
+  .study-page,.study-page main{background:#fff;color:#000}
+  .study-page .ent-bar,.study-local,.study-pager,.study-summary,.study-response,.study-meta,.study-details:not([open]),.ml-flow,.study-ex .study-done{display:none!important}
+  .study-page .ml-flow-complete{display:block!important}
+  .study-lesson,.study-practice>header,.study-ex{background:white;border:0;padding:0}
+  .study-ex{break-inside:avoid}
+  .study-fields input{border:1px solid #555;background:#fff}
+  .study-lesson,.study-practice{max-width:none}
+}
