@@ -122,14 +122,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f59e
 .pm-practice-tier{margin:22px 0 10px;border-left:4px solid #4282ba;padding:5px 10px;background:#edf6ff;color:#163f65;border-radius:5px}
 </style>
 <link rel="stylesheet" href="portal-result-share.css?v=1">
-<link rel="stylesheet" href="ent-studio.css?v=2"></head>
+<link rel="stylesheet" href="ent-studio.css?v=2">
+<link rel="stylesheet" href="ent-motion.css?v=1"></head>
 <body class="ent-studio ent-profile">
 <div class="wrapper">
-<header class="ent-hero"><div><p class="ent-kicker">Подготовка к ЕНТ · курс 02</p><h1>Профильная математика</h1><p>34 занятия: от входной диагностики до двух пробных ЕНТ.</p></div><svg class="ent-graph" viewBox="0 0 480 168" aria-hidden="true" focusable="false">
-<path class="graph-grid" d="M18 24H462M18 64H462M18 104H462M18 144H462M42 15V151M106 15V151M170 15V151M234 15V151M298 15V151M362 15V151M426 15V151"/>
-<path class="graph-area" d="M32 137Q133 137 192 100T315 65T447 23V145H32Z"/>
-<path class="graph-line" pathLength="1" d="M32 137Q133 137 192 100T315 65T447 23"/>
-<circle class="graph-dot" cx="32" cy="137" r="5"/><circle class="graph-dot" cx="192" cy="100" r="5"/><circle class="graph-dot" cx="315" cy="65" r="5"/><circle class="graph-dot" cx="447" cy="23" r="7"/></svg></header>
+<header class="ent-hero"><div><p class="ent-kicker">Подготовка к ЕНТ · курс 02</p><h1>Профильная математика</h1><p>34 занятия: от входной диагностики до двух пробных ЕНТ.</p></div><svg class="ent-graph ent-tangent" viewBox="0 0 480 168" aria-hidden="true" focusable="false">
+<path class="ent-calc-grid" d="M19 27H461M19 57H461M19 87H461M19 117H461M19 147H461M53 13V151M100 13V151M147 13V151M194 13V151M291 13V151M338 13V151M385 13V151M432 13V151"/>
+<path class="ent-calc-axis" d="M19 147H461l-7 -4m7 4 -7 4M243 151V12l-4 7m4 -7 4 7"/>
+<path class="ent-calc-curve" d="M53 23 Q243 215 433 23"/>
+<text class="ent-calc-label" x="65" y="26">f(x)</text>
+<g class="ent-calc-reveal"><path class="ent-calc-guide" d="M338 95V147"/><path class="ent-calc-line" d="M237 146.03L453 36.89"/><text class="ent-calc-label" x="355" y="126">касательная</text></g>
+<g class="ent-calc-point"><circle r="11"/><circle r="5.5"/></g>
+</svg></header>
   <div class="card" id="pm"></div>
 </div>
 
@@ -190,8 +194,6 @@ const TOPICS = [
 const OLD_KEY = "ent-math-done";
 const KEY = "ent-math-done-v2";
 const isReady = t => !!(t && (t.practiceUrl || (Array.isArray(t.tasks) && t.tasks.length)));
-const MCOL = {"Сентябрь":"#ea580c","Октябрь":"#16a34a","Ноябрь":"#0284c7","Декабрь":"#9333ea","Январь":"#db2777",
-  "Февраль":"#0d9488","Март":"#4f46e5","Апрель":"#d97706","Май":"#0891b2"};
 function loadDone() {
   try {
     const current = localStorage.getItem(KEY);
@@ -228,7 +230,6 @@ function renderList() {
   const st = gameStats(done);
   const next = TOPICS.find(t => isReady(t) && !done.includes(t.n));
   const stages = [[1,9,"Выражения и уравнения"],[10,20,"Тригонометрия, системы и неравенства"],[21,27,"Прогрессии, функции и анализ"],[28,34,"Моделирование, геометрия и пробники"]];
-  view.style.setProperty("--mc","#12634f");
   view.innerHTML = `
     <a class="back-btn" href="${BACK_URL}">← К выбору разделов</a>
     <h2>Маршрут на год</h2>
@@ -388,7 +389,6 @@ function bindCheck(t, tasks) {
 function renderTopic(n, part) {
   const t = TOPICS.find(x => x.n === n);
   if (!t) { location.hash = "#/"; return; }
-  view.style.setProperty("--mc", MCOL[t.m]);
   if (!isReady(t)) {
     view.innerHTML = `<a class="back-btn" href="#/">← К списку занятий</a><h2>Занятие ${t.n}. ${t.t}</h2><div class="pm-empty"><strong>В разработке.</strong> Задания ещё не опубликованы. За эту остановку звёзды пока не начисляются.</div>`;
     return;
