@@ -59,3 +59,7 @@
 @media(prefers-reduced-motion:no-preference){.pr-step input{transition:background-color .16s,border-color .16s}}
 .pr-step:focus-within{border-color:#9976b4}
 .pr-task .pr-result:has(+details[open]){border-inline-start:3px solid #8a5bb0}
+.pr-variant-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin:1rem 0;padding:.65rem .8rem;background:#f2e9fa;border:1px solid #dbc8ef;border-radius:.85rem;color:#38204e}
+.pr-variant-controls small{font-size:.92rem;font-weight:650}.pr-variant-controls .ent-actions{margin:0}
+.pr-task button.ent-btn{font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.review-card{display:block}.review-card h2{margin:.3rem 0;font-size:1.3rem}.review-card p{margin:.3rem 0}.review-card .ent-actions{margin:.6rem 0 0}
