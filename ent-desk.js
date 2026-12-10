@@ -26,13 +26,13 @@
   });
   host.append(el('p',q),group,feedback);
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key) || localStorage.getItem(fallback) || 'null')}catch{return null}};
-  const raw=read('school-portal:ml-year-progress:v1','');
-  const ml=Object.keys(raw&&typeof raw==='object'?raw:{}).map(Number).filter(i=>Number.isInteger(i)&&i>=1&&i<=34&&Number.isInteger(raw[i])&&raw[i]>=0&&raw[i]<=10);
+  const raw=read('school-portal:ml-guided-progress:v1','');
+  const ml=[...new Set((Array.isArray(raw)?raw:[]).filter(i=>typeof i==='string'&&/^(?:10|[1-9])-[ABC]$/.test(i)))];
   const savedProfile=read('ent-math-done-v2','');
   const oldProfile=read('ent-math-done','');
   const profile=savedProfile ?? (Array.isArray(oldProfile)?oldProfile.filter(i=>i===4):[]);
   const mp=[...new Set((Array.isArray(profile)?profile:[]).filter(i=>Number.isInteger(i)&&i>=1&&i<=34))];
-  for(const [name,done,url] of [['Матграмотность',ml,'ml-tests.html?course=34'],['Профиль',mp,'mp-format.html']]){
-    const row=el('div'),a=el('a',name),p=el('progress'); row.className='desk-course';a.href=url;p.max=34;p.value=done.length;p.setAttribute('aria-label','Прогресс: '+name);row.append(a,el('span',done.length+'/34'),p);$('ent-my-progress').append(row)
+  for(const [name,done,max,url] of [['Задачи по матграмотности',ml,30,'ml-practice.html'],['Профиль',mp,34,'mp-format.html']]){
+    const row=el('div'),a=el('a',name),p=el('progress'); row.className='desk-course';a.href=url;p.max=max;p.value=done.length;p.setAttribute('aria-label','Прогресс: '+name);row.append(a,el('span',done.length+'/'+max),p);$('ent-my-progress').append(row)
   }
 })();
