@@ -2,7 +2,7 @@
   'use strict';
   const data=window.MLRouteData;
   if (!data) return;
-  const STORAGE='school-portal:ml-route:v1', PRACTICE='school-portal:ml-guided-progress:v1', LECTURES='school-portal:ml-lecture-progress:v1', MOCKS='school-portal:ml-mock-history:v1';
+  const STORAGE='school-portal:ml-route:v2', PREVIOUS='school-portal:ml-route:v1', PRACTICE='school-portal:ml-guided-progress:v1', LECTURES='school-portal:ml-lecture-progress:v1', MOCKS='school-portal:ml-mock-history:v1';
   const byId=id=>document.getElementById(id);
   const view=byId('route-view'), tabs=byId('route-tabs'), fallback=byId('route-fallback'), warning=byId('route-storage');
   if (!view || !tabs || !fallback || !warning) return;
@@ -29,15 +29,18 @@
     try {const val=localStorage.getItem(key); return val==null?def:JSON.parse(val);}
     catch{return def;}
   };
+  const legacy=read(PREVIOUS,{})||{};
+  const raw=read(STORAGE,null)||{weeks:legacy.weeks,deadline:legacy.deadline,planStart:legacy.planStart,nick:legacy.nick};
   const renorm=(m,name)=>{
-    const len=data.forms[name].length, vals=Array.from({length:len},(_,i)=>{
-      const v=m?.picks?.[i];return Number.isInteger(v)&&v>=-1&&v<4?v:null;
-    });
-    const millis=Array.from({length:len},(_,i)=> Math.max(0,Math.min(86400000,Number(m?.millis?.[i])||0)));
-    const index=Number.isInteger(m?.index)&&m.index>=0&&m.index<len?m.index:0;
-    return {picks:vals,millis,index,date:typeof m?.date==='string'&&Number.isFinite(Date.parse(m.date))&&vals.every(v=>v!==null)?m.date:''};
+    const base=data.forms[name], len=base.length;
+    const index=Number.isInteger(m?.index)&&m.index>=0&&m.index<len+3?m.index:0;
+    const option=v=>Number.isInteger(v)&&v>=-1&&v<4?v:null;
+    const picks=Array.from({length:len+3},(_,i)=>option(m?.picks?.[i]));
+    const stage2=Boolean(m?.stage2)&&picks.slice(0,len).every(v=>v!==null);
+    if(!stage2)picks.fill(null,len);
+    const millis=Array.from({length:len+3},(_,i)=> Math.max(0,Math.min(86400000,Number(m?.millis?.[i])||0)));
+    return {picks,millis,index,stage2,date:stage2&&typeof m?.date==='string'&&Number.isFinite(Date.parse(m.date))&&picks.every(v=>v!==null)?m.date:''};
   };
-  const raw=read(STORAGE,{});
   const state={
     entry:renorm(raw?.entry,'entry'),exit:renorm(raw?.exit,'exit'),
     weeks:Number.isInteger(raw?.weeks)&&raw.weeks>=1&&raw.weeks<=34?raw.weeks:6,
@@ -45,6 +48,19 @@
     planStart:typeof raw?.planStart==='string'&&/^\d{4}-\d\d-\d\d$/.test(raw.planStart)?raw.planStart:'',
     nick:typeof raw?.nick==='string'?raw.nick.slice(0,24):''
   };
+  const coreCount=data.forms.entry.length;
+  const formItems=name=>{
+    const m=state[name], base=data.forms[name];
+    return m.stage2?data.select(name,m.picks).map(i=>data.follow[name][i]).reduce((a,b)=>[...a,b],base):base;
+  };
+  const lessonUrl=id=>'ml-lessons/'+id+'.html';
+  const markerName={confirmed:'Две или больше ошибок',mixed:'Смешанные ответы',miss:'Нужна перепроверка',sample:'Верно в одной задаче',stable:'Верно в нескольких задачах'};
+  function evidence(items){
+    const errors=items.filter(x=>!x.correct);
+    if(errors.length>=2)return 'confirmed';
+    if(errors.length)return items.length>1?'mixed':'miss';
+    return items.length>1?'stable':'sample';
+  }
   function save(){
     try { localStorage.setItem(STORAGE,JSON.stringify(state)); }
     catch { warning.hidden=false; }
@@ -61,12 +77,15 @@
   window.addEventListener('pagehide',stamp);
   function result(form){
     const m=state[form]; if(!m.date)return null;
-    const items=data.forms[form].map((x,i)=>({...x,pick:m.picks[i],correct:x.answer===m.picks[i],seconds:Math.round(m.millis[i]/1000)}));
-    const summaries=data.topic.map((_,i)=>{
-      const relevant=items.filter(x=>x.topic===i+1);
+    const items=formItems(form).map((x,i)=>({...x,pick:m.picks[i],correct:x.answer===m.picks[i],seconds:Math.round(m.millis[i]/1000),isFollow:i>=coreCount}));
+    const core=items.slice(0,coreCount), follow=items.slice(coreCount);
+    const sums=(rows,i)=>{
+      const relevant=rows.filter(x=>x.topic===i+1);
       return {correct:relevant.filter(x=>x.correct).length,total:relevant.length,seconds:relevant.reduce((s,x)=>s+x.seconds,0)};
-    });
-    return {date:m.date,items,summaries,score:items.filter(v=>v.correct).length,total:items.length,seconds:items.reduce((s,v)=>s+v.seconds,0)};
+    };
+    const summaries=data.topic.map((_,i)=>sums(core,i));
+    const score=core.filter(v=>v.correct).length, followScore=follow.filter(v=>v.correct).length;
+    return {date:m.date,items,core,follow,summaries,score,followScore,total:coreCount,seconds:items.reduce((s,v)=>s+v.seconds,0)};
   }
   function time(seconds){
     if(!Number.isFinite(seconds))return '—';
@@ -94,57 +113,92 @@
   }
   function start(){
     const entry=result('entry'), exit=result('exit');
-    const x=panel('С чего начать','12 авторских задач: по одной на каждую из 10 тем и ещё две на сочетание навыков. Это диагностика, не официальный вариант ЕНТ.');
-    x.append(make('p','Задания без таймера: верные ответы и объяснения появятся после сдачи. Если не знаешь, выбери «Пока не знаю» — эти темы попадут в начало плана.'));
+    const x=panel('С чего начать','12 общих задач по 10 темам, затем 3 уточняющие. Это авторская диагностика, не официальный вариант ЕНТ.');
+    x.append(make('p','Задания без таймера. Если не знаешь, выбери «Пока не знаю». После первой части получишь задачи на те же умения, где были ошибки. Если ошибок меньше трёх, оставшиеся задачи проверят сложные умения. Ответы и разбор появятся только после обеих частей.'));
     const p=make('div','','route-result-grid');
     p.append(metric('Входная проверка',entry?entry.score+' / 12':state.entry.picks.some(x=>x!==null)?'Начата':'Не начата'),metric('План',state.weeks+' нед.'),metric('Повторная проверка',exit?exit.score+' / 12':state.exit.picks.some(x=>x!==null)?'Начата':'Не пройдена'));
     x.append(p,row(entry?link('Открыть личный план','#plan',true):link(state.entry.picks.some(x=>x!==null)?'Продолжить диагностику':'Начать диагностику','#entry',true),
-      link('Открыть список тем','ml-format.html'),link('Скачать или распечатать задания','ml-route-print.html')));
+      link('Открыть список тем','ml-format.html'),link('Задания для печати','ml-route-print.html'),link('Ключ для учителя','ml-route-key.html')));
     if(entry)x.append(row(exit?link('Посмотреть сравнение','#review'):link('Повторная проверка после подготовки','#exit')));
+    const archived=legacySummary();
+    if(archived)x.append(archived);
     view.append(x);
   }
   function metric(label,value){const x=make('div','','route-metric');x.append(make('small',label),make('b',value));return x;}
+  function legacySummary(){
+    const oldKeys={entry:[1,1,1,2,2,1,2,3,0,2,1,2],exit:[1,0,2,1,0,2,1,3,1,2,2,1]};
+    const labels=['Входной лист','Повторный лист'];
+    const items=keys.map((k,i)=>{
+      const m=legacy[k];
+      if(!Array.isArray(m?.picks)||m.picks.length!==12||m.picks.every(v=>v===null))return '';
+      if(m.date&&m.picks.every(v=>Number.isInteger(v)&&v>=-1&&v<=3))
+        return labels[i]+': '+oldKeys[k].filter((v,j)=>v===m.picks[j]).length+' / 12.';
+      const n=m.picks.filter(v=>Number.isInteger(v)&&v>=-1&&v<=3).length;
+      return labels[i]+': в черновике '+n+' / 12 ответов.';
+    }).filter(Boolean);
+    if(!items.length)return null;
+    const x=make('details','','route-miss');
+    x.append(make('summary','Архив: предыдущая версия диагностики'),
+      ...items.map(i=>make('p',i)),make('p','Старые ответы остались в браузере. В новой версии задания другие, поэтому старые результаты не смешиваются с новыми и черновик не переносится.'));
+    return x;
+  }
+  function appendVisual(host,item){
+    if(!item.visual)return;
+    const figure=make('figure','','route-visual');
+    // The markup is generated from fixed, authored task data, never from student input.
+    figure.innerHTML=item.visual;host.append(figure);
+  }
   function quiz(form){
-    const m=state[form], items=data.forms[form], k=m.index, item=items[k];
+    const m=state[form], all=formItems(form), offset=m.stage2?coreCount:0;
+    const limit=m.stage2?coreCount+3:coreCount, k=Math.max(offset,Math.min(limit-1,m.index)), item=all[k];
     const x=panel(form==='entry'?'Входная диагностика':'Повторная диагностика');
-    const count=make('span'), progress=make('progress');progress.max=items.length;progress.setAttribute('aria-label','Число вопросов с ответом');
-    const headline=make('div','','route-quiz-head');headline.append(make('b','Задача '+(k+1)+' из '+items.length+' · уровень '+item.level),progress,count);
+    const count=make('span'), progress=make('progress');progress.max=limit-offset;progress.setAttribute('aria-label','Число вопросов с ответом');
+    const headline=make('div','','route-quiz-head');
+    headline.append(make('b',(m.stage2?'Часть 2 · уточнение ':'Часть 1 · задача ')+(k-offset+1)+' из '+(limit-offset)+' · уровень '+item.level),progress,count);
     x.append(headline);
+    if(m.stage2)x.append(make('p','Общая часть сохранена. Здесь проверяем отдельные умения ещё раз. Эти ответы не меняют балл за 12 основных задач.','route-help'));
     const formEl=make('fieldset'), legend=make('legend',item.question), choices=make('div','','route-choices');
-    formEl.append(legend,choices);
+    formEl.append(legend);appendVisual(formEl,item);formEl.append(choices);
     let finishButton;
-    const jump=make('div','','route-jump');jump.setAttribute('aria-label','Номера задач');
-    const jumpButtons=items.map((_,i)=>{
-      const x=btn(String(i+1),()=>move(i));if(i===k)x.setAttribute('aria-current','step');jump.append(x);return x;
+    const jump=make('div','','route-jump');jump.setAttribute('aria-label','Номера задач текущей части');
+    const jumpButtons=all.slice(offset,limit).map((_,i)=>{
+      const j=i+offset,b=btn(String(i+1),()=>move(j));if(j===k)b.setAttribute('aria-current','step');jump.append(b);return b;
     });
-    const goNext=btn('Дальше →',()=>move(k+1),true);goNext.disabled=k===items.length-1;
-    function move(i){if(i<0||i>=items.length||i===m.index)return; m.index=i;save();render(true);}
+    const goNext=btn('Дальше →',()=>move(k+1),true);goNext.disabled=k===limit-1;
+    function move(i){if(i<offset||i>=limit||i===k)return; m.index=i;save();render(true);}
     function update(){
-      const done=m.picks.filter(x=>x!==null).length;
-      count.textContent='Отмечено '+done+' из '+items.length;progress.value=done;
+      const picks=m.picks.slice(offset,limit),done=picks.filter(x=>x!==null).length;
+      count.textContent='Отмечено '+done+' из '+picks.length;progress.value=done;
       for(const [i,b] of jumpButtons.entries()){
-        const yes=m.picks[i]!==null;b.classList.toggle('is-answered',yes);
+        const yes=picks[i]!==null;b.classList.toggle('is-answered',yes);
         b.setAttribute('aria-label','Задача '+(i+1)+(yes?', есть ответ':', без ответа'));
       }
-      finishButton.disabled=done<items.length;
+      finishButton.disabled=done<picks.length;
     }
     [...item.options,'Пока не знаю'].forEach((label,i)=>{
       const l=make('label','','route-choice'), r=make('input');
       r.type='radio';r.name='route-answer';const value=i===4?-1:i;
       r.value=String(value);r.checked=m.picks[k]===value;
       r.addEventListener('change',()=>{m.picks[k]=value;save();update();});
-      l.append(r,make('span',label));choices.append(l);
+      l.append(r,make('span',i<4?'АБВГ'[i]+'. '+label:label));choices.append(l);
     });
-    const back=btn('← Назад',()=>move(k-1));back.disabled=k===0;
-    finishButton=btn('Сдать диагностику',()=>{
-      if(m.picks.some(v=>v===null)||m.date)return;
-      stamp();active=null; m.date=new Date().toISOString();save();
-      const missed=new Set(result(form).items.filter(v=>!v.correct).map(v=>v.topic));
-      for(const id of missed)window.MLReview?.note?.(id,'ml-format.html#tema-'+id);
+    const back=btn('← Назад',()=>move(k-1));back.disabled=k===offset;
+    finishButton=btn(m.stage2?'Сдать диагностику':'К трём уточняющим задачам',()=>{
+      if(m.picks.slice(offset,limit).some(v=>v===null)||m.date)return;
+      stamp();active=null;
+      if(!m.stage2){
+        m.stage2=true;m.index=coreCount;save();render(true);return;
+      }
+      m.date=new Date().toISOString();save();
+      const rows=result(form).items;
+      for(const id of new Set(rows.map(v=>v.topic))){
+        const t=rows.filter(v=>v.topic===id), target=t.find(v=>!v.correct);
+        if(evidence(t)==='confirmed')window.MLReview?.note?.(id,lessonUrl(target.lecture));
+      }
       navigate('review');
     },true);
     x.append(formEl,row(back,goNext),jump,
-      make('p','Можно возвращаться к задачам. Чтобы сдать, ответь на все или отметь «Пока не знаю».','route-help'),
+      make('p','Можно вернуться к заданиям этой части. Для перехода ответь на все или отметь «Пока не знаю».','route-help'),
       row(finishButton,link('Пауза и выход','#start')));
     view.append(x);update();active={form,index:k,since:null};runClock();
   }
@@ -163,10 +217,16 @@
     });
   }
   function priority(entry){
+    const rank={confirmed:5,mixed:4,miss:3,sample:2,stable:1};
+    const targets=data.forms.entry;
     return data.topic.map((title,i)=>{
-      const missed=entry?.items.filter(q=>q.topic===i+1&&!q.correct)||[];
-      const res=entry?.summaries[i];
-      return {id:i+1,title,missed,weak:missed.length>0,rank:res?1-res.correct/res.total:0};
+      const observed=entry?.items.filter(q=>q.topic===i+1)||[];
+      const missed=observed.filter(q=>!q.correct);
+      const status=observed.length?evidence(observed):null;
+      const fallback=targets.filter(t=>t.topic===i+1).sort((a,b)=>b.level.localeCompare(a.level)).slice(0,1);
+      const relevant=missed.length?missed:fallback;
+      const lessonTargets=[...new Map(relevant.flatMap(t=>[t,...(t.secondary?[t.secondary]:[])]).map(t=>[t.lecture,t])).values()];
+      return {id:i+1,title,observed,missed,status,lessonTargets,rank:rank[status]||0,limit:status==='confirmed'?8:missed.length||status==='sample'?5:3,weak:missed.length>0};
     }).sort((a,b)=>b.rank-a.rank||b.missed.length-a.missed.length||a.id-b.id);
   }
   function progressData(){
@@ -178,8 +238,8 @@
     return {practice:p.size,lectures:done.length,byTopic};
   }
   function plan(){
-    const entry=result('entry'), exit=result('exit'), ordered=priority(entry);
-    const x=panel('План по темам',entry?'Сначала идут темы, в которых на входной диагностике было больше ошибок. Даты ниже — подсказка: можно идти в своём темпе.':'Пока темы стоят в порядке курса. Пройди диагностику, чтобы начать с тем, где действительно нужна практика.');
+    const entry=result('entry'), exit=result('exit'), ordered=priority(exit||entry);
+    const x=panel('План по темам',entry?'Сначала темы с повторной ошибкой. Затем темы со смешанными ответами и задачи, где ошибка пока встретилась один раз. Ниже видно, какую лекцию открыть и сколько задач решить. Даты и объём можно подстроить под свой темп.':'Пока темы стоят в порядке курса. После диагностики порядок изменится по результатам проверенных умений.');
     const switcher=make('form','','route-form');
     const weeks=make('input'),deadline=make('input');weeks.id='route-weeks-input';deadline.id='route-date';
     weeks.type='number';weeks.min='1';weeks.max='34';weeks.step='1';weeks.value=String(state.weeks);
@@ -202,9 +262,10 @@
     });
     if(!entry)x.append(row(link('Пройти диагностику','#entry',true)));
     else {
+      x.append(make('p',exit?'Порядок рассчитан по повторной диагностике.':'Порядок рассчитан по входной диагностике.','route-help'));
       const top=ordered.filter(v=>v.weak).slice(0,3);
       if(top.length)x.append(make('p','Начни с тем: '+top.map(t=>t.title.toLocaleLowerCase('ru')).join('; ')+'.','route-notice'));
-      else x.append(make('p','На входе нет ошибок. Иди по темам в порядке курса; можно начать с задач уровня C.','route-notice'));
+      else x.append(make('p','В последней диагностике нет ошибок в этих задачах. Для проверки устойчивости реши задачи уровня C и новый пробник.','route-notice'));
     }
     x.append(switcher,err);
     const now=progressData();
@@ -220,10 +281,16 @@
       li.append(head);
       const names=assignments[i];
       if(names.length)for(const n of names){
-        const item=make('li'), a=make('a',n.title+(n.weak?' · начать с ошибок':''));
-        a.href=n.weak?'ml-format.html#part-'+n.missed[0].lecture:'ml-format.html#tema-'+n.id;
-        item.append(a);
-        if(now.byTopic[n.id-1].practice===3)item.append(make('small',' · уровни A–C закрыты','route-help'));
+        const item=make('li'),a=make('strong',n.title);
+        item.append(a,make('p',(n.status?markerName[n.status]+'. ':'')+(n.observed.length?n.observed.filter(q=>q.correct).length+' / '+n.observed.length+' в этой проверке. ':''),'route-help'));
+        const steps=make('ul');
+        for(const target of n.lessonTargets){
+          const f=make('li');f.append(link(target.title,lessonUrl(target.lecture)));steps.append(f);
+        }
+        const training=make('li');
+        training.append(link('Практика: '+n.limit+' '+(n.limit===3?'задачи':'задач'),'ml-practice.html#tema-'+n.id),make('small',n.limit===8?'3 базовые, 3 средние и 2 сложные':n.limit===5?'2 базовые, 2 средние и 1 сложная':'по одной задаче A, B и C','route-help'));
+        steps.append(training);item.append(steps);
+        if(now.byTopic[n.id-1].practice===3)item.append(make('small','Ранее отмечены все три уровня','route-help'));
         ul.append(item);
       }
       if(!names.length){
@@ -231,7 +298,7 @@
         if(mixed) {const a=make('a','Решить новый смешанный пробник');a.href='ml-mocks.html#new';const item=make('li');item.append(a);ul.append(item);}
         else {
           const set=ordered.slice(0,Math.max(3,ordered.filter(x=>x.weak).length)),p=set[(i-core)%set.length];
-          const a=make('a','Повторить: '+p.title.toLocaleLowerCase('ru'));a.href='ml-practice.html#tema-'+p.id;
+          const a=make('a','Повторить: '+p.title.toLocaleLowerCase('ru')+' · 3 задачи');a.href='ml-practice.html#tema-'+p.id;
           const item=make('li');item.append(a);ul.append(item);
         }
       }
@@ -244,27 +311,35 @@
   }
   function resultsTable(entry,exit){
     const host=make('div','','route-scroll'),table=make('table','','route-table'),thead=make('thead'),tr=make('tr');
-    for(const label of ['Тема','До','После']){const th=make('th',label);th.scope='col';tr.append(th);}
+    for(const label of ['Тема','До: общая часть','После: общая часть','Рекомендация']){const th=make('th',label);th.scope='col';tr.append(th);}
     thead.append(tr);table.append(thead);
-    const tb=make('tbody');
+    const tb=make('tbody'), byId=new Map(priority(exit||entry).map(t=>[t.id,t]));
     for(const [i,title] of data.topic.entries()){
       const row=make('tr'),th=make('th',title);th.scope='row';row.append(th);
-      for(const r of [entry,exit]){
-        const x=r?.summaries[i];row.append(make('td',x?x.correct+' / '+x.total:'—'));
+      for(const [j,r] of [entry,exit].entries()){
+        const x=r?.summaries[i],cell=make('td',x?x.correct+' / '+x.total:'—'); cell.dataset.when=j?'После':'До';row.append(cell);
       }
-      tb.append(row);
+      const t=byId.get(i+1), desc=make('td');
+      desc.append(make('b',t.status?markerName[t.status]:'Нет данных'));
+      if(t.observed.length){
+        desc.append(make('small',t.observed.filter(q=>q.correct).length+' / '+t.observed.length+' с уточнением'));
+        for(const l of t.lessonTargets)desc.append(link(l.title,lessonUrl(l.lecture)));
+      }
+      row.append(desc);tb.append(row);
     }
     table.append(tb);host.append(table);return host;
   }
   function showPhase(phase,heading){
-    const x=make('section','','route-phase'), h=make('h3',heading);x.append(h,make('p',phase.score+' из '+phase.total+' · время с открытыми заданиями: '+time(phase.seconds),'route-help'));
+    const x=make('section','','route-phase'), h=make('h3',heading);x.append(h,make('p',phase.score+' из '+phase.total+' в общей части, '+phase.followScore+' из 3 в уточнении · время: '+time(phase.seconds),'route-help'));
     const order=[...phase.items].sort((a,b)=>Number(a.correct)-Number(b.correct));
     for (const item of order) {
       const box=make('details','','route-miss');
-      box.append(make('summary',(item.correct?'✓ ':'✗ ')+item.skill+' · уровень '+item.level,item.correct?'route-right':'route-wrong'),
-        make('p',item.question),make('p','Твой ответ: '+(item.pick<0?'«Пока не знаю»':item.options[item.pick])+'.'),
+      box.append(make('summary',(item.correct?'✓ ':'✗ ')+item.skill+' · уровень '+item.level+(item.isFollow?' · уточнение':''),item.correct?'route-right':'route-wrong'),
+        make('p',item.question));
+      appendVisual(box,item);
+      box.append(make('p','Твой ответ: '+(item.pick<0?'«Пока не знаю»':item.options[item.pick])+'.'),
         make('p','Верно: '+item.options[item.answer]+'. '+item.why),
-        row(link('Разобрать в лекции','ml-format.html#part-'+item.lecture),link('Потренироваться','ml-practice.html#tema-'+item.topic)));
+        row(link('Разобрать в лекции',lessonUrl(item.lecture)),link('Потренироваться','ml-practice.html#tema-'+item.topic)));
       x.append(box);
     }
     return x;
@@ -305,20 +380,25 @@
       const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
       const a=make('a');a.href=url;a.download='matgramotnost-'+nick+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
     });
-    x.append(form,message,row(link('Сводка для учителя','ml-teacher.html')));
+    x.append(form,message,make('p','Для сравнимости CSV содержит только 12 общих заданий каждого листа. Уточнения и рекомендации видны здесь и в печатном отчёте.','route-help'),row(link('Сводка для учителя','ml-teacher.html'),link('Ключ к диагностике','ml-route-key.html')));
     return x;
   }
   function comparison(){
     const entry=result('entry'),exit=result('exit');
-    const x=panel('Сравнение и ошибки','Обе проверки измеряют одни и те же навыки на разных задачах. Разница показывает результат этих двух наборов, а не прогноз балла ЕНТ.');
+    const x=panel('Сравнение и ошибки','Общие части сравнивают те же навыки на других задачах. Уточняющие вопросы подбираются по ответам и учитываются только в рекомендациях.');
     const m=make('div','','route-result-grid');
-    const delta=entry&&exit?exit.score-entry.score:null;
-    m.append(metric('До подготовки',entry?entry.score+' / 12':'—'),metric('После',exit?exit.score+' / 12':'—'),
-      metric('Изменение',delta===null?'—':(delta>0?'+':'')+delta+' из 12'));
-    x.append(m,resultsTable(entry,exit));
+    m.append(metric('До · основа',entry?entry.score+' / 12':'—'),metric('После · основа',exit?exit.score+' / 12':'—'),
+      metric('Последнее уточнение',(exit||entry)?(exit||entry).followScore+' / 3':'—'));
+    x.append(m,make('p','Разница в 1–2 ответа легко возникает из-за случайности. Одна задача не определяет уровень темы: ориентируйся на повторные ошибки и на умения, проверенные несколькими задачами. Это не прогноз балла ЕНТ.','route-notice'));
+    if(entry){
+      const rows=priority(exit||entry), good=rows.filter(t=>t.status==='stable'), again=rows.filter(t=>t.weak);
+      if(good.length)x.append(make('p','Верно в нескольких задачах: '+good.map(t=>t.title).join('; ')+'.','route-good'));
+      if(again.length)x.append(make('p','Проверь в первую очередь: '+again.slice(0,3).map(t=>t.title).join('; ')+'.','route-notice'));
+    }
+    x.append(resultsTable(entry,exit));
     if(!entry)x.append(row(link('Пройти входную диагностику','#entry',true)));
     else if(!exit)x.append(row(link('Открыть план','#plan',true),link('Перейти к повторной проверке','#exit')));
-    x.append(row(link('Журнал ошибок','ml-review.html'),link('Варианты для печати','ml-route-print.html')));
+    x.append(row(link('Журнал ошибок','ml-review.html'),link('Варианты для печати','ml-route-print.html'),link('Ключ для учителя','ml-route-key.html')));
     if(entry||exit)x.append(make('h3','Разбор задач'),...(exit?[showPhase(exit,'Повторная проверка')]:[]),...(entry?[showPhase(entry,'Входная проверка')]:[]));
     view.append(x,teacher(entry,exit));
   }
