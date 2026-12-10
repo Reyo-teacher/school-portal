@@ -770,3 +770,8 @@ parts/s/99550s02.dat | Author: Philippe Hurbain [Philo] | !LICENSE Licensed unde
 Независимая цифровая визуализация по инструкции Александра Ившина, robo-wiki.ru, 10 страниц. Для сборки используйте PDF.
 Инструкция: https://drive.google.com/file/d/1Nn5UhkLMHfqUljO9t9ncHgzJUqanwTwJ/view
 Атрибуция деталей: assets/drive360/geksapod-268-credits.txt
+
+Захват · № 31
+Независимая цифровая визуализация по инструкции LEGO Education, 12 страниц. Для сборки используйте PDF.
+Инструкция: https://drive.google.com/file/d/1ThgUnRfI0RP1Z-inZWFl_WWqgUbW5BbN/view
+Атрибуция деталей: assets/drive360/zahvat-31-credits.txt
