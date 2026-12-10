@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Пробный ЕНТ: профильная математика</title>
-<style>
-:root{font:16px/1.55 system-ui,"Segoe UI",sans-serif;color:#183752;background:#edf7fa;--ink:#193a57;--line:#c9dce8;--primary:#285889}*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.shell{max-width:970px;margin:auto;padding:clamp(12px,4vw,25px)}
-nav,.actions{display:flex;flex-wrap:wrap;gap:10px;margin-block:0 14px}a{color:#245991}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ad5b1c;outline-offset:3px}
-header,.card,fieldset{background:white;border:1px solid var(--line);border-radius:16px;padding:clamp(10px,3vw,18px);margin-bottom:14px}header{background:#e2edfc;box-shadow:0 4px #d0e1ec}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.6rem,5vw,2.6rem);line-height:1.15}.intro{margin-bottom:0}.kicker{font-size:.78rem;color:var(--primary);font-weight:800;letter-spacing:.075em}
-nav a,.actions button,.choices a{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-weight:700;background:#fff;color:var(--primary);border:1px solid #b7cde0;border-radius:9px;padding:6px 13px;text-decoration:none;cursor:pointer}.actions button[type=submit],.choices a{background:#345787;color:#fff}.choices{display:flex;flex-wrap:wrap;gap:10px}.context{border-left:4px solid #398272;background:#e5f6ec;padding:12px 14px;margin-bottom:14px;border-radius:10px}.context p{margin:0}.part{margin:22px 0 10px}
-fieldset{min-inline-size:0;break-inside:avoid}legend{font-weight:800;padding:0 5px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.answers label{display:flex;align-items:baseline;gap:8px;background:#f2f7fd;padding:7px 9px;border-radius:8px;min-height:42px;cursor:pointer;overflow-wrap:anywhere}.answers input{accent-color:#285889;flex-shrink:0}.answers label:has(:checked){outline:2px solid #38658f;background:#e1eefb}.match-options{margin:0 0 10px;padding-left:1.15em;list-style:none}.pair{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}.pair select{font:inherit;min-height:40px;max-width:56%;padding:.3em .5em;border:1px solid #8cacc3;border-radius:6px;background:#f3f7fc;color:#193a57}
-.result{background:white;border-radius:18px;border:1px solid var(--line);padding:16px}.result:focus{outline:3px solid #6998b7}.review{background:#ecf7ee;border-left:4px solid #378767;border-radius:7px;padding:10px;margin:8px 0}.review.partial{background:#fff5dc;border-color:#bf852f}.review.miss{background:#fdf0e9;border-color:#a45138}.review h3,.review p{margin:0 0 4px}.repeat{background:#eaf3ff;border-radius:11px;padding:.65em 1em}.repeat ul{padding-left:1.25em}
-@media(max-width:480px){.answers{grid-template-columns:1fr}.pair{align-items:flex-start;flex-direction:column}.pair select{max-width:100%;width:100%}}@page{size:A4;margin:12mm}@media print{body,.shell{background:#fff;padding:0}.no-print,nav,.result,.actions{display:none!important}header{box-shadow:none;background:#fff;border:0;padding:0}.answers label,.answers label:has(:checked){background:white;outline:0;min-height:0;padding:0}.answers input{display:none}.answers label::before{content:"□"}.pair select{display:none}.pair:after{content:"________"}fieldset p,fieldset label{font-size:10.5pt}}
-</style>
-<link rel="stylesheet" href="portal-result-share.css?v=1">
-<script src="portal-result-share.js?v=1" defer></script>
-<script defer src="mp-mock-data.js"></script><script defer src="mp-practice-gen.js?v=1"></script><script defer src="mp-mock-sections.js?v=1"></script><script defer src="mp-mock.js?v=sets2"></script></head>
-<body><div class="shell"><nav><a href="mp-format.html#/">← Карта профильной математики</a></nav>
-<header><p class="kicker">ПОДГОТОВКА К ЕНТ · ПРОФИЛЬНЫЙ ПРЕДМЕТ</p><h1>Пробный ЕНТ по математике</h1><p class="intro">40 заданий · до 50 баллов. Авторские варианты по формату НЦТ, не официальная база заданий.</p></header>
-<main><section class="card" id="choose"><h2>Выбери вариант</h2><p>25 обычных заданий, 5 по общему контексту, 5 с одним или несколькими ответами и 5 на соответствие. Ответы и разбор показываются после проверки. Для повторной тренировки нажми «Новый набор заданий» в открытом варианте.</p><div class="choices"><a href="#variant-1">Вариант 1</a><a href="#variant-2">Вариант 2</a></div></section>
-<section id="exam" hidden><h2 id="name"></h2><div class="actions"><button id="fresh" type="button" hidden>Новый набор заданий</button></div><form id="paper"></form><section id="result" class="result" aria-live="polite" tabindex="-1" hidden></section></section>
-<noscript>Чтобы пройти пробник, включи JavaScript.</noscript></main></div></body></html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#292034">
+<title>Пробный ЕНТ · Профильная математика</title>
+<link rel="stylesheet" href="mp-mock-style.css?v=1"><link rel="stylesheet" href="portal-result-share.css?v=1">
+<script defer src="mp-mock-bank.js?v=1"></script><script defer src="mp-route.js?v=1"></script><script defer src="portal-result-share.js?v=1"></script><script defer src="mp-mock-engine.js?v=1"></script></head>
+<body><div class="shell">
+<nav aria-label="Подготовка к ЕНТ"><a href="mp-format.html">← Все темы</a><a href="mp-route.html">Мой маршрут</a><a href="mp-mock-print.html">Варианты без JavaScript</a></nav>
+<main>
+<header class="hero" id="hero"><div class="hero-copy"><p class="kicker">ЕНТ · ПРОФИЛЬНАЯ МАТЕМАТИКА</p><h1>Пробные варианты</h1><p>Проверьте себя в экзаменационном формате. После попытки получите разбор, время по заданиям и список тем на повторение.</p></div><div class="hero-numbers"><p><strong>40</strong> заданий</p><p><strong>50</strong> баллов</p></div></header>
+<div id="root"></div>
+<noscript><section class="card"><h2>Пройдите вариант на бумаге</h2><p>Условия, варианты ответов и разборы доступны без скриптов.</p><a class="button primary" href="mp-mock-print.html">Открыть печатные варианты</a> <a class="button" href="mp-mock-booklet.pdf">Скачать PDF</a></section></noscript>
+<details id="format" class="card guide"><summary>Формат, баллы и стратегия</summary><div class="guide-content">
+<ul class="formats"><li><strong>1–25</strong>Один ответ из четырёх</li><li><strong>26–30</strong>Один общий контекст</li><li><strong>31–35</strong>Два соответствия</li><li><strong>36–40</strong>Один или несколько ответов из шести</li></ul>
+<p><strong>Баллы.</strong> По 1 за обычное и контекстное задание. За соответствия и множественный выбор до 2, с частичным баллом по правилам ЕНТ. Если верны три ответа, один угаданный ответ сам по себе не даёт балла.</p>
+<p><strong>Время.</strong> 80 минут здесь — тренировочный ориентир, а не отдельный официальный лимит. На ЕНТ по всем пяти предметам выделяют 240 минут.</p>
+<p><strong>Тактика.</strong> Начните с заданий, где сразу видите метод. Сложные отметьте флажком и вернитесь. В контексте перечитайте общие данные, а перед сдачей проверьте ОДЗ, единицы измерения и полноту набора ответов.</p>
+<p class="source"><a href="https://new.testcenter.kz/?lang=ru&amp;page_id=15074">Формат НЦТ</a> · <a href="https://new.testcenter.kz/wp-content/uploads/2024/12/obr_var_test_16.pdf">Официальный образец</a> · <a href="https://adilet.zan.kz/rus/docs/V1700015173">Правила ЕНТ, п. 18</a></p>
+</div></details>
+<footer class="footer">Авторские задания для тренировки, не официальная база НЦТ. Прогресс хранится в этом браузере.</footer>
+</main></div></body></html>
