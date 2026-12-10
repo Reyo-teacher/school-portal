@@ -1,46 +1,15 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Математическая грамотность ЕНТ · 34 недели</title>
-<link rel="stylesheet" href="ml-year.css?v=route1"><link rel="stylesheet" href="ent-studio.css?v=2">
-<script src="ml-year-bank.js" defer></script>
-
-<link rel="stylesheet" href="portal-result-share.css?v=1">
-<script src="portal-result-share.js?v=1" defer></script>
-<script src="ml-year.js?v=sets2" defer></script>
-<script>document.addEventListener("DOMContentLoaded",()=>{if(/^#etap-[1-4]$/.test(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView()});</script>
-<style>.mock-entry{border:1px solid #ced9ef;background:#f3f6ff;border-radius:16px;padding:14px 17px;margin:20px 0;color:#273f68}.mock-entry p{margin:4px 0 0}.mock-entry a{font-weight:800}.ml-route-page:has(#work:not([hidden])) .mock-entry{display:none}@media print{.mock-entry{display:none!important}}</style>
-</head>
-<body class="ml-route-page ent-studio">
-<div class="shell">
-  <nav aria-label="Навигация"><a href="ml-format.html">← Математическая грамотность</a><a id="toMap" href="ml-tests.html" hidden>К плану на год</a></nav>
-  <header class="hero ent-hero">
-    <div class="hero-copy"><p class="eyebrow">ПОДГОТОВКА К ЕНТ · ПРАКТИКА</p>
-    <h1>Математическая грамотность</h1>
-    <p id="intro">34 недели, четыре этапа. Новые темы чередуются с повторением уже пройденного.</p></div>
-    <svg class="ent-graph" viewBox="0 0 480 168" aria-hidden="true" focusable="false">
-<path class="graph-grid" d="M18 24H462M18 64H462M18 104H462M18 144H462M42 15V151M106 15V151M170 15V151M234 15V151M298 15V151M362 15V151M426 15V151"/>
-<path class="graph-area" d="M32 137Q133 137 192 100T315 65T447 23V145H32Z"/>
-<path class="graph-line" pathLength="1" d="M32 137Q133 137 192 100T315 65T447 23"/>
-<circle class="graph-dot" cx="32" cy="137" r="5"/><circle class="graph-dot" cx="192" cy="100" r="5"/><circle class="graph-dot" cx="315" cy="65" r="5"/><circle class="graph-dot" cx="447" cy="23" r="7"/></svg>
-  </header>
-  <main>
-    <aside class="mock-entry">
-      <a href="ml-mocks.html">Пробники ЕНТ: 3 готовых варианта и генератор →</a>
-      <p>Проверь себя на незнакомых задачах, когда пройдёшь темы курса.</p>
-    </aside>
-    <section id="map" hidden aria-label="Учебный план"></section>
-    <section id="work" hidden aria-labelledby="weekTitle">
-      <p class="eyebrow" id="weekType"></p><h2 id="weekTitle"></h2><p id="scope"></p>
-      <div class="actions no-print"><button id="printBtn" type="button">Распечатать задания</button><button id="retry" type="button">Другой набор</button></div>
-      <form id="quiz" autocomplete="off"></form>
-      <div class="actions no-print"><button id="check" type="submit" form="quiz">Проверить ответы</button></div>
-      <section id="results" class="no-print" tabindex="-1" aria-live="polite" hidden></section>
-    </section>
-    <noscript>Для работы тренажёра нужен JavaScript.</noscript>
-  </main>
-</div>
-</body>
-</html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Практика по математической грамотности</title><link rel="stylesheet" href="ent-studio.css?v=2"></head>
+<body class="ent-studio"><main class="ent-wrap"><p class="ent-kicker">Математическая грамотность</p><h1>Практика теперь по темам</h1><p>В обычных заданиях нужно дополнять ход решения. Пробники ЕНТ остались отдельным режимом.</p><div class="ent-actions"><a class="ent-btn primary" href="ml-practice.html">К новой практике →</a><a class="ent-btn" href="ml-mocks.html">К пробникам</a></div></main>
+<script>
+(() => {
+ const query=new URLSearchParams(location.search), w=Number(query.get('week'));
+ const topicByOldLesson=[1,5,3,2,3,4,5,6,6,7,5,5,8,9,8,10,6];
+ const stage=location.hash.match(/^#etap-([1-4])$/);
+ let hash=stage?'#razdel-'+stage[1]:'';
+ if(Number.isInteger(w)&&w>=1&&w<34) {
+   const topic=topicByOldLesson[Math.floor((w-1)/2)];
+   hash=w%2===1?'#tema-'+topic:'#zadacha-'+topic+'-C';
+ }
+ location.replace('ml-practice.html'+hash);
+})();
+</script></body></html>
