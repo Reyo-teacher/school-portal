@@ -122,13 +122,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f59e
 .pm-practice-tier{margin:22px 0 10px;border-left:4px solid #4282ba;padding:5px 10px;background:#edf6ff;color:#163f65;border-radius:5px}
 </style>
 <link rel="stylesheet" href="portal-result-share.css?v=1">
-<link rel="stylesheet" href="ent-studio.css?v=1"></head>
+<link rel="stylesheet" href="ent-studio.css?v=2"></head>
 <body class="ent-studio ent-profile">
 <div class="wrapper">
-<header class="ent-hero"><div><p class="ent-kicker">Подготовка к ЕНТ · курс 02</p><h1>Профильная математика</h1><p>34 занятия: от входной диагностики до двух пробных ЕНТ.</p></div><svg class="ent-graph" viewBox="0 0 260 152" aria-hidden="true" focusable="false"><path d="M20 32H243M20 61H243M20 90H243M20 119H243M43 16V136M85 16V136M127 16V136M169 16V136M211 16V136" fill="none" stroke="#c8f3e4" opacity=".25"/><path d="M20 119H243M43 16V136" fill="none" stroke="#c8f3e4" opacity=".6"/><path d="M43 110C82 105 94 55 127 66S167 91 192 62L229 29" fill="none" stroke="#95f1cf" stroke-linecap="round" stroke-width="3"/><circle cx="127" cy="66" r="5" fill="#aef4d9"/><circle cx="229" cy="29" r="5" fill="#aef4d9"/></svg></header>
+<header class="ent-hero"><div><p class="ent-kicker">Подготовка к ЕНТ · курс 02</p><h1>Профильная математика</h1><p>34 занятия: от входной диагностики до двух пробных ЕНТ.</p></div><svg class="ent-graph" viewBox="0 0 480 168" aria-hidden="true" focusable="false">
+<path class="graph-grid" d="M18 24H462M18 64H462M18 104H462M18 144H462M42 15V151M106 15V151M170 15V151M234 15V151M298 15V151M362 15V151M426 15V151"/>
+<path class="graph-area" d="M32 137Q133 137 192 100T315 65T447 23V145H32Z"/>
+<path class="graph-line" pathLength="1" d="M32 137Q133 137 192 100T315 65T447 23"/>
+<circle class="graph-dot" cx="32" cy="137" r="5"/><circle class="graph-dot" cx="192" cy="100" r="5"/><circle class="graph-dot" cx="315" cy="65" r="5"/><circle class="graph-dot" cx="447" cy="23" r="7"/></svg></header>
   <div class="card" id="pm"></div>
 </div>
 
+<script src="ent-worked.js?v=1"></script>
 <script src="mp-practice-gen.js?v=practice20"></script>
 <script defer src="portal-result-share.js?v=1"></script>
 <script>
@@ -401,7 +406,7 @@ function renderTopic(n, part) {
       <button role="tab" aria-selected="${isPractice}" data-part="practice">Практика</button></div>`;
     body = isPractice
       ? practiceHtml(t, tasks)
-      : `<div class="pm-lecture">${t.lecture || '<div class="pm-empty">Лекция для этого занятия ещё не добавлена.</div>'}</div>`;
+      : `<div class="pm-lecture">${t.lecture || '<div class="pm-empty">Лекция для этого занятия ещё не добавлена.</div>'}${window.EntWorked?.html("profile",t.n) || ""}${t.diagnostic ? "" : `<a class="ent-btn primary example-practice" href="#/t/${t.n}/practice">Перейти к практике →</a>`}</div>`;
   }
 
   view.innerHTML = `
