@@ -43,3 +43,36 @@
 @media(max-width:750px){.ml-overview{align-items:flex-start;flex-direction:column}}
 @media(max-width:520px){.ml-topic-link{grid-template-columns:auto minmax(0,1fr);gap:3px 9px}.ml-label{grid-row:span 2}.ml-topic-link small{grid-column:2}}
 @media print{.ml-program nav,.ml-end{display:none!important}.ml-part{break-inside:avoid}}
+
+/* A one-step flow on small and large screens. The full list is available on demand and in print. */
+.ml-flow{background:#fff;border:1px solid #e2d3ee;border-radius:13px;margin-top:16px;padding:clamp(9px,2.25vw,17px)}
+.ml-flow-head{display:flex;align-items:center;justify-content:space-between;gap:9px;color:#39234e;margin-bottom:12px}
+.ml-flow-count{background:#ede2f7;color:#582988;border-radius:100px;font-weight:740;font-size:.84rem;padding:4px 9px;white-space:nowrap}
+.ml-flow-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr) minmax(0,1fr);gap:8px;align-items:stretch;color:#312044}
+.ml-flow-card{display:flex;flex-direction:column;justify-content:center;gap:4px;border-radius:10px;padding:clamp(9px,2vw,14px);overflow-wrap:anywhere}
+.ml-flow-card small{font-size:.85rem;font-weight:740;color:#543778}
+.ml-flow-source{background:#f0e7fb;border:1px solid #ddc7ef}
+.ml-flow-result{background:#fff1d5;border:1px solid #edcb88;color:#392300}
+.ml-flow-result small{color:#754600}
+.ml-flow-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#613492;font-weight:740;font-size:.9rem}
+.ml-flow-arrow svg{width:37px;height:24px;display:block;overflow:visible;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.ml-flow-note{border-inline-start:3px solid #9164b8;padding-left:10px;font-size:.95rem}
+.ml-flow-controls{display:flex;flex-wrap:wrap;gap:7px}
+.ml-flow-controls button{justify-content:center;cursor:pointer}
+.ml-flow-controls [aria-disabled="true"]{color:#675d70;border-color:#ddd4e4;background:#f5f1f7;cursor:default}
+.ml-case .ml-flow-complete:not(.is-expanded){display:none}
+@media(max-width:600px){
+ .ml-flow-deck{grid-template-columns:minmax(0,1fr);gap:5px}
+ .ml-flow-arrow{flex-direction:row;text-align:left;justify-content:flex-start;gap:7px;padding:3px 5px}
+ .ml-flow-arrow svg{transform:rotate(90deg);width:25px;height:23px;flex:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ml-flow-moving svg path{stroke-dasharray:64;animation:ml-flow-draw .31s ease-out both}
+ .ml-flow-arrive{animation:ml-flow-arrive .33s ease-out .09s both}
+ @keyframes ml-flow-draw{from{stroke-dashoffset:64}to{stroke-dashoffset:0}}
+ @keyframes ml-flow-arrive{from{background:#fffbe9;box-shadow:0 0 0 2px #d29b39}to{background:#fff1d5;box-shadow:none}}
+}
+@media print{
+ .ml-flow{display:none!important}
+ .ml-case .ml-flow-complete:not(.is-expanded){display:block}
+}
