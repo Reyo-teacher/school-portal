@@ -72,3 +72,208 @@
    html[data-ev3-theme="garage"] main{border-top-width:5px}
   }
 }
+
+/* Liquid entry for the cabinet only. The form and all actions remain native. */
+@media screen {
+  html[data-ev3-theme="cabinet"] #gate:not([hidden]){
+    --entry-ink:#112b39;
+    --entry-mist:#f6fcfe;
+    --entry-red:#a7212c;
+    --entry-edge:#a8c5d0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto minmax(135px,1fr);
+    column-gap:clamp(22px,4.9vw,78px);
+    row-gap:8px;
+    align-items:start;
+    isolation:isolate;
+    overflow:hidden;
+    position:relative;
+    max-width:1040px;
+    margin:clamp(14px,4vw,62px) auto;
+    padding:clamp(20px,4.15vw,60px);
+    color:var(--entry-ink);
+    background:var(--entry-mist);
+    border:1px solid var(--entry-edge);
+    border-radius:clamp(16px,3vw,36px);
+    box-shadow:0 18px 50px #17374825;
+  }
+  html[data-ev3-theme="cabinet"] #gate:not([hidden])::before{
+    content:"";
+    position:absolute;
+    inset:-2px auto -2px -2px;
+    width:53%;
+    z-index:-1;
+    pointer-events:none;
+    border-radius:0 11% 15% 0 / 0 61% 39% 0;
+    background:
+      radial-gradient(ellipse at 26% 76%,#53859655,transparent 44%),
+      repeating-linear-gradient(90deg,#8bc0d124 0 1px,transparent 1px 33px),
+      repeating-linear-gradient(0deg,#8bc0d124 0 1px,transparent 1px 33px),
+      linear-gradient(145deg,#193d50,#102c3d 58%,#0e2331);
+    animation:ev3-entry-wave 7s ease-in-out 2 alternate both;
+    box-shadow:6px 0 0 #af2434,9px 0 0 #af24341f;
+  }
+  @keyframes ev3-entry-wave{
+    from{border-radius:0 11% 15% 0 / 0 61% 39% 0}
+    to{border-radius:0 5% 22% 0 / 0 39% 61% 0}
+  }
+  html[data-ev3-theme="cabinet"] #gate > div{display:contents}
+  html[data-ev3-theme="cabinet"] #gate > div > .eyebrow{
+    grid-area:1 / 1;color:#bbdce8;margin:0;font-size:clamp(.61rem,1.1vw,.74rem);
+  }
+  html[data-ev3-theme="cabinet"] #gate h1{
+    grid-area:2 / 1;color:#fff;margin:0;line-height:.99;
+    font-size:clamp(2.25rem,5.5vw,5.15rem);letter-spacing:-.065em;
+    text-shadow:none;
+  }
+  html[data-ev3-theme="cabinet"] #gate > div > p:not(.eyebrow):not(.quiet){
+    grid-area:3 / 1;color:#d9edf4;margin:0;
+    font-size:clamp(.77rem,1.22vw,.95rem);
+    max-width:36ch;
+  }
+  html[data-ev3-theme="cabinet"] #gate figure{
+    grid-area:4 / 1;
+    width:min(90%,335px);
+    padding:0;
+    align-self:end;justify-self:center;
+    overflow:visible;
+    transform:none;border:0;box-shadow:none;background:none;
+    color:#d9edf4;
+  }
+  html[data-ev3-theme="cabinet"] #gate figure::before,
+  html[data-ev3-theme="cabinet"] #gate figure::after{content:none}
+  html[data-ev3-theme="cabinet"] #gate figure img{
+    display:block;width:100%;max-height:218px;
+    filter:drop-shadow(0 7px 15px #080f1d99);
+  }
+  html[data-ev3-theme="cabinet"] #gate figcaption{font-size:.65rem}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]){
+    grid-area:1 / 2 / 4 / 3;
+    align-self:center;
+    min-width:0;margin:0;padding:0;
+    border:0;background:none;box-shadow:none;
+    gap:12px;color:var(--entry-ink);
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) h2{
+    line-height:1.08;font-size:clamp(1.56rem,2.9vw,2.65rem);
+    letter-spacing:-.04em;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) > p:not([role]){
+    color:#385664;font-size:.85rem;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) label{gap:5px}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) input{
+    width:100%;min-width:0;min-height:48px;border:1px solid #779aa9;
+    border-radius:11px;background:#fff;color:var(--entry-ink);
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) :is(input,button):focus-visible{
+    outline:3px solid #216580;outline-offset:3px;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .actions{display:grid;gap:10px;margin:2px 0 0}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .btn{
+    min-height:46px;border-radius:11px;box-shadow:none;transform:none;
+    white-space:normal;width:100%;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .primary{
+    background:var(--entry-red);color:#fff;border:1px solid var(--entry-red);
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .primary:hover{background:#861822}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .outline{
+    background:none;color:var(--entry-ink);border:1px solid #779aa9;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) .outline:hover{background:#e6f3f7}
+  html[data-ev3-theme="cabinet"] #gate > div > .quiet{
+    grid-area:4 / 2;color:#385664;align-self:start;
+    margin:4px 0 0;font-size:.79rem;line-height:1.45;
+  }
+}
+@media screen and (max-width:760px){
+  html[data-ev3-theme="cabinet"] #gate:not([hidden]){
+    grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    grid-template-rows:auto auto auto auto auto;
+    margin:14px auto;column-gap:12px;row-gap:10px;
+    padding:20px clamp(13px,4vw,27px) 22px;
+  }
+  html[data-ev3-theme="cabinet"] #gate:not([hidden])::before{
+    inset:-2px -2px auto;
+    width:auto;height:100%;
+    grid-row:1 / 4;grid-column:1 / -1;
+    margin:-20px calc(-1 * clamp(13px,4vw,27px)) 0;
+    height:calc(100% + 27px);
+    border-radius:0 0 56% 7% / 0 0 12% 5%;
+    box-shadow:0 4px 0 #af2434;
+    animation-name:ev3-entry-wave-mobile;
+  }
+  @keyframes ev3-entry-wave-mobile{
+    from{border-radius:0 0 56% 7% / 0 0 12% 5%}
+    to{border-radius:0 0 34% 32% / 0 0 7% 13%}
+  }
+  html[data-ev3-theme="cabinet"] #gate h1{font-size:clamp(1.82rem,7.4vw,3.1rem)}
+  html[data-ev3-theme="cabinet"] #gate > div > p:not(.eyebrow):not(.quiet){grid-column:1 / -1;font-size:.78rem}
+  html[data-ev3-theme="cabinet"] #gate figure{
+    grid-area:1 / 2 / 3 / 3;align-self:center;width:100%;max-width:205px;
+  }
+  html[data-ev3-theme="cabinet"] #gate figure img{max-height:116px}
+  html[data-ev3-theme="cabinet"] #gate figcaption{display:none}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]){grid-area:4 / 1 / 5 / 3;margin-top:18px;gap:9px}
+  html[data-ev3-theme="cabinet"] #gate > div > .quiet{grid-area:5 / 1 / 6 / 3}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-ev3-theme="cabinet"] #gate:not([hidden])::before{animation:none}
+}
+@media screen {
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"]{
+    grid-row:1 / -1;
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] .btn{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    text-decoration:none;padding-inline:10px;
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] a.btn{
+    background:var(--entry-red);color:#fff;border-color:var(--entry-red);
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] a.btn:hover{background:#861822}
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] button.btn{
+    background:none;color:var(--entry-ink);border-color:#779aa9;
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] button.btn:hover{background:#e6f3f7}
+}
+@media screen and (max-width:760px){
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"]{grid-row:4 / 5}
+}
+@media screen {
+  html[data-ev3-theme="cabinet"] #gate > div > .eyebrow{
+    width:fit-content;max-width:100%;box-shadow:none;
+    border:1px solid #739ba9;background:#224b60;color:#e1f3fc;line-height:1.35;
+  }
+  html[data-ev3-theme="cabinet"] #gate figure img{
+    border-radius:clamp(9px,1.6vw,18px);
+    max-height:184px;object-fit:contain;
+  }
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]) a.btn.outline{
+    background:var(--entry-red);color:#fff;border-color:var(--entry-red);
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"]:not([hidden]) a.btn.outline:hover{background:#861822}
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"]:not([hidden]) button.btn.primary{
+    background:none;color:var(--entry-ink);border-color:#779aa9;
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"]:not([hidden]) button.btn.primary:hover{background:#e6f3f7}
+}
+@media screen and (min-width:761px){
+  html[data-ev3-theme="cabinet"] #gate:not([hidden])::before{width:51%}
+  html[data-ev3-theme="cabinet"] #gate :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]){
+    grid-row:1 / -1;
+  }
+}
+@media screen and (max-width:760px){
+  html[data-ev3-theme="cabinet"] #gate figure img{max-height:112px}
+}
+@media screen {
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] [data-action="guest"]{
+    background:#f6fcfe !important;color:#112b39 !important;border-color:#779aa9 !important;
+  }
+  html[data-ev3-theme="cabinet"] #gate .login[aria-labelledby="ev3-entry-title"] [data-action="guest"]:hover{
+    background:#e6f3f7 !important;
+  }
+}
