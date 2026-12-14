@@ -1,0 +1,65 @@
+@media screen{
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage):not([hidden]){
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr);
+  min-height:440px;align-items:center;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage):not([hidden])::before{
+  inset:0 0 0 auto;width:52%;height:auto;border-radius:20% 0 0 15% / 71% 0 0 29%;
+  box-shadow:-5px 0 #a7212c;animation:none;margin:0;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) > div > .eyebrow{
+  grid-area:1/1;color:#325d71;background:none;border:0;padding:0;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) h1{
+  grid-area:2/1;color:#102c3d;text-shadow:none;
+  font-size:clamp(2.4rem,5.3vw,4.5rem);letter-spacing:-.055em;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]){
+  grid-area:3/1;align-self:end;margin:8px 0 0;max-width:350px;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) .login h2{font-size:clamp(1.1rem,2.1vw,1.5rem)}
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage{
+  position:relative;isolation:isolate;grid-area:1/2/4/3;align-self:stretch;
+  display:grid;place-items:center;width:100%;min-width:0;min-height:300px;margin:0;
+ }
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage::before{
+  content:"";position:absolute;bottom:16%;left:3%;right:3%;width:auto;height:23%;
+  z-index:-1;border-radius:0;border:0;border-bottom:1px solid #77bcce55;transform:skewX(-19deg);
+  background:repeating-linear-gradient(90deg,#8bc8db37 0 1px,transparent 1px 25px),repeating-linear-gradient(0deg,#95d1e145 0 1px,transparent 1px 15px),linear-gradient(0deg,#3699ab33,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18% 82%,transparent);
+ }
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-ride{
+  width:min(100%,332px);height:auto;display:block;
+  filter:drop-shadow(0 11px 8px #07151ad9) drop-shadow(0 0 9px #a0d4e24a);
+ }
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage figcaption{
+  position:absolute;bottom:1%;right:0;display:block;margin:0;padding:5px 8px;border-radius:5px;
+  color:#d2edf6;background:#172f3f;border:1px solid #78b2c080;font:700 .65rem/1.2 system-ui;letter-spacing:.1em;
+ }
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-pause{
+  position:absolute;top:1%;right:0;min-height:44px;color:#ebf8fc;background:#143345;
+  border-radius:8px;border:1px solid #7aaabb;padding:4px .65rem;font:600 .73rem/1 system-ui;cursor:pointer;
+ }
+}
+@media screen and (max-width:760px){
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage):not([hidden]){
+  grid-template-columns:minmax(0,1fr);grid-template-rows:160px auto auto auto;min-height:0;
+ }
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage):not([hidden])::before{
+  grid-area:1/1;inset:-20px calc(-1 * clamp(13px,4vw,27px)) auto;width:auto;height:180px;
+  border-radius:0 0 18% 3%;box-shadow:0 4px #a7212c;
+ }
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage{grid-area:1/1;min-height:0;max-width:none}
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-ride{width:min(66%,179px);margin-top:-15px}
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) > div > .eyebrow{grid-area:2/1;margin-top:10px}
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) h1{grid-area:3/1;font-size:clamp(1.7rem,7vw,2.8rem)}
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) h1 br{display:none}
+ html[data-ev3-theme="cabinet"] #gate:has(.liquid-robot-stage) :is(#test-login,.login[aria-labelledby="ev3-entry-title"]):not([hidden]){grid-area:4/1;max-width:none}
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage figcaption{font-size:.53rem;right:0;bottom:5%}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-ev3-theme="cabinet"] #gate .liquid-robot-pause{display:none}
+}
+html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage{pointer-events:none}
+html[data-ev3-theme="cabinet"] #gate .liquid-robot-stage .liquid-robot-pause{pointer-events:auto}
