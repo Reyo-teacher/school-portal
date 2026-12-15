@@ -111,7 +111,7 @@
 /* Do not collect real roster data in the publicly available prototype. */
 (() => {
  if (document.documentElement.dataset.ev3Theme!=='cabinet') return;
- const href='https://ev3-login-pilot.pages.dev/';
+ const href='https://ev3-cabinet-entry-v2.pages.dev/?login=1';
  const nav=document.querySelector('.sidebar nav');
  if(nav&&!nav.querySelector('[data-ev3-teacher-preview]')){
   const a=document.createElement('a');a.href=href+'#cabinet';a.dataset.ev3TeacherPreview='';
