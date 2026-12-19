@@ -1640,3 +1640,43 @@ M.netAndSection11=h=>miniModel(h,[['nsR','Радиус основания или
  return V(fan+C(398,110,38,'#dff2e8')+T(397,116,'r='+r)+T(255,221,'Сектор и основание',22),`Полная развёртка конуса: сектор радиуса ${g(l)} и круг радиуса ${r}. Дуга сектора равна ${2*r}π.`);
 });
 })();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const E=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const T=(x,y,s,n=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#16374e">${E(s)}</text>`;
+const L=(x,y,u,v,c='#245e7e',w=3)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" />`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="13" fill="${c}" />`;
+const V=(svg,text)=>({svg,text,view:'0 0 510 235'});
+M.angleErrorLab7=h=>miniModel(h,[['aeA','A, °',35,1,178],['aeB','B, °',55,1,178],['aeRule','Запись ученика',0,0,2,['Внешний = C','Внешний = 180° − A','Внешний = A + B']]],(a,b,i)=>{
+ const e=a+b,c=180-e;
+ if(c<=0)throw Error('Треугольник невозможен: сумма A и B должна быть меньше 180°.');
+ const given=[c,180-a,e][i], desc=['C','180° − A','A + B'][i], valid=i===2;
+ let text=valid?'Верный способ: внешний угол равен сумме двух несмежных.':given===e?(i===0?'Число совпало случайно: внешний равен внутреннему только при C = 90°.':'Число совпало случайно: в этой конфигурации A = C. Смежный с внешним угол — C, а не A.'):'Способ неверный. Поменяй B и пересчитай: внешний и прилежащий внутренний в сумме дают 180°.';
+ const x=55+c*2.2, z=a*Math.PI/180, r=Math.sin(b*Math.PI/180)/Math.sin(c*Math.PI/180), cx=r*Math.cos(z),cy=r*Math.sin(z), lo=Math.min(0,cx*1.4),hi=Math.max(1,cx*1.4),s=Math.min(350/(hi-lo),79/(cy*1.4)), gx=u=>55+(u-lo)*s, gy=v=>139-v*s;
+ const triangle=L(gx(0),gy(0),gx(1),gy(0))+L(gx(1),gy(0),gx(cx),gy(cy))+L(gx(0),gy(0),gx(cx),gy(cy))+L(gx(cx),gy(cy),gx(cx*1.34),gy(cy*1.34),'#a34221')+T(gx(0),158,'A',15)+T(gx(1),158,'B',15)+T(gx(cx)+10,gy(cy)+15,'C',15);
+ return {...V(T(255,22,`Запись: ${desc} = ${given}° · верный угол: ${e}°`,18)+triangle+L(55,182,x,182,'#278294',15)+L(x,182,451,182,'#c46338',15)+T((55+x)/2,213,`C: ${c}°`,16)+T((x+451)/2,213,`Внешний: ${e}°`,16),text),ok:valid};
+});
+M.expCompare11=h=>miniModel(h,[['ecN','Числитель основания',1,1,4],['ecD','Знаменатель основания',2,1,4],['ecU','Левый показатель u',-2,-3,3],['ecV','Правый показатель v',1,-3,3],['ecS','Прогноз: сравни aᵘ и aᵛ',0,0,3,['Не выбран','Меньше','Равно','Больше']]],(n,d,u,v,choice)=>{
+ if(n===d)throw Error('Основание 1 не подходит для показательной функции в школьном определении: график был бы постоянным. Выбери разные числитель и знаменатель.');
+ const gt=(n>d), sign=Math.sign((u-v)*(n-d)), mark=['<','=','>'][sign+1], a=n/d, max=Math.max(a**3,a**-3),xp=x=>65+(x+3)*65,yp=y=>197-150*y/max;
+ const pts=Array.from({length:81},(_,i)=>{let x=-3+i*6/80;return xp(x)+','+yp(a**x)}).join(' ');
+ const f=(n)=>n.toLocaleString('ru-RU',{maximumFractionDigits:4});
+ if(!choice)return V(T(255,99,`Сравни степени основания ${n}/${d}`,24)+T(255,146,`u = ${u}, v = ${v}`,24),'Выбери свой прогноз, чтобы открыть график.');
+ const result=u===v?'Показатели равны, поэтому и значения равны.':gt?'Основание больше 1, функция возрастает: порядок сохраняется.':'Основание между 0 и 1, функция убывает: порядок меняется.';
+ return {...V(T(255,23,`a = ${n}/${d} · aᵘ ${mark} aᵛ`,21)+L(46,197,471,197)+L(xp(0),203,xp(0),39)+T(474,186,'x',14)+T(xp(0)+13,45,'y',14)+`<polyline points="${pts}" fill="none" stroke="#167a6a" stroke-width="3" />`+[u,v].map((x,i)=>`<circle cx="${xp(x)}" cy="${yp(a**x)}" r="${i?5:8}" fill="${i?'#a34221':'#164f79'}"/>`).join('')+T(255,223,`u = ${u}: ${f(a**u)} · v = ${v}: ${f(a**v)}`,17),(choice===sign+2?'Прогноз верен. ':'Прогноз не совпал. ')+result),ok:choice===sign+2};
+});
+M.solidMeasures11=h=>miniModel(h,[['smBody','Тело',0,0,2,['Цилиндр','Конус','Шар']],['smR','Радиус r, см',3,1,9],['smH','Высота h, см (цилиндр и конус)',4,1,12],['smPart','Что измеряем?',0,0,2,['Поверхность целиком','Только боковая стенка','Объём']]],(body,r,h,part)=>{
+ if(body===2&&part===1)throw Error('У шара нет выделенной боковой стенки. Выбери площадь всей поверхности или объём.');
+ const l=Math.hypot(r,h), units=part===2?'см³':'см²';
+ const area=body===0?(part===0?2*r*h+2*r*r:2*r*h):body===1?(part===0?r*l+r*r:r*l):4*r*r;
+ const value=part!==2?area:body===0?r*r*h:body===1?r*r*h/3:4*r**3/3;
+ const formula=part===2?['πr²h','πr²h/3','4πr³/3'][body]:body===0?(part===0?'2πrh + 2πr²':'2πrh'):body===1?(part===0?'πrℓ + πr²':'πrℓ'):'4πr²';
+ const val=(v)=>Number(v.toFixed(2)).toString().replace('.',',');
+ const image=body===2?'<circle cx="140" cy="112" r="62" fill="#e3f3f9" stroke="#245e7e" stroke-width="3"/>'+L(140,112,202,112,'#ac4a26')+T(174,102,'r'):
+  body===1?`<ellipse cx="139" cy="167" rx="63" ry="17" fill="#e3f3f9" stroke="#245e7e" stroke-width="3"/>`+L(76,167,139,55)+L(139,55,202,167)+L(139,55,139,167,'#ac4a26')+T(126,119,'h')+T(189,119,'ℓ')+T(168,162,'r'):
+  '<path d="M76 64 V164 A63 17 0 0 0 202 164 V64" fill="#e3f3f9" stroke="#245e7e" stroke-width="3"/><ellipse cx="139" cy="64" rx="63" ry="17" fill="#f2fafb" stroke="#245e7e" stroke-width="3"/>'+L(139,64,202,64,'#ac4a26')+T(173,55,'r')+T(219,113,'h');
+ const label=part===2?'Кубические единицы':part===1?'Без оснований':'Закрытое тело';
+ return V(image+R(247,46,220,133,'#e4f5eb')+T(357,74,label,18)+T(357,108,formula,25)+T(357,145,`${Number.isInteger(value)?'=':'≈'} ${val(value)}π ${units}`,21)+T(255,217,body===2?`r = ${r} см`:`r = ${r} см · h = ${h} см${body===1?' · ℓ '+(Number.isInteger(l)?'=':'≈')+' '+val(l)+' см':''}`,16),part===2?'Объём измеряем в см³; высота перпендикулярна основанию.':body===1?'Для боковой площади конуса нужна образующая ℓ, а не высота h.':'Площадь измеряем в см². Основания учитываем только по условию.');
+});
+})();
