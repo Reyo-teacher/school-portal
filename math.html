@@ -15,10 +15,10 @@
 .classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
 .cls{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px;text-decoration:none;color:#fff;border-radius:22px;
   background:linear-gradient(150deg,var(--c1),var(--c2));box-shadow:0 6px 0 rgba(0,0,0,.2);transition:.15s;-webkit-tap-highlight-color:transparent}
-.cls:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
-.cls:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.cls[href]:hover{transform:translateY(-4px);box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.cls[href]:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .cls b{font-size:44px;line-height:1;font-weight:800;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-.cls span{font-size:15px;font-weight:800}
+.cls span{font-size:15px;font-weight:800;text-align:center}.cls:not([href]){background:#eef2f9;color:#27374c;box-shadow:none;border:1px dashed #54647a}.cls:not([href]) b{text-shadow:none}
 .special{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
 .wide{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:18px 22px;border-radius:22px;
   background:linear-gradient(120deg,var(--c1),var(--c2));box-shadow:0 6px 0 rgba(0,0,0,.2);transition:.15s}
@@ -42,16 +42,16 @@
     <h2>Выбери класс или направление</h2>
     <div class="intro"><span class="owl">🦉</span><div class="bubble">Привет! Выбери свой класс, и мы начнём заниматься вместе.</div></div>
 
-    <!-- ПРОВЕРЬТЕ ссылки (href): у каждого класса должна быть ваша настоящая страница -->
+    <p><a class="back-btn" href="lesson-lab/?subject=math#find">Найти урок математики</a></p>
     <nav class="classes" aria-label="Классы">
       <a class="cls k5"  href="grade-5.html"><b>5</b><span>класс</span></a>
       <a class="cls k5luo" href="grade-5-luo/"><b>5</b><span>класс (ЛУО)</span></a>
-      <a class="cls k6"  href="grade-6.html"><b>6</b><span>класс</span></a>
-      <a class="cls k7"  href="grade-7.html"><b>7</b><span>класс</span></a>
-      <a class="cls k8"  href="grade-8.html"><b>8</b><span>класс</span></a>
-      <a class="cls k9"  href="grade-9.html"><b>9</b><span>класс</span></a>
-      <a class="cls k10" href="grade-10.html"><b>10</b><span>класс</span></a>
-      <a class="cls k11" href="grade-11.html"><b>11</b><span>класс</span></a>
+      <a class="cls k6" href="lesson-lab/?subject=math&amp;grade=6#find"><b>6</b><span>класс · 1 автономный урок</span></a>
+      <a class="cls k7" href="lesson-lab/?subject=math&amp;grade=7#find"><b>7</b><span>класс · 2 автономных урока</span></a>
+      <span class="cls k8"><b>8</b><span>класс · В разработке</span></span>
+      <span class="cls k9"><b>9</b><span>класс · В разработке</span></span>
+      <span class="cls k10"><b>10</b><span>класс · В разработке</span></span>
+      <a class="cls k11" href="lesson-lab/?subject=math&amp;grade=11#find"><b>11</b><span>класс · 2 автономных урока</span></a>
     </nav>
 
     <div class="special">
