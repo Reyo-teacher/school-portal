@@ -22,8 +22,8 @@ const fmt=([a,b])=>String(a).replace('-','−')+(b===1n?'':'/'+b);
 const abs=([a,b])=>[a<0n?-a:a,b];
 const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const signed=(q,term)=>q[0]===0n?'':(q[0]<0n?' − ':' + ')+term(abs(q));
-const term=q=>eq(q,Q(1n))?'x':fmt(q)+'x';
-const side=(a,b)=>a[0]===0n?fmt(b):(a[0]<0n?'−':'')+term(abs(a))+signed(b,fmt);
+const term=q=>eq(q,Q(1n))?'x':(q[1]===1n?fmt(q):'('+fmt(q)+')·')+'x';
+const side=(a,b)=>a[0]===0n?fmt(b):(a[1]===1n?(a[0]<0n?'−':'')+term(abs(a)):term(a))+signed(b,fmt);
 const list=[
  [['2','3','0','11'],['-3','7','0','16'],['4','-1','0','5'],['5','2','0','-13']],
  [['5','-4','2','8'],['-3','1','2','8'],['2','6','-2','-4'],['7','-1','5','-2']],
@@ -51,11 +51,11 @@ function check(){
  if(solution[0]&&eq(x,neg(solution)))message(prefix+'Знак корня противоположный. Проверь порядок вычитания свободных членов и знак делителя.',false);
  else if(B[0]&&eq(x,B))message(prefix+'Ты остановился на правой части. Ещё раздели на коэффициент '+fmt(A)+'.',false);
  else if(B[0]&&eq(x,div(A,B)))message(prefix+'Перепутан порядок деления: правая часть делится на коэффициент при x, а не наоборот.',false);
- else message(prefix+'Вычти '+side(c,Q(0n))+' с обеих сторон, затем вычти '+fmt(b)+' и проверь новый корень.',false)
+ else message(prefix+'Вычти ('+side(c,Q(0n))+') с обеих сторон, затем вычти '+fmt(b)+' и проверь новый корень.',false)
 }
 $('hint').onclick=()=>{const {t:[a,b,c,d],A,B,kind,solution}=e;
- const hints=['Вычти '+side(c,Q(0n))+' с обеих сторон: '+side(A,b)+' = '+fmt(d)+'.',
- 'Вычти '+fmt(b)+' с обеих сторон: '+side(A,Q(0n))+' = '+fmt(B)+'.',
+ const hints=['Вычти ('+side(c,Q(0n))+') с обеих сторон: '+side(A,b)+' = '+fmt(d)+'.',
+ 'Вычти ('+fmt(b)+') с обеих сторон: '+side(A,Q(0n))+' = '+fmt(B)+'.',
  kind==='one'?'Раздели обе части на '+fmt(A)+': x = '+fmt(solution)+'.':kind==='none'?'При любом x число 0x равно нулю, а справа ненулевое число. Корней нет.':'Обе части равны нулю при любом x.',
  kind==='one'?(()=>{const [l,r]=substitution(solution);return 'Проверка: при x = '+fmt(solution)+' слева '+fmt(l)+', справа '+fmt(r)+'.'})():'Делить на ноль нельзя. Вывод сделан без деления.'];
  const li=document.createElement('li');li.textContent=hints[step++];$('steps').append(li);$('steps').hidden=false;$('hint').disabled=step===hints.length};

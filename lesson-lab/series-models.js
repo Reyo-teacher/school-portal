@@ -1411,10 +1411,40 @@ M.decimalRead5=h=>miniModel(h,[['drW','Целая часть',2,0,9],['drR','Д�
  const tail=p%10===1&&p%100!==11?['десятая','сотая','тысячная'][r]:name;
  return V(T(112,52,'Целые')+T(254,52,'Десятые')+T(353,52,'Сотые')+T(455,52,'Тысячные')+Q(69,66,86,72,'#deeffd')+T(112,113,w,36)+T(181,114,',',40)+[0,1,2].map(i=>Q(211+100*i,66,86,72,i<=r?'#dff3e6':'#f8f8f8')+T(254+100*i,113,chars[i]||'—',36)).join('')+T(255,185,answer+' · '+words[w]+(w===1?' целая ':' целых ')+nPart+' '+tail,22),answer+' · '+words[w]+(w===1?' целая ':' целых ')+nPart+' '+tail+'.');
 });
-M.imagPowers11=h=>miniModel(h,[['ipN','Целый показатель n',-7,-10000,10000]],n=>{
- const r=((n%4)+4)%4,q=(n-r)/4,vals=['1','i','−1','−i'],pts=[[381,108],[255,27],[129,108],[255,189]], [x,y]=pts[r];
- return V('<path d="M 110 108 H 400 M 255 10 V 204" stroke="#567d97" fill="none"/><ellipse cx="255" cy="108" rx="126" ry="81" stroke="#537a90" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="10" fill="#ffbe70"/>'+pts.map(([x,y],i)=>T(x+(i===0?36:i===2?-35:32),y+7,vals[i])).join('')+T(255,229,`${n} = 4 × (${q}) + ${r}; iⁿ = ${vals[r]}`),`${n} = 4 × (${q}) + ${r}. Остаток ${r}. iⁿ = ${vals[r]}.`+(n<0?' Отрицательный шаг: деление на i, то есть поворот в обратную сторону.':''));
-});
+M.imagPowers11=h=>{
+ h.innerHTML=`<p>Сначала предскажи, затем проверь. Точка 1 означает старт (показатель 0).</p>
+ <div class="frac-form"><label>Целый показатель n<input id="ipN" type="number" min="-10000" max="10000" step="1" value="-7" required></label></div>
+ <fieldset id="ipR" class="model-choices"><legend>Какой остаток r в n = 4q + r?</legend><div>${[0,1,2,3].map(r=>'<label><input type="radio" name="ip-r" value="'+r+'"><span>'+r+'</span></label>').join('')}</div></fieldset>
+ <fieldset id="ipP" class="model-choices"><legend>В какой точке окажемся?</legend><div>${['1','i','−1','−i'].map((s,i)=>'<label><input type="radio" name="ip-p" value="'+i+'"><span>'+s+'</span></label>').join('')}</div></fieldset>
+ <p><button type="button" id="ipRun" class="primary">Проверить прогноз</button> <button type="button" id="ipReset">Сбросить прогноз</button></p>
+ <div class="svgframe"><svg id="modelSvg" viewBox="0 0 510 235" role="img"></svg></div><p id="modelOut" class="status clue" role="status"></p>`;
+ const g=id=>h.querySelector('#'+id), out=g('modelOut'), svg=g('modelSvg'), n=g('ipN'), pts=[[359,114],[255,25],[151,114],[255,203]], vals=['1','i','−1','−i'];
+ const choice=id=>g(id).querySelector('input:checked');
+ const dirPath=(from,to,sweep)=>`M ${pts[from].join(' ')} A 104 89 0 0 ${sweep} ${pts[to].join(' ')}`;
+ function picture(pred,correct=null,signedN=0){
+  let track='';
+  if(correct!==null&&signedN!==0){
+   const sign=Math.sign(signedN), sweep=Number(sign<0), m=Math.abs(signedN)%4||4;
+   track=Array.from({length:m},(_,j)=>{const a=(sign*j+4)%4,b=(sign*(j+1)+4)%4;return `<path d="${dirPath(a,b,sweep)}" fill="none" stroke="#086d9b" stroke-width="4" marker-end="url(#ipArrow)"/>`}).join('');
+  }
+  svg.innerHTML='<defs><marker id="ipArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#086d9b"/></marker></defs><path d="M 138 114 H 372 M 255 18 V 211" stroke="#9bb0bf"/><ellipse cx="255" cy="114" rx="104" ry="89" stroke="#527a91" fill="none"/>'+track+pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${correct===i?10:pred===i?10:6}" fill="${correct===i?'#12845a':pred===i?'#f8aa52':'white'}" stroke="#315f7c" stroke-width="2"/>`+T(x+[29,23,-31,23][i],y+6,vals[i],22)).join('');
+  svg.setAttribute('aria-label','Круг степеней i: справа 1, сверху i, слева минус 1, снизу минус i.'+(pred!==null?' Прогноз: '+vals[pred]+'.':'')+(correct!==null?' Результат: '+vals[correct]+'.':''));
+ }
+ function clear(){delete out.dataset.ok;out.textContent='Выбери остаток и точку. Ответ появится только после проверки.';const p=choice('ipP');picture(p?Number(p.value):null)}
+ function check(){const x=n.valueAsNumber,r0=choice('ipR'),p0=choice('ipP');delete out.dataset.ok;
+  if(!Number.isInteger(x)||Math.abs(x)>10000){picture(p0?Number(p0.value):null);out.textContent='Введи целый показатель от −10000 до 10000.';return}
+  if(!r0||!p0){out.textContent='Для прогноза отметь и остаток, и точку.';(r0?g('ipP'):g('ipR')).querySelector('input').focus();return}
+  const r=((x%4)+4)%4,q=(x-r)/4,p=Number(p0.value), okR=Number(r0.value)===r,okP=p===r;
+  const absSteps=Math.abs(x)%4, dir=x>0?'против часовой стрелки (умножение на i)':x<0?'по часовой стрелке (деление на i)':'без поворота';
+  picture(p,r,x);out.dataset.ok=okR&&okP;
+  out.textContent=(okR&&okP?'Оба прогноза верны.':!okR&&!okP?'Оба прогноза не совпали.':okR?'Остаток верен; точку проверь.':'Точка верна; проверь остаток.')+
+   ' '+x+' = 4 × ('+q+') + '+r+'. Остаток '+r+', iⁿ = '+vals[r]+'. При n>0 идём против часовой стрелки, при n<0 — по часовой. Здесь: '+dir+'; после полных кругов остаётся '+absSteps+' четверть-оборота (число шагов).';
+ }
+ h.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',clear));
+ n.addEventListener('input',clear);n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+ g('ipRun').onclick=check;g('ipReset').onclick=()=>{n.value='-7';h.querySelectorAll('input[type=radio]').forEach(el=>el.checked=false);clear();n.focus()};clear();
+};
+
 M.fractionRecognize7=h=>miniModel(h,[['frE','Запись',0,0,4,['(x+1)/4','(x+1)/(x−3)','x+1','1/√x','(x+1)/0']],['frG','Прогноз',0,0,1,['Алгебраическая дробь','Не алгебраическая дробь']]],(i,j)=>{
  const data=[['x+1','4','Постоянный ненулевой многочлен в знаменателе.'],['x+1','x−3','Два многочлена, но x ≠ 3.'],['x+1','','В этой записи нет отношения; можно отдельно переписать как (x+1)/1.'],['1','√x','Знаменатель √x не многочлен.'],['x+1','0','Знаменатель — нулевой многочлен.']],[a,b,why]=data[i], yes=i<2;
  return V(T(255,65,a,30)+(b?'<path d="M 155 91 H 355" stroke="#396981" stroke-width="3"/>'+T(255,129,b,28):'')+T(255,196,yes?'Алгебраическая дробь':'Не алгебраическая дробь',25),(yes===(j===0)?'Прогноз верный. ':'Прогноз не совпал. ')+why);
