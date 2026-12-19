@@ -34,6 +34,7 @@ const labMeta={
  alg11:['Алгебра',11,2,[]], geo11:['Геометрия',11,2,[]]
 };
 const subjectIds={'Математика':'math','Информатика':'inf','Алгебра':'alg','Геометрия':'geo'};
+function phraseText(s){return norm(s).replace(/[^а-яa-z0-9]+/g,' ').trim()}
 const isMath=s=>s==='math'||s==='alg'||s==='geo';
 function searchIndex(rows,lessons){
  const originals=rows.map(r=>({...r,id:legacyKey(r),sid:subjectIds[r.s],nums:[r.n],offline:false,lab:''}));
@@ -44,7 +45,7 @@ function searchIndex(rows,lessons){
  }));
  const labs=Object.entries({...labMeta,...extra}).filter(([k])=>Object.hasOwn(lessons,k)).map(([k,[s,g,q,refs]])=>{
   const d=lessons[k],pair=d.legacy?originals.find(r=>r.u===d.legacy):null;
-  return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,nums:pair?[pair.n]:refs,ktpNums:(d.ktpNumbers||[]).filter(n=>Number.isSafeInteger(n)&&n>0),refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
+  return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,schoolTitles:d.schoolTitles||[],aliases:d.aliases||[],nums:pair?[pair.n]:refs,ktpNums:(d.ktpNumbers||[]).filter(n=>Number.isSafeInteger(n)&&n>0),refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
  });
  return {all:[...labs,...originals],byId:new Map([...labs,...originals].map(r=>[r.id,r]))};
 }
@@ -53,15 +54,17 @@ function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new S
  const typedGrade=input.match(/(?:^|\s)(\d{1,2})\s*(?:-й\s*)?класс(?:а|е)?(?=\s|$)/);
  const typedQuarter=input.match(/(?:^|\s)([1-4])\s*(?:-я\s*)?четверт[ьи](?=\s|$)/);
  for(const m of [typedGrade,typedQuarter])if(m)input=input.replace(m[0],' ');
- const words=input.replace(/[№,;]+/g,' ').split(/\s+/).filter(Boolean);
+ const words=input.match(/[а-яa-z]+|\d+(?:\.\d+)*/giu)||[];
+ const plain=phraseText(input), hasExplicitNumber=input.includes('№')||/^\s*\d+\s*$/.test(input);
+ const fullTitle=(r)=>!hasExplicitNumber&&/[а-яa-z]/i.test(plain)&&plain.includes(' ')&&[r.t,...(r.schoolTitles||[]),...(r.aliases||[])].some(title=>(' '+phraseText(title)+' ').includes(' '+plain+' '));
  const hasWord=(r,w)=>{
   if(/^\d+$/.test(w))return r.nums.includes(+w)||(r.ktpNums||[]).includes(+w);
   if(/^\d+(?:\.\d+)+$/.test(w))return (r.o?.match(/\d+(?:\.\d+)+/g)||[]).includes(w);
-  if(/^сло(?:и|ев|ями|ям|е|я)$/.test(w))return /(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/.test(norm(r.t));
-  const hay=norm([r.t,r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
+  if(/^сло(?:и|ев|ями|ям|е|я)$/.test(w))return /(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/.test(norm([r.t,...(r.schoolTitles||[]),...(r.aliases||[])].join(' ')));
+  const hay=norm([r.t,...(r.schoolTitles||[]),...(r.aliases||[]),r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
   return hay.includes(w);
  };
- const found=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q)&&words.every(w=>hasWord(r,w)));
+ const found=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q)&&(fullTitle(r)||words.every(w=>hasWord(r,w))));
  const foundById=new Map(found.map(r=>[r.id,r])), paired=new Set(found.filter(r=>r.pair&&foundById.has(r.pair)).map(r=>r.pair));
  return {offline:found.filter(r=>r.offline).length,legacy:found.filter(r=>!r.offline).length,groups:found.filter(r=>!paired.has(r.id)).map(r=>r.pair&&foundById.has(r.pair)?[r,foundById.get(r.pair)]:[r])};
 }
@@ -120,7 +123,7 @@ if(typeof document!=='undefined'){
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
   $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
    const r=group[0],label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(r.n?' · № '+r.n:(r.ktpNums?.length||r.refs?.length)?' · КТП: № '+(r.ktpNums?.length?r.ktpNums:r.refs).join(', '):'');
-   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3><p class="muted">'+safe(label)+'</p><p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
+   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3>'+(r.schoolTitles?.[0]&&norm(r.schoolTitles[0])!==norm(r.t)?'<p class="muted">Тема КТП: '+safe(r.schoolTitles[0])+'</p>':'')+'<p class="muted">'+safe(label)+'</p><p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
     const name=v.offline?'Открыть автономный урок':group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
     const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
