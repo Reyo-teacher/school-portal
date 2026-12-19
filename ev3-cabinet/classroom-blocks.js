@@ -83,7 +83,7 @@ p('touch','obstacle','Голубой датчик касания даёт отв
 p('object','obstacle','Ультразвук сообщает расстояние в сантиметрах. Зелёный оператор сравнивает его с числом, но сам моторы не включает.','Знак «меньше» не включает граничное значение: 15 < 15 неверно.','Если расстояние меньше 20 см, выполни правый поворот на 0,5 оборота. Стоп после проверки.',move(close(15,r(.4)),n('stop')),move(close(20,r(.5)),n('stop')),'dist');
 p('color','line','Режим распознавания цвета отличает красный от других цветов. Это не измерение отражённого света.','Проверь одну программу на красном и белом. Цветовой датчик в примере на порту 3.','Если карточка красная, поверни налево на 0,5 оборота. На другом цвете пропусти поворот.',move(red(r(.5))),move(red(l(.5))),'color');
 p('branch','line','В блоке «если — иначе» выполняется только одна из двух ветвей. В обе полости можно вложить цепочки.','Первая ветвь — для условия «да». Вторая — для «нет», а не следующий шаг после первой.','На красном поверни вправо, иначе влево. В обеих ветвях задай 0,6 оборота.',move(branch(.4)),move(branch(.6)),'color');
-p('threshold','obstacle','Порог выбирают по двум показаниям. Один и тот же тест должен различать близкий и дальний предмет.','Слишком высокий порог даёт раннюю реакцию, слишком низкий — позднюю. Введи значение на блоке сравнения.','Предмет бывает на 12 и 26 см. Проверь порог 19 см; при близком предмете остановись, иначе получи сигнал.',move(cond('dist2',15,[n('stop')],[n('beep')])),move(cond('dist2',19,[n('stop')],[n('beep')])),'dist');
+p('threshold','obstacle','Порог выбирают по двум показаниям. Один и тот же тест должен различать близкий и дальний предмет.','Слишком высокий порог даёт раннюю реакцию, слишком низкий — позднюю. Введи значение на блоке сравнения.','Основное задание: при расстоянии строго меньше 19 см останови привод, иначе подай звук. Проверь на 12, 19 и 26 см. Поворотов в этой сборке нет.',move(cond('dist2',15,[n('stop')],[n('beep')])),move(cond('dist2',19,[n('stop')],[n('beep')])),'dist');
 p('two','obstacle','Два условия могут выполняться независимо: цвет выбирает маршрут, расстояние защищает следующий участок.','Вложенные действия ставь внутрь нужного условия. Две независимые проверки идут друг за другом, а не одна в другой.','На красном поверни влево на 0,5. Затем, отдельно, если до стены меньше 20 см — остановись.',move(red(r(.3)),close(15,n('stop'))),move(red(l(.5)),close(20,n('stop'))),'two');
 p('guard','obstacle','Сначала обрабатываем метку маршрута, затем проверяем кнопку. Нажатый бампер должен вести к безопасному отходу.','Мягкая преграда и малая скорость обязательны на реальном поле. Здесь испытываем логику, а не столкновение.','На красной метке поверни вправо на 0,4. Отдельно проверь кнопку: при нажатии стоп → назад 0,3 → стоп.',move(red(r(.3)),hit(n('stop'),b(.2),n('stop'))),move(red(r(.4)),hit(n('stop'),b(.3),n('stop'))),'guard');
 p('read','line','Отражённый свет — число. Его удобно выводить на экран, пока моторы выключены.','Один и тот же датчик попроси сделать разные вещи: узнать цвет или показать, сколько света отразилось.','Выведи отражение датчика на экран дважды, с паузой 2 секунды между считываниями.',[n('show'),w(1),n('show')],[n('show'),w(2),n('show')],'light');
@@ -908,8 +908,8 @@ Object.assign(DECKS,{
  ['Миссия','Найди одну границу для двух расстояний','Датчик видит предмет на 12 и 26 см. Нужно остановиться только рядом с ним, а вдали подать сигнал. Сначала выберем порог на бумаге.','cases',[['12 см','Остановить привод'],['26 см','Подать сигнал']]],
  ['Мини-опыт','Замерь два положения одной коробки','Робот стоит. Поставь коробку на 12 см, затем на 26 см от дальномера, не меняя угол. Если показания гуляют, запиши несколько значений в каждой точке.','ultrasound-real'],
  ['Расчёт','Середина между 12 и 26 — 19','Вычисли (12 + 26) ÷ 2. Это удобная первая настройка, не единственно верная. Для правила «< порог» допустимо любое значение больше 12 и не больше 26.','cases',[['12 < 19','Да: стоп'],['26 < 19','Нет: сигнал']]],
- ['Программа','Остановка и сигнал — разные действия','Вставь число 19 в сравнение. В первую полость положи «остановить движение», в «иначе» — «воспроизвести звук». Отдельный поворот в этой практике не нужен.','blocks',[['dist2',19,[['stop']],[['beep']]]]],
- ['Прогон','Проверь близко, далеко и на границе','В полигоне есть два набора: стандартные входы 12/32 см и проверка из задания 12/26 см. При 19 см ровно ожидается сигнал: условие строгое.','cases',[['12 см','Стоп'],['19, 26 или 32 см','Сигнал']]],
+ ['Программа','Остановка и сигнал — разные действия','В основной цепочке после запуска задай моторы B и C, удержание при остановке и скорость 25%. Потом поставь «если — иначе»: в условии датчик на входе 4 и порог 19 см; в «то» — остановка, в «иначе» — звук. Движение и поворот не добавляй.','blocks',[['dist2',19,[['stop']],[['beep']]]]],
+ ['Прогон','Проверь близко, далеко и на границе','Выбери сценарии 12, 19 и 26 см по очереди. При 19 см ровно ожидается сигнал: условие строгое. 32 см — дополнительная проверка.','cases',[['12 см','Стоп'],['19 см','Сигнал: граница'],['26 см','Сигнал']]],
  ['Симптом 1','Порог 10: остановка не срабатывает','Число 12 не меньше 10. Программа подаст сигнал, хотя предмет близко. Попробуй сравнить с 19 до следующего запуска.','cases',[['12 < 10','Нет: ошибочный сигнал'],['12 < 19','Да: стоп']]],
  ['Симптом 2','Порог 30: стоп даже вдали','Числа 12 и 26 меньше 30. По обоим сценариям получится стоп. При реальных замерах ищи границу между диапазонами, а не только двумя разовыми показаниями.','ultrasound-real'],
  ['Самопроверка','Какой порог разделяет 12 и 26 см?','Принимаем «близко», если расстояние строго меньше порога.','quiz',['10 см.','19 см.','30 см.'],1,'12 меньше 19, а 26 не меньше 19. Значит, один порог различает эти случаи.']
@@ -2088,18 +2088,19 @@ function addPracticeField(root,y,week){
   next();
  };
  setGoal(null);reset('Красная стрелка показывает, куда смотрит робот.');
- if(y===1&&document.documentElement.dataset.focused){
+ if(y===1&&(document.documentElement.dataset.focused||week>=7&&week<=13)){
   const mission=root.parentElement.querySelector('#missions');
   if(mission?.previousElementSibling?.matches('h3')){
    const box=document.createElement('details');
    box.className='cb-legacy';
    const key=String(week);box.open=legacyFieldOpen.has(key);
    box.addEventListener('toggle',()=>{if(box.open)legacyFieldOpen.add(key);else legacyFieldOpen.delete(key);});
-   const title=document.createElement('summary');title.textContent='Дополнительно: три задания на клетках';
+   const title=document.createElement('summary');title.textContent='Дополнительно: задания на клетках (другой полигон)';
    box.append(title);
    const first=mission.previousElementSibling;
    first.before(box);
-   for(let el=first;el;){const next=el.nextElementSibling;box.append(el);el=next;}
+   const note=document.createElement('p');note.textContent='Это отдельный тренажёр: здесь расстояния измеряются в клетках. Его миссии не участвуют в проверке программы выше.';box.append(note);
+   for(let el=first;el&&!el.matches('.reflection,.footnav');){const next=el.nextElementSibling;box.append(el);el=next;}
   }
  }
  return {prepare,step,run,setGoal,reset,pause,hasSteps:()=>i<entries.length};
@@ -2113,7 +2114,7 @@ function mount(root){
  const mode=root.dataset.mode;
  const sample=mode==='lecture', [title,src]=sources[p.src], port=[n('start')], examples=(scenario[p.test]||[['Обычный запуск',{}]]).slice();
  if(y===1&&week===8)examples.push(['Граница: ровно 20 см',{dist:20}]);
- if(y===1&&week===11)examples.push(['Условие задания: 26 см',{dist:26}],['Граница: ровно 19 см',{dist:19}]);
+ if(y===1&&week===11)examples.splice(0,examples.length,['12 см — близко',{dist:12}],['19 см — ровно порог',{dist:19}],['26 см — далеко',{dist:26}],['Дополнительно: 32 см',{dist:32}]);
  if(y===1&&week===12)examples.push(['Красная, 32 см',{color:'red',dist:32}]);
  if(y===1&&week===13)examples.push(['Белая, касание',{color:'white',touch:true}],['Красная, без касания',{color:'red'}]);
  if(y===1&&week===14)examples.push(['Лента → фон: 34 → 62',{light:34,lightAfter:62}]);
@@ -2125,8 +2126,31 @@ function mount(root){
  if(y===1&&week===20)examples.push(['Протокол А: 34, 62, 34, 62, 34, 62',{light:34,lightSeq:[34,62,34,62,34,62]}],['Протокол Б: 62, 62, 34, 34, 62, 34',{light:62,lightSeq:[62,62,34,34,62,34]}]);
  if(y===1&&week===22)examples.push(['Ровно 85°: граница',{gyro:85}]);
  const options=[...new Set([...actions(p.practice),...actions(p.alt||[]), ...(actions(p.practice).includes('f')?['b','stop']:['wait','beep']),...(y===1&&week===25?['r']:[])])];
+ const transparent=y===1&&week>=7&&week<=13;
+ const labelOf=x=>D[x.id][1].replace('{n}',x.v==null?'…':x.v)+(D[x.id][6]===2?' / иначе':'');
+ const verifySteps=(a,b,where='Основная цепочка после «когда программа запускается»')=>{
+  for(let i=0;i<Math.max(a.length,b.length);i++){
+   const got=a[i],want=b[i],step=where+', шаг '+(i+1)+': ';
+   if(!want)return step+'лишний блок «'+labelOf(got)+'». Удали его.';
+   if(!got)return step+'добавь блок «'+labelOf(want)+'».';
+   if(got.id!==want.id){
+    if(want.id==='ports')return step+'сначала укажи моторы B и C. Вставь этот блок перед настройками и условием.';
+    return step+'нужен «'+labelOf(want)+'», сейчас «'+labelOf(got)+'». Проверь место блока.';
+   }
+   if(D[want.id][3]!=null&&(!Number.isFinite(got.v)||Math.abs(got.v-want.v)>1e-7)){
+    if(week===11&&want.id==='dist2')return step+'порог в этой сборке — 19 см. При 12 см должно сработать «то», при 19 и 26 см — «иначе». Проверь число в условии.';
+    return step+'задай '+want.v+' в блоке «'+D[want.id][1].replace('{n}','…')+'».';
+   }
+   const nest=verifySteps(got.a||[],want.a||[],'Шаг '+(i+1)+' → '+(D[want.id][6]&&want.id==='rep'?'тело цикла':'«то»'))||verifySteps(got.b||[],want.b||[],'Шаг '+(i+1)+' → «иначе»');
+   if(nest)return nest;
+  }
+  return '';
+ };
+ const describe=xs=>'<ol>'+xs.map(x=>'<li>'+escape(labelOf(x))+
+   (x.a?.length?'<div><b>'+(x.id==='rep'?'Тело цикла':'То')+'</b>'+describe(x.a)+'</div>':'')+
+   (x.b?.length?'<div><b>Иначе</b>'+describe(x.b)+'</div>':'')+'</li>').join('')+'</ol>';
  const practiceCheck=code=>{
-   const first=cmp(code,p.practice);
+   const first=transparent?verifySteps(code,p.practice):cmp(code,p.practice);
    if (!first) return {error:'',variant:p.alt?'А':''};
    if (p.alt && !cmp(code,p.alt)) return {error:'',variant:'Б'};
    return {error:p.alt?p.altHint||'Проверь общий участок до точки 2 и команды своего варианта. Для А после 2 нужны налево и прямая 2; для Б — обход из четырёх прямых по 1.':first,variant:''};
@@ -2153,7 +2177,8 @@ function mount(root){
    (editable&&depth<5?'<button type="button" class="cb-insert" data-cb="zone" data-key="'+key+'" aria-pressed="'+(zone===key)+'">'+(zone===key?'● ':'＋ ')+(key?'Добавлять сюда':'Добавлять в основную цепочку')+'</button>':'');
  };
  root.innerHTML='<header class="cb-head"><div class="cb-kicker">EV3 CLASSROOM · УЧЕБНАЯ ПАНЕЛЬ</div><h3>'+ (sample?'Разбери пример программы':'Собери программу сам')+'</h3><p>'+escape(sample?p.idea:p.task)+'</p></header>'+
-  '<p class="cb-tip">'+escape(p.look)+'</p>'+(stage[y]?.[week]?'<p class="cb-transfer"><b>Для занятия.</b> '+escape(stage[y][week])+'</p>':'')+
+  '<p class="cb-tip">'+escape(week===11&&y===1&&!sample?'Ультразвук (вход 4), сантиметры. Сравнение строгое: ровно 19 см не меньше 19. Начальная настройка описана ниже.':p.look)+'</p>'+
+  (!sample&&transparent?'<section class="cb-tip" aria-label="Обязательные шаги основной сборки"><strong>Что должно быть в основной сборке</strong><p>Блок запуска уже установлен. Ниже шаги, которые проверяет тренажёр, в нужном порядке. Вложенные пункты помещай внутрь нужной полости.</p>'+describe(p.practice)+'</section>':'')+(stage[y]?.[week]?'<p class="cb-transfer"><b>Для занятия.</b> '+escape(stage[y][week])+'</p>':'')+
   '<div class="cb-ui"><aside class="cb-side" aria-label="Категории блоков"><h4>Блоки</h4><div class="cb-categories"></div><div class="cb-palette"></div></aside>'+
   '<div class="cb-main"><div class="cb-board" tabindex="0" aria-label="Рабочее поле программы"></div><div class="cb-controls">'+
    (sample?'':'<button type="button" class="cb-primary" data-cb="check">Проверить сборку</button>')+
@@ -2214,7 +2239,7 @@ function mount(root){
   if(cb==='hint'){const {error}=practiceCheck(code);say(error||'Цепочка совпадает с заданием. Проверь её на разных входных данных.');return;}
   if(cb==='check'){
    const {error,variant}=practiceCheck(code);count++;
-   say(error?'Пока не зачтено. '+(count>1?error:'Сверь порядок, вложенность и значения. Можно открыть подсказку.'):'Готово: цепочка собрана правильно.'+(variant?' Вариант '+variant+'.':'')+' Прогони её'+(examples.length>1?' с разными входными данными.':'.'));
+   say(error?'Пока не зачтено. '+(transparent||count>1?error:'Сверь порядок, вложенность и значения. Можно открыть подсказку.'):'Готово: цепочка собрана правильно.'+(variant?' Вариант '+variant+'.':'')+' Прогони её'+(examples.length>1?' с разными входными данными.':'.'));
    return;
   }
   if(cb==='simstop'){field?.pause();say('Остановлено. Можно выполнить следующий шаг или запустить сначала.');return;}
@@ -2233,7 +2258,7 @@ function mount(root){
  if(sample){mountDeck(root,y,week,title,src,scaffold);addLectureBackLink(root,y,week);}
 }
 const html=(y,w,mode)=>'<section class="cb-panel" data-year="'+y+'" data-week="'+w+'" data-mode="'+mode+'" aria-label="Блоки EV3 Classroom"><noscript>Включи JavaScript, чтобы открыть тренажёр.</noscript></section>';
-window.EV3Classroom={html,mount,mountAll(root=document){root.querySelectorAll('.cb-panel').forEach(mount);}};
+window.EV3Classroom={html,mount,overview(y,w){return y===1&&w>=7&&w<=13?topic(y,w)?.idea:null},mountAll(root=document){root.querySelectorAll('.cb-panel').forEach(mount);}};
 })();
 
 /* Shared display preferences for standalone EV3 pages. */

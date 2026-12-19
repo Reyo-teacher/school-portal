@@ -41,7 +41,7 @@ function message(s,ok){$('status').textContent=s;if(ok===undefined)delete $('sta
 function substitution(x){const [a,b,c,d]=e.t;return [add(mul(a,x),b),add(mul(c,x),d)]}
 function check(){
  const {kind,solution,A,B,t:[a,b,c,d]}=e,k=$('kind').value;
- if(k!==kind){if(!A[0])message('Слева после вычитания одинаковых коэффициентов остаётся 0x. Получилось 0 = '+fmt(B)+'. Реши, верно ли это равенство.',false);else message('После приведения остаётся '+side(A,Q(0n))+' = '+fmt(B)+'. Коэффициент при x не ноль: раздели обе части на него.',false);return}
+ if(k!==kind){if(!A[0])message('Слева после вычитания одинаковых коэффициентов остаётся 0x. Получилось 0 = '+fmt(B)+'. Реши, верно ли это равенство.',false);else message('После приведения остаётся '+side(A,Q(0n))+' = '+fmt(B)+'. Переменная слева: '+(eq(A,Q(1n))?'коэффициент уже 1.':'раздели обе части на коэффициент.')+'',false);return}
  if(kind==='none'){message('Верно: 0 = '+fmt(B)+' невозможно, корней нет.',true);return}
  if(kind==='all'){message('Верно: 0 = 0 при любом x. Например, при x=0 обе части равны '+fmt(b)+'.',true);return}
  let x;try{x=read($('x').value)}catch(err){message(err.message,false);return}
@@ -49,16 +49,25 @@ function check(){
  if(eq(l,r)){message('Верно. Подстановка x = '+fmt(x)+': слева '+fmt(l)+', справа '+fmt(r)+'. Равенство выполнено.',true);return}
  const prefix='При x = '+fmt(x)+' слева '+fmt(l)+', справа '+fmt(r)+'. ';
  if(solution[0]&&eq(x,neg(solution)))message(prefix+'Знак корня противоположный. Проверь порядок вычитания свободных членов и знак делителя.',false);
- else if(B[0]&&eq(x,B))message(prefix+'Ты остановился на правой части. Ещё раздели на коэффициент '+fmt(A)+'.',false);
+ else if(!eq(A,Q(1n))&&B[0]&&eq(x,B))message(prefix+'Ты остановился на правой части. Ещё раздели на коэффициент '+fmt(A)+'.',false);
  else if(B[0]&&eq(x,div(A,B)))message(prefix+'Перепутан порядок деления: правая часть делится на коэффициент при x, а не наоборот.',false);
- else message(prefix+'Вычти ('+side(c,Q(0n))+') с обеих сторон, затем вычти '+fmt(b)+' и проверь новый корень.',false)
+ else message(prefix+usefulSteps(false)[0].split(':')[0]+'.',false)
 }
-$('hint').onclick=()=>{const {t:[a,b,c,d],A,B,kind,solution}=e;
- const hints=['Вычти ('+side(c,Q(0n))+') с обеих сторон: '+side(A,b)+' = '+fmt(d)+'.',
- 'Вычти ('+fmt(b)+') с обеих сторон: '+side(A,Q(0n))+' = '+fmt(B)+'.',
- kind==='one'?'Раздели обе части на '+fmt(A)+': x = '+fmt(solution)+'.':kind==='none'?'При любом x число 0x равно нулю, а справа ненулевое число. Корней нет.':'Обе части равны нулю при любом x.',
- kind==='one'?(()=>{const [l,r]=substitution(solution);return 'Проверка: при x = '+fmt(solution)+' слева '+fmt(l)+', справа '+fmt(r)+'.'})():'Делить на ноль нельзя. Вывод сделан без деления.'];
- const li=document.createElement('li');li.textContent=hints[step++];$('steps').append(li);$('steps').hidden=false;$('hint').disabled=step===hints.length};
+function usefulSteps(withCheck=true){
+ const {t:[a,b,c,d],A,B,kind,solution}=e,hints=[];
+ if(c[0])hints.push('Вычти ('+side(c,Q(0n))+') с обеих сторон: '+side(A,b)+' = '+fmt(d)+'.');
+ if(b[0])hints.push('Вычти ('+fmt(b)+') с обеих сторон: '+side(A,Q(0n))+' = '+fmt(B)+'.');
+ if(kind==='one'){
+  if(!eq(A,Q(1n)))hints.push('Раздели обе части на '+fmt(A)+': x = '+fmt(solution)+'.');
+  else if(!hints.length)hints.push('Переменная уже выражена: x = '+fmt(solution)+'.');
+  if(withCheck){const [l,r]=substitution(solution);hints.push('Проверка: при x = '+fmt(solution)+' слева '+fmt(l)+', справа '+fmt(r)+'.');}
+ }else{
+  hints.push(kind==='none'?'После упрощения: 0 = '+fmt(B)+'. Это невозможно: корней нет.':'После упрощения: 0 = 0. Подходит любое число.');
+  if(withCheck)hints.push('Делить на ноль нельзя. Вывод сделан без деления.');
+ }
+ return hints;
+}
+$('hint').onclick=()=>{const hints=usefulSteps();if(step>=hints.length)return;const li=document.createElement('li');li.textContent=hints[step++];$('steps').append(li);$('steps').hidden=false;$('hint').disabled=step===hints.length};
 $('check').onclick=check;$('x').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}};$('x').oninput=() => message('Ответ изменён. Нажми «Проверить».');
 $('kind').onchange=()=>{$('answer').hidden=$('kind').value!=='one';message('Тип ответа изменён. Нажми «Проверить».')};$('level').onchange=load;$('next').onclick=()=>{at[$('level').selectedIndex]++;load()};
 $('board').onclick=()=>{const b=document.body.classList.toggle('board');$('board').setAttribute('aria-pressed',b);$('board').textContent=b?'Обычный режим':'На доску'};
