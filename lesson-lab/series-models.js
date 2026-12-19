@@ -348,3 +348,15 @@ globalThis.SERIES_MODELS.percent5=host=>miniModel(host,[['pct','Проценты
  const svg=Array.from({length:100},(_,i)=>'<rect x="'+(110+i%10*27)+'" y="'+(12+Math.floor(i/10)*19)+'" width="24" height="16" rx="2" fill="'+(i<n?'#2b9b89':'#edf3f6')+'" stroke="#5a7886"/>').join('');
  return {view:'0 0 480 210',svg,label:n+' клеток из 100 выделены.',text:n+'% = '+n+'/100 = '+PortalFraction.ratText(PortalFraction.parse(n+'/100'))+'.'};
 });
+globalThis.SERIES_MODELS.inequ6=host=>miniModel(host,[['ineqA','Первое число',-2,-5,5],['ineqB','Второе число',3,-5,5],['ineqK','Множитель',-2,-3,3]],(a,b,k)=>{
+ const cmp=(x,y)=>x<y?'<':x>y?'>':'=';
+ const sx=x=>238+x*12;
+ const svg='<path d="M35 75H440" stroke="#27475c" stroke-width="2"/><path d="M238 62V88" stroke="#27475c"/><text x="238" y="107" text-anchor="middle">0</text>'+[[a*k,'A','#087b71',34],[b*k,'B','#a7531b',57]].map(([x,t,c,y])=>'<path d="M'+sx(x)+' '+(y+4)+'V75" stroke="'+c+'"/><text x="'+sx(x)+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+t+'='+x+'</text>').join('');
+ return {view:'0 0 475 120',svg,label:'Образы чисел на прямой после умножения.',text:a+' '+cmp(a,b)+' '+b+'; после ×('+k+'): '+a*k+' '+cmp(a*k,b*k)+' '+b*k+'.'};
+});
+globalThis.SERIES_MODELS.input6=function(host){
+ host.innerHTML='<p>Модель ограничена учебными примерами: обычные десятичные целые без подчёркиваний, до 12 знаков.</p><label>Строка ввода<input id="inRaw" maxlength="12" value="7"></label><button type="button" id="inRun">Сравнить действия</button><p id="inText" role="status"></p><p id="inNum" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);
+ function update(){const s=e('inRaw').value;e('inText').textContent='text + text: '+JSON.stringify(s+s);e('inNum').textContent=/^[+-]?[0-9]+$/.test(s.trim())?'int(text) + 1: '+(BigInt(s.trim())+1n):'ValueError: в учебной модели нужна целочисленная запись.'}
+ e('inRun').onclick=update;e('inRaw').onkeydown=h=>{if(h.key==='Enter')update()};e('inRaw').oninput=()=>{e('inText').textContent='Ввод изменился.';e('inNum').textContent=''};update();
+};
