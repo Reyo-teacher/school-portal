@@ -1175,3 +1175,60 @@ M.penText6=h=>{
  g('pCheck').onclick=()=>{const fill=g('pFill').value, ink=g('pInk').value;const fails=[!closed?'замкни контур':'',fill==='none'?'выбери заливку':'',!g('pLabel').value.trim()?'добавь подпись':'',(fill==='#143b60')!==(ink==='#ffffff')?'повысь контраст подписи':''].filter(Boolean);out.textContent=fails.length?'Пока не всё: '+fails.join('; ')+'.':'Знак готов: замкнутый контур, заливка, контрастная подпись. Проверь положение текста на рисунке.';};draw();
 };
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,a,v=16)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${v}" fill="#17364e">${a}</text>`;
+const L=(x,y,b,c,s='#4c6f85',w=2)=>`<line x1="${x}" y1="${y}" x2="${b}" y2="${c}" stroke="${s}" stroke-width="${w}"/>`;
+const C=(x,y,r,f,s='#276985')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:3,useGrouping:false});
+const fr=(a,b)=>ratText(rat(BigInt(a),BigInt(b)));
+M.vennStory5=h=>miniModel(h,[['vsN','Всего детей в группе',25,1,40],['vsA','Участников кружка A',12,0,40],['vsB','Участников кружка B',10,0,40],['vsI','Участников обоих кружков',4,0,40]],(n,a,b,i)=>{
+ if(i>Math.min(a,b))throw Error('Общих участников не может быть больше, чем в меньшем кружке.');
+ if(a+b-i>n)throw Error('Участников хотя бы одного кружка больше, чем детей в группе. Исправь исходные данные.');
+ const d=a+b-i;
+ return {view:'0 0 512 235',svg:C(201,111,93,'#c9eafa')+C(312,111,93,'#ece0fa')+'<defs><clipPath id="vsi"><circle cx="201" cy="111" r="93"/></clipPath></defs><circle cx="312" cy="111" r="93" fill="#bde9d4" clip-path="url(#vsi)"/>'+T(155,83,'Только A',14)+T(155,123,a-i,24)+T(257,83,'Оба',14)+T(257,123,i,24)+T(355,83,'Только B',14)+T(355,123,b-i,24)+T(254,226,`Ни одного: ${n-d}`),text:`Только A: ${a-i}; только B: ${b-i}; оба: ${i}; ни одного: ${n-d}. Хотя бы один: ${d}.`};
+});
+M.coordinatePoint6=h=>miniModel(h,[['cpx','Первая координата x',-3,-6,6],['cpy','Вторая координата y',2,-4,4],['cps','Сравнение',0,0,1,['Одна точка','Сравнить с (y; x)']]],(x,y,sw)=>{
+ const X=q=>258+20*q,Y=q=>132-20*q;
+ const axis=(x,y)=>x===0&&y===0?'Начало координат.':x===0?'Точка на оси y.':y===0?'Точка на оси x.':`Точка в четверти ${x>0?(y>0?'I':'IV'):(y>0?'II':'III')}.`;
+ return {view:'0 0 516 284',svg:Array.from({length:13},(_,i)=>L(X(i-6),12,X(i-6),252,'#e2edf2',1)+L(138,Y(i-6),378,Y(i-6),'#e2edf2',1)).join('')+L(122,Y(0),398,Y(0))+L(X(0),6,X(0),263)+T(409,Y(0)+5,'x')+T(X(0)+12,16,'y')+L(X(0),Y(0),X(x),Y(0),'#16688a',4)+L(X(x),Y(0),X(x),Y(y),'#a45723',4)+C(X(x),Y(y),5,'#136c52')+(sw?C(X(y),Y(x),9,'none','#9e3f72'):'')+T(254,277,'Шаг сетки: 1 · зелёная (x; y), розовая (y; x)',14),text:`(${x}; ${y}). ${axis(x,y)}`+(sw?` После перестановки: (${y}; ${x}). ${x===y?'Это та же точка.':'Это другая точка.'}`:'')};
+});
+M.chooseModel7=h=>miniModel(h,[['cmS','Деталей с самого начала',3,0,20],['cmC','Деталей в коробке',5,1,12],['cmN','Цель по числу деталей',24,0,80],['cmQ','Условие',0,0,2,['Ровно','Не меньше','Не больше']],['cmX','Проверить коробок',4,0,30]],(s,c,n,q,x)=>{
+ const v=s+c*x,k=(n-s)/c,ok=q===0?v===n:q===1?v>=n:v<=n, Lmax=Math.max(v,n,1),xp=24+450*n/Lmax;
+ const desc=q===0?(Number.isInteger(k)&&k>=0?'Ровно при x = '+k:'Целого неотрицательного решения нет.'):q===1?'Наименьшее x = '+Math.max(0,Math.ceil(k)):(k<0?'Решений нет: уже запас превышает предел.':'Наибольшее x = '+Math.floor(k));
+ return {view:'0 0 504 205',svg:T(252,35,`${s} + ${c}·x ${['=','≥','≤'][q]} ${n}`)+`<rect x="24" y="78" width="${450*v/Lmax}" height="33" rx="5" fill="${ok?'#aee6c7':'#ffcfc3'}"/>`+L(xp,67,xp,134,'#245f80',3)+T(252,164,`Цель: ${n} · пробное количество: ${v}`),text:`${s}+${c}·${x}=${v}. Проба ${ok?'подходит':'не подходит'}. ${desc}`};
+});
+M.circleChord7=h=>miniModel(h,[['ccr','Радиус R, см',5,1,12],['ccd','Сдвиг линии от центра, см',3,-15,15],['ccm','Изображение',0,0,1,['Окружность','Круг']]],(R,d,mode)=>{
+ const s=64/Math.max(R,Math.abs(d),1),x=151,y=118,z=y-d*s,q=R*R-d*d,u=Math.sqrt(Math.max(0,q))*s;
+ const radius=Number.isInteger(Math.sqrt(q))?String(2*Math.sqrt(q)):`2√${q}`;
+ return {view:'0 0 508 223',svg:C(x,y,R*s,mode?'#c7ebdf':'white')+L(26,z,281,z,'#9a592c')+L(x,y,x,y-R*s,'#275a85',3)+C(x,y,4,'#18426a')+(q>0?L(x-u,z,x+u,z,'#148263',5):q===0?C(x,z,4,'#92542d'):'')+T(381,91,mode?'Круг':'Окружность')+T(381,128,`R = ${R} см`)+T(381,157,`Сдвиг: ${d} см`,14),text:q>0?(d?`Хорда: длина ${radius} см. Через центр не проходит.`:`Хорда проходит через центр: диаметр ${2*R} см.`):q===0?'Одна общая точка: касание, хорды нет.':'Нет общих точек: хорды нет.'};
+});
+M.exponentialEquation11=h=>miniModel(h,[['eea','Основание',1,0,2,['1/2','2','3']],['eeb','Правая часть',8,-6,64]],(i,b)=>{
+ const a=[.5,2,3][i],tag=['1/2','2','3'][i],X=x=>263+31*x,K=Math.max(8,b,a**(-6),a**6),Y=y=>183-154*y/K;
+ const z=b>0?Math.log(b)/Math.log(a):null,exact=z===null?false:Number.isInteger(Math.round(z))&&Math.abs(z-Math.round(z))<1e-12;
+ const graph=Array.from({length:181},(_,k)=>{const x=-6+k/15;return X(x)+','+Y(a**x)}).join(' ');
+ return {view:'0 0 510 214',svg:L(37,183,476,183)+L(263,21,263,200)+`<polyline points="${graph}" stroke="#246d90" fill="none" stroke-width="3"/>`+L(38,Y(b),474,Y(b),'#ac5523',3)+(z!==null&&Math.abs(z)<=6?C(X(z),Y(b),4,'#a35022'):'')+T(252,207,'Синий: aˣ · Оранжевый: правая часть',14),text:`a = ${tag}, правая часть ${b}. `+(z===null?'Нет решения: aˣ всегда положительно.':exact?`Одно решение: x = ${Math.round(z)}.`:`Одно решение: x = logₐ(${b}) ≈ ${fmt(z)}.`)};
+});
+M.prismAreaVolume11=h=>miniModel(h,[['pva','Первый размер основания',6,1,12],['pvb','Второй размер основания',8,1,12],['pvh','Перпендикулярная высота',10,1,15],['pvd','Сдвиг верхнего основания',4,-10,10],['pvt','Основание',1,0,1,['Прямоугольник','Прямоугольный треугольник']]],(a,b,h,d,typ)=>{
+ const B=typ?[[0,0],[90,0],[27,-35]]:[[0,0],[90,0],[117,-35],[27,-35]], lift=h*7,shift=d*8;
+ const low=B.map(([x,y])=>[176+x,190+y]), high=low.map(([x,y])=>[x+shift,y-lift]);
+ const poly=(p,col)=>`<polygon points="${p.map(a=>a.join(',')).join(' ')}" stroke="#316686" stroke-width="2" fill="${col}"/>`;
+ return {view:'0 0 490 240',svg:poly(low,'#e8f0f6')+low.map(([x,y],i)=>L(x,y,...high[i],'#976026',3)).join('')+poly(high,'#bde9d5')+L(414,190,414,190-lift,'#176e94',4)+T(436,195-lift/2,'h',18)+T(247,223,'Синяя линия — перпендикулярная высота',15),text:`Площадь S = ${fr(a*b,typ?2:1)} см², h = ${h} см; объём V = ${fr(a*b*h,typ?2:1)} см³. Ребро ${d===0?'совпадает с высотой по длине.':'имеет длину √'+(h*h+d*d)+' см и длиннее высоты.'}`};
+});
+M.fString6=h=>{
+ h.innerHTML='<p>Модель фиксированной программы: числовой ввод ограничен целыми от −99 до 99 или десятичной записью для проверки ошибки. Произвольный код не запускается.</p><div class="frac-form"><label>Что ввели в первой строке <input id="fiQ" value="3" maxlength="8" autocomplete="off"></label><label>Название <input id="fiL" value="книги" maxlength="20" autocomplete="off"></label><label><input type="checkbox" id="fiInt" checked> Преобразовать ввод через int()</label><label><input type="checkbox" id="fiF" checked> Поставить f перед кавычками</label></div><pre id="fiCode" aria-label="Программа" style="white-space:pre-wrap"></pre><div class="row"><button id="fiRun" type="button">Выполнить показанную программу</button><button id="fiReset" type="button">Сброс</button></div><p id="modelOut" role="status" class="clue status"></p>';
+ const g=k=>h.querySelector('#'+k), out=g('modelOut');
+ const code=()=>{g('fiCode').textContent='q = input()\nitem = input()\n'+(g('fiInt').checked?'q = int(q)\n':'')+'total = q + 1\nprint('+(g('fiF').checked?'f':'')+'"Всего: {total}; товар: {item}")';};
+ function run(){
+  code();const v=g('fiQ').value.trim(), item=g('fiL').value;
+  if(!/^[+-]?[0-9]{1,2}(?:[.,][0-9]{1,2})?$/.test(v)){out.textContent='Для модели введи число от −99 до 99; например 3 или 3.5 для проверки ошибки.';return}
+  if(!g('fiInt').checked){out.textContent='TypeError: input() вернул строку, а q + 1 пытается сложить строку и целое число.';return}
+  if(/[.,]/.test(v)){out.textContent='ValueError: int() не может напрямую преобразовать строку с десятичным разделителем.';return}
+  out.textContent=g('fiF').checked?`Всего: ${Number(v)+1}; товар: ${item}`:'Всего: {total}; товар: {item}';
+ }
+ ['fiQ','fiL','fiInt','fiF'].forEach(k=>g(k).oninput=()=>{code();out.textContent='Условия изменились. Спрогнозируй вывод и нажми «Выполнить показанную программу».'});
+ g('fiRun').onclick=run;for(const k of ['fiQ','fiL'])g(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();run();}};
+ g('fiReset').onclick=()=>{g('fiQ').value='3';g('fiL').value='книги';g('fiInt').checked=g('fiF').checked=true;run();};run();
+};
+})();
