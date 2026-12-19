@@ -538,3 +538,72 @@ M.frustum11=h=>m(h,[['frR','Нижний радиус R',7,1,100],['frr','Вер
  return {view:'0 0 530 237',svg,label:'Осевое сечение и выделенный прямоугольный треугольник.',text:`Основания осевого сечения: ${2*R0} и ${2*r}. Образующая l = √(${h0}² + ${dif}²) = √${square}${Number.isInteger(l)?' = ':' ≈ '}${fmt(l)}.`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,f=16)=>`<text x="${x}" y="${y}" font-size="${f}" text-anchor="middle" fill="#132238">${s}</text>`;
+const L=(x,y,u,v,c='#244760')=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="2"/>`;
+const B=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#244760"/>`;
+const O=(x,y,r,c='#00685f',f='white')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+M.decimalProduct5=h=>miniModel(h,[['dpX','Первая сторона в десятых метра',12,0,20],['dpY','Вторая сторона в десятых метра',3,0,20]],(a,b)=>{
+ const scale=9, ox=67,oy=17,w=Math.max(10,Math.ceil(a/10)*10),ht=Math.max(10,Math.ceil(b/10)*10);
+ let svg=B(ox,oy,w*scale,ht*scale,'#f4faff');if(a&&b)svg+=B(ox,oy,a*scale,b*scale,'#8bddc2');
+ for(let i=0;i<=w;i++)svg+=L(ox+i*scale,oy,ox+i*scale,oy+ht*scale,i%10===0?'#16344f':'#7697af');
+ for(let i=0;i<=ht;i++)svg+=L(ox,oy+i*scale,ox+w*scale,oy+i*scale,i%10===0?'#16344f':'#7697af');
+ const dec=z=>(z/10).toLocaleString('ru'),v=(a*b/100).toLocaleString('ru');
+ return {view:'0 0 465 225',svg:svg+T(ox+w*scale/2,oy+ht*scale+18,`Ширина: ${dec(a)} м`)+T(343,60,`Высота: ${dec(b)} м`)+T(343,94,`${a} × ${b} клеток`)+T(343,126,'1 клетка = 0,01 м²',14),text:`${dec(a)} × ${dec(b)} = ${v} м². Площадь: ${a*b} сотых квадратного метра.`};
+});
+M.sumIneq6=h=>miniModel(h,[['siA','Первая левая часть a',1,-20,20],['siB','Первая правая часть b',4,-20,20],['siC','Вторая левая часть c',2,-20,20],['siD','Вторая правая часть d',8,-20,20],['siOp','Действие: 1 сложение, 2 вычитание',1,1,2]],(a,b,c,d,op)=>{
+ if(a>=b||c>=d)throw Error('Укажи два строгих неравенства a < b и c < d.');
+ const sub=op===2,l=sub?a-c:a+c,r=sub?b-d:b+d,q=(x,y)=>x<y?'&lt;':x>y?'&gt;':'=';
+ const s=sub?'−':'+', cv=Math.max(3,Math.abs(l),Math.abs(r)),X=v=>250+v*170/cv;
+ return {view:'0 0 500 203',svg:T(148,29,`${a} &lt; ${b}`)+T(352,29,`${c} &lt; ${d}`)+T(250,62,`(${a}) ${s} (${c}) ${q(l,r)} (${b}) ${s} (${d})`)+L(63,113,437,113)+L(250,106,250,120)+O(X(l),99,5,'#00685f','#9be2c9')+O(X(r),127,5,'#b34d14','#ffd293')+T(X(l),89,'слева: '+l,13)+T(X(r),149,'справа: '+r,13)+T(250,181,'0',14),text:`Левая часть ${l}, правая ${r}: ${l} ${l<r?'<':l>r?'>':'='} ${r}. ${sub?'Для разностей знак нужно определить по данным.':'Два строгих неравенства одного направления при сложении сохраняют знак.'}`};
+});
+M.slideLayout6=h=>{
+ h.innerHTML='<fieldset><legend>Настрой слайд для сравнения двух показателей</legend><label>Макет <select id="slLayout"><option value="one">Один столбец</option><option value="two">Две равные колонки</option></select></label> <label>Тема <select id="slTheme"><option value="low">Бледный текст</option><option value="high">Контрастная</option></select></label> <label><input id="slTitle" type="checkbox"> Общий заголовок</label> <button type="button" id="modelRun">Проверить слайд</button></fieldset><div class="svgframe"><svg id="modelSvg" viewBox="0 0 500 240" role="img" aria-label="Предпросмотр условного слайда с двумя показателями"></svg></div><p id="modelOut" role="status" class="clue status"></p>';
+ const g=id=>h.querySelector('#'+id);
+ function draw(){
+  const two=g('slLayout').value==='two',strong=g('slTheme').value==='high',title=g('slTitle').checked;
+  const box=(x,y,w,z)=>B(x,y,w,54,strong?'#d5ecff':'#ebecf0')+`<text x="${x+w/2}" y="${y+33}" text-anchor="middle" fill="${strong?'#122d4d':'#aab4c0'}">${z}</text>`;
+  g('modelSvg').innerHTML=B(53,10,394,217,'#fff')+(title?T(250,45,'Урожай двух групп',18):'')+(two?box(78,83,166,'Группа А: 8 кг')+box(256,83,166,'Группа Б: 11 кг'):box(89,70,322,'Группа А: 8 кг')+box(89,141,322,'Группа Б: 11 кг'));
+  return [two,strong,title];
+ }
+ g('modelRun').onclick=()=>{
+  const [two,strong,title]=draw(),missing=[!two?'выбери две равные колонки':'',!strong?'выбери контрастную тему':'',!title?'добавь общий заголовок':''].filter(Boolean);
+  g('modelOut').dataset.ok=!missing.length;
+  g('modelOut').textContent=missing.length?'Что изменить: '+missing.join('; ')+'.':'Готово: две равные колонки, контрастный текст и общий заголовок.';
+ };
+ for(const id of ['slLayout','slTheme','slTitle'])g(id).onchange=()=>{draw();delete g('modelOut').dataset.ok;g('modelOut').textContent='Слайд изменён. Нажми «Проверить слайд».'};
+ draw();
+};
+M.mentalForm7=h=>miniModel(h,[['mfC','Середина a',100,1,200],['mfD','Отступ b',2,0,50]],(a,b)=>{
+ const y=93,shift=b?Math.max(45,Math.min(154,b*8)):0,x=250;
+ return {view:'0 0 500 181',svg:L(60,y,440,y)+O(x,y,5)+O(x-shift,y,5,'#116f93','#a2dffd')+O(x+shift,y,5,'#b44823','#fbc597')+T(x,119,a)+(b?T(x-shift,72,a-b)+T(x+shift,72,a+b)+T(x-shift/2,48,'−'+b)+T(x+shift/2,48,'+'+b):T(x,69,'Множители совпали'))+T(250,154,`${a}² − ${b}² = ${a*a} − ${b*b}`),text:`(${a-b}) · (${a+b}) = ${a}² − ${b}² = ${a*a-b*b}.`};
+});
+M.triangleIneq7=h=>miniModel(h,[['tiA','Длина первого стержня',3,1,30],['tiB','Длина второго стержня',5,1,30],['tiC','Длина основания',8,1,30]],(a,b,c)=>{
+ const s=402/(a+b+c),x1=49+a*s,x2=x1+c*s,y=119;
+ let svg=O(x1,y,a*s,'#9c481c','none')+O(x2,y,b*s,'#12728a','none')+L(x1,y,x2,y)+O(x1,y,4)+O(x2,y,4);
+ const [short,mid,long]=[a,b,c].sort((p,q)=>p-q),sum=short+mid;
+ if(sum>=long){
+   const dx=(a*a+c*c-b*b)/(2*c),dy=Math.sqrt(Math.max(0,a*a-dx*dx)),px=x1+dx*s,py=y-dy*s;
+   svg+=L(x1,y,px,py,'#a45823')+L(x2,y,px,py,'#006a90')+O(px,py,5,'#673592','#b494e2');
+ }
+ return {view:'0 -95 500 432',svg:svg+T(250,317,`Две короткие: ${short} + ${mid} = ${sum}; длинная: ${long}`),text:sum>long?`${sum} > ${long}: треугольник существует.`:sum===long?`${sum} = ${long}: стержни совпадут на одной прямой, треугольника нет.`:`${sum} < ${long}: стержни не замыкаются, треугольника нет.`};
+});
+M.fundAlg11=h=>miniModel(h,[['faA','Первый действительный корень',2,-5,5],['faM','Первая кратность',2,1,4],['faB','Второй действительный корень',-1,-5,5],['faN','Вторая кратность',1,1,4],['faI','Кратность каждого из ±i (0 — нет пары)',1,0,4]],(a,m,b,n,k)=>{
+ const roots=new Map([[a,m]]);roots.set(b,(roots.get(b)||0)+n);
+ const deg=m+n+2*k,X=x=>250+34*x,Y=y=>116-54*y;
+ let svg=L(40,116,460,116)+L(250,23,250,202)+T(478,121,'Re')+T(273,25,'Im');
+ for(const [r,count] of roots)svg+=O(X(r),Y(0),5,'#005c53','#85dbbb')+T(X(r),145,r+' ×'+count,13);
+ if(k)for(const y of [-1,1])svg+=O(250,Y(y),5,'#9e5217','#ffc489')+T(281,Y(y)+5,(y<0?'−i':'i')+' ×'+k,13);
+ return {view:'0 0 500 227',svg,text:`Степень ${deg}; различных корней ${roots.size+2*Number(k>0)}; сумма кратностей ${deg}. ${a===b?'Два одинаковых линейных множителя дают одну точку с суммарной кратностью.':''}`};
+});
+M.frustumArea11=h=>miniModel(h,[['fsR','Нижний радиус R',6,1,50],['fsr','Верхний радиус r',2,1,50],['fsL','Образующая l',5,1,99]],(a,b,l)=>{
+ if(b>=a)throw Error('Для усечённого конуса R > r > 0.');
+ if(l<=a-b)throw Error('Образующая должна быть строго больше R−r, иначе нет положительной высоты.');
+ const theta=2*Math.PI*(a-b)/l, ro=91,ri=ro*b/a,cx=134,cy=119, x=(r,t)=>cx+r*Math.cos(t),y=(r,t)=>cy+r*Math.sin(t),start=-Math.PI/2-theta/2,end=start+theta,F=theta>Math.PI?1:0;
+ const P=(r,t)=>x(r,t)+' '+y(r,t),shape=`<path d="M ${P(ro,start)} A ${ro} ${ro} 0 ${F} 1 ${P(ro,end)} L ${P(ri,end)} A ${ri} ${ri} 0 ${F} 0 ${P(ri,start)} Z" fill="#8dddc4" stroke="#17465b" stroke-width="2"/>`;
+ const side=(a+b)*l,base=a*a+b*b;
+ return {view:'0 0 500 239',svg:shape+T(354,60,`Дуги: ${2*a}π и ${2*b}π`)+T(354,100,`Боковая площадь: ${side}π`)+T(354,140,`Два основания: ${base}π`)+T(354,180,`Полная площадь: ${side+base}π`),text:`Sбок = π · (${a}+${b}) · ${l} = ${side}π. Sполн = ${side}π + ${base}π = ${side+base}π.`};
+});
+})();
