@@ -288,3 +288,46 @@ globalThis.SERIES_MODELS.charts6=function(host){
  });
  title.oninput=()=>slot.querySelector('#modelRun').click();
 };
+globalThis.SERIES_MODELS.scale7=host=>miniModel(host,[['scaleK','Целый масштаб k',3,1,6]],k=>{
+ const grid=Array.from({length:k*k},(_,i)=>'<rect x="'+(23+i%k*24)+'" y="'+(25+Math.floor(i/k)*24)+'" width="23" height="23" fill="#9cdbcc" stroke="#294956"/>').join('');
+ const layers=Array.from({length:k},(_,i)=>'<path d="M230 '+(153-i*18)+'h152l37 -15h-152Z" fill="#eed27e" stroke="#294956"/>').join('');
+ return {view:'0 0 465 190',svg:grid+layers+'<text x="26" y="185" font-size="14">Клетки квадрата</text><text x="240" y="185" font-size="14">Слои куба</text>',label:'Квадрат из '+k*k+' клеток и '+k+' слоёв куба.',text:'Масштаб '+k+': площадь ×'+k*k+', объём ×'+k*k*k+'.'};
+});
+globalThis.SERIES_MODELS.domain7=host=>miniModel(host,[['holeC','Вычитаемое c в (x−c)',2,-4,4],['holeX','Пробное x',1,-6,6]],(c,x)=>{
+ const coord=(x,y)=>[240+22*x,110-11*y],at=coord(c,c+3),point=coord(x,x+3);
+ const svg='<path d="M40 110H430M240 205V15" stroke="#445f78"/><path d="M108 143L372 11" stroke="#218178" stroke-width="3"/><circle cx="'+at[0]+'" cy="'+at[1]+'" r="6" fill="white" stroke="#a23d13" stroke-width="3"/>'+(x===c?'':'<circle cx="'+point[0]+'" cy="'+point[1]+'" r="4" fill="#125b85"/>');
+ return {view:'0 0 470 212',svg,label:'Прямая y=x+3 с выколотой точкой.',text:x===c?'При x = '+x+' исходный знаменатель равен 0. Точка выколота.':'При x = '+x+' значение '+(x+3)+'. Запрет: x ≠ '+c+'.'};
+});
+globalThis.SERIES_MODELS.segments7=host=>miniModel(host,[['segB','Координата B',3,-3,11]],b=>{
+ const x=n=>160+27*n;
+ const svg='<path d="M60 90H468" stroke="#425e7d" stroke-width="2"/>'+[[0,'A',40],[b,'B',70],[8,'C',122]].map(([n,t,y])=>'<circle cx="'+x(n)+'" cy="90" r="5" fill="#008271"/><text x="'+x(n)+'" y="'+y+'" text-anchor="middle" font-size="17">'+t+'='+n+'</text>').join('');
+ return {view:'0 0 480 135',svg,label:'Три точки на координатной прямой.',text:'AB = '+Math.abs(b)+', BC = '+Math.abs(8-b)+', AC = 8. AB + BC = '+(Math.abs(b)+Math.abs(8-b))+'.'};
+});
+globalThis.SERIES_MODELS.circle7=host=>miniModel(host,[['cirR','Радиус r',5,1,10],['cirD','Расстояние d',3,0,12]],(r,d)=>{
+ const y=125-d*9, rr=r*9, delta=Math.sqrt(Math.max(0,r*r-d*d))*9;
+ const xs=d<r?[220-delta,220+delta]:d===r?[220]:[];
+ const svg='<circle cx="220" cy="125" r="'+rr+'" fill="#def6f3" stroke="#15575d" stroke-width="3"/><path d="M60 '+y+'H380" stroke="#9a5010" stroke-width="3"/><path d="M220 125V'+y+'" stroke="#15575d" stroke-dasharray="4 4"/><circle cx="220" cy="125" r="3" fill="#172d42"/>'+xs.map(x=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ac3822"/>').join('');
+ return {view:'0 0 440 226',svg,label:'Окружность и прямая на заданном расстоянии.',text:'Общих точек: '+xs.length+'. '+(xs.length===1?'Касательная.':xs.length===2?'Секущая.':'Прямая не пересекает окружность.')};
+});
+globalThis.SERIES_MODELS.anti11=host=>miniModel(host,[['antiA','Коэффициент a',2,-4,4],['antiC','Постоянная C',3,-6,6]],(a,c)=>{
+ const xy=(x,y)=>[240+52*x,126-5*y];
+ const poly=Array.from({length:53},(_,i)=>{const x=-2+i/13;return xy(x,a*x*x+c).join(',')}).join(' ');
+ const svg='<path d="M98 126H397M240 9V231" stroke="#466784"/><polyline points="'+poly+'" fill="none" stroke="#19887f" stroke-width="4"/><circle cx="240" cy="'+xy(0,c)[1]+'" r="5" fill="#c24a21"/><text x="250" y="'+(xy(0,c)[1]-8)+'" font-size="17">F(0)</text>';
+ return {view:'0 0 480 240',svg,label:'График первообразной и значение в нуле.',text:'F(0) = '+c+'; F′(x) = '+(2*a)+'x; F′(1) = '+(2*a)+'.'};
+});
+globalThis.SERIES_MODELS.ode11=host=>miniModel(host,[['odeK','Коэффициент k',-1,-2,2],['odeC','Начальное значение C',3,-4,4]],(k,c)=>{
+ const norm=Math.max(1,Math.abs(c)*Math.exp(Math.abs(k)*2));
+ const poly=Array.from({length:61},(_,i)=>{const x=-2+i/15;return [230+81*x,122-(c*Math.exp(k*x))*95/norm].join(',')}).join(' ');
+ const svg='<path d="M35 122H438M230 10V235" stroke="#4d6685"/><polyline points="'+poly+'" fill="none" stroke="#188e80" stroke-width="4"/><circle cx="230" cy="'+(122-c*95/norm)+'" r="6" fill="#b44510"/>';
+ return {view:'0 0 470 245',svg,label:'График решения; вертикальный масштаб автоматически подобран.',text:'y(0) = '+c+'. '+(k*c>0?'Решение возрастает.':k*c<0?'Решение убывает.':'Решение постоянно.')+(c===0?' Нулевое решение подходит.':'')+' Вертикальный масштаб подобран автоматически.'};
+});
+globalThis.SERIES_MODELS.prism11=host=>miniModel(host,[['prismN','Сторон основания',5,3,9]],n=>{
+ const polygons=[0,58].map(d=>Array.from({length:n},(_,i)=>[206+d+89*Math.cos(Math.PI/2+2*Math.PI*i/n),84+0.48*d+48*Math.sin(Math.PI/2+2*Math.PI*i/n)]));
+ const svg='<g fill="none" stroke="#1c746b" stroke-width="2.5">'+polygons.map(a=>'<polygon points="'+a.map(z=>z.join(',')).join(' ')+'"/>').join('')+polygons[0].map((a,i)=>'<path d="M'+a.join(' ')+'L'+polygons[1][i].join(' ')+'"/>').join('')+'</g>';
+ return {view:'0 0 470 186',svg,label:'Каркас призмы с '+n+'-угольными основаниями.',text:'Вершин: '+2*n+'; рёбер: '+3*n+'; граней: '+(n+2)+'.'};
+});
+globalThis.SERIES_MODELS.pyramid11=host=>miniModel(host,[['pyrS','Площадь основания, см²',12,1,36],['pyrH','Перпендикулярная высота, см',5,1,18]],(s,h)=>{
+ const vol=PortalFraction.ratText(PortalFraction.parse((s*h)+'/3'));
+ const svg='<g font-size="16" fill="#183951"><text x="40" y="35">Призма: '+s*h+' см³</text><text x="40" y="103">Пирамида: '+vol+' см³</text></g><rect x="40" y="43" width="375" height="27" fill="#5ba7bc"/><rect x="40" y="111" width="125" height="27" fill="#71caac"/><path d="M165 42v98M290 42v32" stroke="#193846" stroke-dasharray="5 4"/>';
+ return {view:'0 0 460 157',svg,label:'Полоска объёма пирамиды составляет треть призмы.',text:'Призма '+s*h+' см³; пирамида '+vol+' см³ при той же площади основания и высоте.'};
+});
