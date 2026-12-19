@@ -27,6 +27,7 @@ const legacyKey=r=>r.g+'-'+r.n;
 const labMeta={
  math:['Математика',5,2,[]], inf:['Информатика',6,2,[]],
  math5review:['Математика',5,2,[66,67,68,69,70,71,72,73]], emblem6:['Информатика',6,2,[16]],
+ balance6:['Математика',6,3,[]], square7:['Алгебра',7,3,[]], secant7:['Геометрия',7,3,[]], complex11:['Алгебра',11,3,[]], cylinder11:['Геометрия',11,3,[]], primm6:['Информатика',6,3,[]],
  math6:['Математика',6,2,[]], py6:['Информатика',6,3,[]],
  alg7:['Алгебра',7,2,[]], geo7:['Геометрия',7,2,[]],
  alg11:['Алгебра',11,2,[]], geo11:['Геометрия',11,2,[]]
@@ -249,6 +250,7 @@ if(typeof document!=='undefined'){
   return '<article class="sheet">'+title+'<h2>Бумажный редактор</h2><ol><li>Вырежи три детали и отдельно полоску «Разметка»; рамки деталей не вырезай.</li><li>Сложи корпус, панель и голову. Покажи порядок, когда панель сначала скрыта корпусом, а потом видна.</li><li>Убери полоску разметки, верни её и убери снова. Чем это отличается от удаления?</li><li>Скрепи три детали кусочком скотча. Перенеси группу из поля «Старт» в поле «Цель» за два равных сдвига вправо. Отмени один сдвиг: верни группу на полпути. Затем восстанови положение в цели.</li></ol><h3 class="cutheadline">Детали: режь по внешнему контуру</h3><svg class="cut" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" role="img" aria-label="Фигуры и рабочее поле"><g transform="translate(3 -78)">'+figure('body')+'</g><g transform="translate(130 -98)">'+figure('plate')+'</g><g transform="translate(228 -17)">'+figure('head')+'</g><rect x="375" y="10" width="155" height="35" fill="#fff" stroke="#122d4d"/><text x="388" y="33" font-size="16">Разметка · · · · · ·</text><g fill="none" stroke="#122d4d" stroke-dasharray="5 4"><rect x="25" y="108" width="157" height="139"/><rect x="263" y="108" width="157" height="139"/></g><g font-size="17" fill="#122d4d"><text x="29" y="102">Старт</text><text x="269" y="102">Цель</text></g></svg>'+space+'<p>'+safe(d.mistake)+'</p>'+space+'</article><article class="sheet"><h2>Практика и выходной билет</h2><ol>'+lists+'</ol><section><p><b>Выходной билет.</b> '+safe(d.ticket[0].split(' Затем')[0])+'</p>'+space+'<p><b>Домашнее задание.</b> '+safe(d.home)+'</p></section></article>';
  }
  function displayLesson(k){
+  $('practiceTool').hidden=true;
   current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;
   if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
   if(Object.hasOwn(series,k)){displaySeries(k,d);return}
@@ -326,5 +328,7 @@ if(typeof document!=='undefined'){
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showStep(step+(e.key==='ArrowRight'?1:-1))}
  });
  window.addEventListener('popstate',()=>{liveSearch=new URLSearchParams(location.search);showPrefs();renderSearch();displayLesson(paramsNow().get('lesson')||'')});
+ $('practiceLaunch').onclick=()=>{catalog.hidden=true;lesson.hidden=true;pack.hidden=false;$('practiceTool').hidden=false;globalThis.LAB_GENERATOR.mount($('practiceHost'),pack);$('practiceBack').focus()};
+ $('practiceBack').onclick=()=>route('');
  showPrefs();renderSearch();recents();displayLesson(paramsNow().get('lesson')||'');
 }
