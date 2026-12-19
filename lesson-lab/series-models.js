@@ -250,3 +250,41 @@ globalThis.SERIES_MODELS.pydiv6=host=>miniModel(host,[['intN','Делимое n'
  const label=['/  '+visible,'//  '+q,'%  '+r];
  return {view:'0 0 510 105',svg:label.map((t,i)=>'<rect x="'+(12+164*i)+'" y="14" width="152" height="72" rx="8" fill="'+['#dbeefa','#b5e4db','#ffe4a8'][i]+'" stroke="#356272"/><text x="'+(88+164*i)+'" y="55" text-anchor="middle" font-size="'+(t.length>11?12:22)+'">'+t+'</text>').join(''),label:'Слева направо /, //, %. Десятичный результат / — как число с плавающей точкой.',text:n+' / '+b+' = '+visible+'; '+n+' // '+b+' = '+q+'; '+n+' % '+b+' = '+r+'. Проверка: '+n+' = '+b+' × ('+q+') + '+r+'.'};
 });
+
+globalThis.SERIES_MODELS.ratio6=host=>miniModel(host,[['ratiA','Жёлтые плитки',6,1,18],['ratiB','Синие плитки',9,1,18]],(a,b)=>{
+ const scale=(x,y)=>PortalFraction.parse(x+'/'+y).join(':');
+ const draw=(n,y,c)=>Array.from({length:n},(_,i)=>'<rect x="'+(18+i*25)+'" y="'+y+'" width="20" height="24" rx="4" fill="'+c+'"/>').join('');
+ return {view:'0 0 480 110',svg:draw(a,18,'#e4a314')+draw(b,61,'#2877ab'),label:'Жёлтые и синие плитки двумя рядами.',text:'Жёлтые к синим: '+a+':'+b+' = '+scale(a,b)+'. Синие к жёлтым: '+scale(b,a)+'. Жёлтые ко всем: '+scale(a,a+b)+'.'};
+});
+globalThis.SERIES_MODELS.median6=function(host){
+ host.innerHTML='<label>Числа через запятую (от 3 до 9 целых)<input id="medSet" value="8, 2, 8, 4, 3"></label><button type="button" id="medSort">Разложить по порядку</button><div id="medDraw"></div><p id="medOut" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);
+ function update(){
+  const v=e('medSet').value.split(',').map(x=>x.trim());e('medDraw').replaceChildren();
+  if(v.length<3||v.length>9||v.some(x=>!/^[-+]?\d{1,2}$/.test(x))){e('medOut').textContent='Введи от 3 до 9 целых чисел от −99 до 99 через запятую.';return}
+  const a=v.map(Number).sort((a,b)=>a-b),i=Math.floor((a.length-1)/2),j=Math.ceil((a.length-1)/2);
+  e('medDraw').innerHTML='<div class="row">'+a.map((x,k)=>'<span class="'+(k===i||k===j?'availability available':'availability')+'">'+x+'</span>').join('')+'</div>';
+  e('medOut').textContent='Упорядочено: '+a.join(', ')+'. Медиана: '+((a[i]+a[j])/2)+'. Размах: '+(a.at(-1)-a[0])+'.';
+ }
+ e('medSet').oninput=()=>{e('medDraw').replaceChildren();e('medOut').textContent='Данные изменились.'};
+ e('medSet').onkeydown=x=>{if(x.key==='Enter')update()};e('medSort').onclick=update;update();
+};
+globalThis.SERIES_MODELS.folders6=function(host){
+ const files=['plakat.png','plan.txt','tablitsa.csv'],groups=['Рисунки','Тексты','Таблицы'];
+ host.innerHTML='<p><b>Проект →</b> Рисунки · Тексты · Таблицы</p>'+files.map((f,i)=>'<label>'+f+'<select id="file'+i+'"><option value="">Выбери папку</option>'+groups.map(g=>'<option>'+g+'</option>').join('')+'</select></label>').join('')+'<button type="button" id="fileCheck">Сверить дерево</button><p id="fileOut" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);
+ e('fileCheck').onclick=()=>{const bad=files.map((f,i)=>e('file'+i).value===groups[i]?'':f).filter(Boolean);e('fileOut').textContent=bad.length?'Проверь назначение и расширение: '+bad.join(', ')+'.':'Верно: '+files.map((f,i)=>'Проект/'+groups[i]+'/'+f).join('; ')+'.'};
+ files.forEach((_,i)=>e('file'+i).onchange=()=>e('fileOut').textContent='Дерево изменилось.');
+};
+globalThis.SERIES_MODELS.charts6=function(host){
+ host.innerHTML='<label>Заголовок<input id="chTitle" maxlength="28" value="Книги за три дня"></label>';
+ const title=host.querySelector('input'),slot=document.createElement('div');host.append(slot);
+ miniModel(slot,[['chMon','Понедельник',6,1,20],['chTue','Вторник',8,1,20],['chWed','Среда',10,1,20],['chCut','Нижняя отметка шкалы',0,0,19]],(a,b,c,cut)=>{
+  const data=[a,b,c],max=Math.max(...data),clean=title.value.trim().replace(/[&<>"']/g,'');
+  if(!clean)throw Error('Впиши понятный заголовок.');
+  if(cut>=Math.min(...data))throw Error('Нижняя отметка должна быть ниже всех столбцов.');
+  const marks=data.map((x,i)=>{const left=60+i*140,h=(x-cut)*108/(max-cut);return '<rect x="'+left+'" y="'+(149-h)+'" width="76" height="'+h+'" fill="#258395"/><text x="'+(left+38)+'" y="'+(144-h)+'" text-anchor="middle" font-size="14">'+x+'</text><text x="'+(left+38)+'" y="171" text-anchor="middle" font-size="15">'+['Пн','Вт','Ср'][i]+'</text>'}).join('');
+  return {view:'0 0 480 184',svg:'<text x="237" y="20" text-anchor="middle" font-size="17">'+clean+'</text>'+marks+'<path d="M38 149H461" stroke="#193853"/><text x="14" y="154" font-size="14">'+cut+'</text>',label:'Столбцы '+data.join(', ')+', основание шкалы '+cut,text:'Данные: '+data.join(', ')+'. Видимые высоты: '+data.map(x=>x-cut).join(', ')+'. '+(cut?'Шкала обрезана. Высоты нельзя сравнивать как исходные числа.':'Шкала от нуля; высоты соответствуют числам.')};
+ });
+ title.oninput=()=>slot.querySelector('#modelRun').click();
+};
