@@ -607,3 +607,38 @@ M.frustumArea11=h=>miniModel(h,[['fsR','Нижний радиус R',6,1,50],['f
  return {view:'0 0 500 239',svg:shape+T(354,60,`Дуги: ${2*a}π и ${2*b}π`)+T(354,100,`Боковая площадь: ${side}π`)+T(354,140,`Два основания: ${base}π`)+T(354,180,`Полная площадь: ${side+base}π`),text:`Sбок = π · (${a}+${b}) · ${l} = ${side}π. Sполн = ${side}π + ${base}π = ${side+base}π.`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,s,f=16)=>`<text x="${x}" y="${y}" font-size="${f}" text-anchor="middle" fill="#132238">${s}</text>`;
+const line=(x,y,u,v,c='#3a5a71',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`;
+const dot=(x,y,r,f,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+const dec=n=>(n/100).toLocaleString('ru',{maximumFractionDigits:4,useGrouping:false});
+M.decDivide5=h=>miniModel(h,[['ddA','Длина ленты: сотые метра',120,0,500],['ddB','Длина отрезка: сотые метра',20,0,500],['ddS','Шкала: 0 метры, 1 десятые, 2 сотые',0,0,2]],(a,b,p)=>{
+ if(!b)throw Error('Делитель равен нулю. Укажи отрезок положительной длины.');
+ const scale=350/Math.max(1,a,b),dx=82,w=a*scale,n=Math.floor(a/b),r=a%b;
+ const slice=(x,y,w,f)=>`<rect x="${x}" y="${y}" width="${w}" height="29" rx="3" fill="${f}" stroke="#23465c"/>`;
+ let svg=(w?slice(dx,44,w,'#b8e6ff'):line(dx,44,dx,73))+slice(dx,93,b*scale,'#95dfc8');
+ if(n<=20){for(let j=1;j<=n&&j*b<a;j++)svg+=line(dx+j*b*scale,44,dx+j*b*scale,73);if(r)svg+=slice(dx+n*b*scale,44,r*scale,'#ffcd85');}
+ const divisor=10**(2-p),u=['м','десятых м','сотых м'][p],f=x=>String(x/divisor).replace('.',',');
+ const [num,den]=div([BigInt(a),1n],[BigInt(b),1n]),exact=ratText([num,den]);
+ const finite=Math.abs(Number((a/b).toFixed(4))-a/b)<1e-12,ans=den===1n?exact:(finite?dec((a/b)*100):exact);
+ return {view:'0 0 510 184',svg:svg+t(43,64,'Лента',14)+t(43,113,'Отрезок',14)+t(255,29,`${f(a)} ${u} : ${f(b)} ${u}`)+t(255,153,`Целых отрезков: ${n}; остаток ${dec(r)} м`),text:`${f(a)} : ${f(b)} = ${ans}. Шкала ${u}; частное не меняется.`};
+});
+M.interval6=h=>miniModel(h,[['itA','Левая граница',-2,-12,12],['itB','Правая граница',4,-12,12],['itL','Левая граница входит: 1 да, 0 нет',0,0,1],['itR','Правая граница входит: 1 да, 0 нет',1,0,1],['itX','Проверочное число',4,-12,12]],(a,b,l,r,x)=>{
+ if(a>b)throw Error('Левая граница должна быть меньше правой или совпадать с ней.');
+ const sx=z=>256+17*z,show=a!==b||Boolean(l&&r),is=(x>a||x===a&&l)&&(x<b||x===b&&r);
+ let svg=line(39,90,473,90);
+ for(let z=-12;z<=12;z++){svg+=line(sx(z),85,sx(z),95);if(z%3===0)svg+=t(sx(z),117,z,13);}
+ if(show)svg+=line(sx(a),90,sx(b),90,'#00685f',5)+dot(sx(a),90,6,l?'#00685f':'white','#00685f')+dot(sx(b),90,6,r?'#00685f':'white','#00685f');
+ svg+=line(sx(x),47,sx(x),75,'#a45217')+t(sx(x),40,'x = '+x,14);
+ const notation=a===b?(show?`{${a}}`:'∅'):`${l?'[':'('}${a}; ${b}${r?']':')'}`;
+ return {view:'0 0 512 146',svg,text:`${notation}: число ${x} ${is?'входит':'не входит'}. ${a===b?(show?'Оба конца включены: остаётся одна точка.':'Совпавший конец исключён: промежуток пуст.') :''}`};
+});
+M.sphere11=h=>miniModel(h,[['spR','Радиус R',5,1,15],['spX','Координата x',3,-15,15],['spY','Координата y',4,-15,15],['spZ','Координата z',0,-15,15]],(r,x,y,z)=>{
+ const a=x*x+y*y+z*z,v=Math.sqrt(a),yz=Math.hypot(y,z),s=90/Math.max(r,v,1),cx=260,cy=122,px=cx+x*s,py=cy-yz*s;
+ const status=a<r*r?'внутри шара, не на сфере':a===r*r?'на сфере и принадлежит замкнутому шару':'вне шара и сферы';
+ const svg=dot(cx,cy,r*s,'#ccede9','#0c756a')+line(cx,cy,cx+r*s,cy)+t(cx+r*s/2,cy+20,'R = '+r,13)+line(cx,cy,px,py,'#a34c16',3)+dot(cx,cy,4,'#1d374d','#1d374d')+dot(px,py,5,'#eea66e','#8b421b')+t(px,py-10,'P',15)+t(cx,cy+38,'O',13);
+ return {view:'0 0 520 245',svg, label:'Сечение через центр O и точку P: граница круга соответствует сфере.',text:`OP² = ${a}; R² = ${r*r}. P ${status}.`};
+});
+})();
