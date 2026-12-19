@@ -331,3 +331,20 @@ globalThis.SERIES_MODELS.pyramid11=host=>miniModel(host,[['pyrS','Площадь
  const svg='<g font-size="16" fill="#183951"><text x="40" y="35">Призма: '+s*h+' см³</text><text x="40" y="103">Пирамида: '+vol+' см³</text></g><rect x="40" y="43" width="375" height="27" fill="#5ba7bc"/><rect x="40" y="111" width="125" height="27" fill="#71caac"/><path d="M165 42v98M290 42v32" stroke="#193846" stroke-dasharray="5 4"/>';
  return {view:'0 0 460 157',svg,label:'Полоска объёма пирамиды составляет треть призмы.',text:'Призма '+s*h+' см³; пирамида '+vol+' см³ при той же площади основания и высоте.'};
 });
+globalThis.SERIES_MODELS.ray5=host=>miniModel(host,[['rayA','Координата A',4,0,20],['rayB','Координата B',11,0,20]],(a,b)=>{
+ const x=n=>18+n*21;
+ const ticks=Array.from({length:21},(_,i)=>'<path d="M'+x(i)+' 57v10" stroke="#42596e"/>'+(i%2===0?'<text x="'+x(i)+'" y="84" text-anchor="middle" font-size="12">'+i+'</text>':'')).join('');
+ const svg='<path d="M18 57H454l-8 -5m8 5-8 5" stroke="#42596e" fill="none"/>'+ticks+[[a,'A','#046b65',20],[b,'B','#864023',39]].map(([n,l,c,y])=>'<path d="M'+x(n)+' '+(y+4)+'V56" stroke="'+c+'"/><text x="'+x(n)+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+l+'</text>').join('');
+ return {view:'0 0 475 97',svg,label:'Координатный луч от нуля с точками A и B.',text:a+(a<b?' < ':a>b?' > ':' = ')+b+'. '+(a===b?'Точки совпадают.':(a>b?'A':'B')+' правее.')};
+});
+globalThis.SERIES_MODELS.part5=host=>miniModel(host,[['partD','Равных долей всего',5,2,12],['partN','Выделенных долей',3,1,12],['partV','Известное число',20,0,100],['partMode','Известно: 0 — целое, 1 — выделенная часть',0,0,1]],(d,n,v,mode)=>{
+ if(n>d)throw Error('В этой полоске выделенная часть не превышает целое.');
+ const f=PortalFraction;
+ const one=f.ratText(f.parse(v+'/'+(mode?n:d))),out=f.ratText(f.parse((v*(mode?d:n))+'/'+(mode?n:d)));
+ const svg=Array.from({length:d},(_,i)=>'<rect x="'+(18+i*420/d)+'" y="30" width="'+420/d+'" height="53" fill="'+(i<n?'#91d8c8':'#eff6fa')+'" stroke="#23465e"/>').join('');
+ return {view:'0 0 460 105',svg,label:'Выделено '+n+' из '+d+' равных долей.',text:'Одна доля: '+one+'. '+(mode?'Всё число: ':'Выделенная часть: ')+out+'.'};
+});
+globalThis.SERIES_MODELS.percent5=host=>miniModel(host,[['pct','Проценты от 0 до 100',25,0,100]],n=>{
+ const svg=Array.from({length:100},(_,i)=>'<rect x="'+(110+i%10*27)+'" y="'+(12+Math.floor(i/10)*19)+'" width="24" height="16" rx="2" fill="'+(i<n?'#2b9b89':'#edf3f6')+'" stroke="#5a7886"/>').join('');
+ return {view:'0 0 480 210',svg,label:n+' клеток из 100 выделены.',text:n+'% = '+n+'/100 = '+PortalFraction.ratText(PortalFraction.parse(n+'/100'))+'.'};
+});
