@@ -929,3 +929,63 @@ globalThis.SERIES_MODELS.animateObjects6=host=>{
  g('anErase').onclick=()=>{stop();if(shapes.length===1){status('Оставь хотя бы одну фигуру.');return;}shapes.splice(pick,1);pick=Math.max(0,pick-1);fill();motion();snapshot();};
  fill();set(0);if(reduced)status('Автозапуска нет. Для просмотра без движения используй бегунок.');
 };
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,z,f=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" fill="#173651">${z}</text>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="#456783"/>`;
+const L=(x,y,a,b,c='#476783',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`;
+const C=(x,y,r,c,f=c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+const f=(n,d)=>ratText(rat(BigInt(n),BigInt(d)));
+M.fractionSequence5=h=>miniModel(h,[['fqN','Числитель первого члена',1,-20,20],['fqD','Знаменатель первого члена',6,1,12],['fqA','Числитель шага',1,-12,12],['fqB','Знаменатель шага',6,1,12],['fqH','Пропуск',2,0,3,['Второй','Третий','Четвёртый','Пятый']],['fqS','Проверка',0,0,1,['Скрыть ответ','Показать ответ']]],(n,d,a,b,u,s)=>{
+ const v=Array.from({length:5},(_,i)=>f(n*b+i*a*d,d*b)),idx=u+1;
+ return {view:'0 0 515 145',svg:v.map((x,i)=>R(9+102*i,41,86,50,i===idx?'#ffdc99':'#d6f3e7')+T(52+102*i,73,i===idx&&!s?'?':x,18)+(i<4?T(102+102*i,113,'→'):'' )).join('')+T(252,22,'Шаг: '+f(a,b)),text:s?`В пропуске ${v[idx]}. Шаг ${f(a,b)}.`:`Шаг ${f(a,b)}. Найди член №${idx+1}, затем покажи ответ.`};
+});
+M.sourceCheck6=h=>{
+ h.innerHTML=`<p>Учебные карточки вымышленные. Ничего не отправляется в интернет.</p>
+ <div class="frac-form"><label>Что считаем? <select id="scMetric"><option value="m">Выбери</option><option value="ideas">Предложенные идеи</option><option value="done">Сданные проекты</option></select></label>
+ <label>На какую дату? <select id="scDate"><option value="m">Выбери</option><option value="15">15 мая</option><option value="16">16 мая</option></select></label>
+ <label>Что запросить для проверки? <select id="scProof"><option value="m">Выбери</option><option value="source">Первичный источник и дату</option><option value="popular">Самый популярный ответ</option></select></label></div>
+ <div class="row"><button type="button" id="scBuild">Собрать запрос</button><button type="button" id="scReset">Сброс</button></div><p id="scQuery"></p>
+ <fieldset class="model-choices"><legend>Выбери источник для этого запроса</legend><div><label><input name="sc" value="a" type="radio"> A. Таблица сдачи: 12 проектов, 16 мая</label><label><input name="sc" value="b" type="radio"> B. Пост о мозговом штурме: 18 идей, 15 мая</label><label><input name="sc" value="none" type="radio"> Нет подходящего источника</label></div></fieldset>
+ <button type="button" id="scCheck">Сверить выбор</button><p id="modelOut" class="clue status" role="status"></p>`;
+ const g=s=>h.querySelector('#'+s);
+ function read(){return ['scMetric','scDate','scProof'].map(k=>g(k).value);}
+ const note=(x,y,z)=>x==='done'?y==='16'?'a':'none': y==='15'?'b':'none';
+ function build(){const [metric,date,proof]=read();if([metric,date,proof].includes('m')){g('scQuery').textContent='';g('modelOut').textContent='Укажи показатель, дату и способ проверки.';return false;}
+  g('scQuery').textContent=`Запрос: сколько ${metric==='done'?'проектов сдали':'идей предложили'} ${date} мая? ${proof==='source'?'Укажи первичный источник и дату.':'Возьми самый популярный ответ.'}`;return true;
+ }
+ g('scBuild').onclick=()=>{if(build())g('modelOut').textContent='Теперь сравни строки обоих источников.'};
+ g('scCheck').onclick=()=>{if(!build())return;const [m,d,z]=read(),x=h.querySelector('[name=sc]:checked')?.value;if(!x){g('modelOut').textContent='Выбери карточку или «нет подходящего источника».';return;}const k=note(m,d,z);
+  g('modelOut').textContent=x===k?(k==='a'?'Подходит A: 12 сданных проектов 16 мая.':k==='b'?'Подходит B: 18 идей 15 мая.':'Подтверждения нет: даты или показатели не совпадают.')+(z==='source'?' Дату и источник можно перепроверить.':' Популярность не подтверждает ответ. Укажи первичный источник.'):'Не совпадает дата или показатель. Сверь обе строки с запросом.';
+ };
+ for(const i of ['scMetric','scDate','scProof'])g(i).onchange=()=>{g('scQuery').textContent='';g('modelOut').textContent='Условие изменилось — собери запрос заново.';};
+ g('scReset').onclick=()=>{for(const i of ['scMetric','scDate','scProof'])g(i).value='m';h.querySelectorAll('[name=sc]').forEach(a=>a.checked=false);g('scQuery').textContent='';g('modelOut').textContent='';};
+};
+M.ineqSystem6=h=>miniModel(h,[['isl','Первая граница',-2,-10,10],['isr','Вторая граница',3,-10,10],['islc','Первое условие',0,0,1,['x больше первой границы','x не меньше первой границы']],['isrc','Второе условие',1,0,1,['x меньше второй границы','x не больше второй границы']]],(a,b,l,r)=>{
+ const X=x=>256+18*x,p=X(a),q=X(b),both=a<b||a===b&&l&&r,axis=y=>L(45,y,470,y,'#c6d9e7');
+ return {view:'0 0 510 200',svg:axis(40)+axis(90)+axis(145)+L(p,40,470,40,'#1978a0',5)+C(p,40,5,'#1978a0',l?'#1978a0':'white')+L(45,90,q,90,'#ae591e',5)+C(q,90,5,'#ae591e',r?'#ae591e':'white')+(both?L(p,145,q,145,'#007953',5)+C(p,145,5,'#007953',l?'#007953':'white')+C(q,145,5,'#007953',r?'#007953':'white'):T(254,169,'Нет общего участка'))+T(p,23,a)+T(q,73,b),text:`Решение системы: ${both?a===b?`{${a}}`:`${l?'[':'('}${a}; ${b}${r?']':')'}`:'∅'}.`};
+});
+M.identities7=h=>miniModel(h,[['ida','Число a',3,-8,8],['idb','Коэффициент b',0,-16,16],['idc','Число c',9,0,64],['idx','Пробное x',0,-12,12]],(a,b,c,x)=>{
+ const first=(x+a)**2,second=x*x+b*x+c,ok=b===2*a&&c===a*a;
+ return {view:'0 0 500 172',svg:R(16,15,224,97,'#d9f1fd')+R(258,15,224,97,'#d7f4e5')+T(129,49,`(x + (${a}))²`)+T(369,49,`x² + (${b})x + ${c}`)+T(129,82,`Коэффициенты: 1, ${2*a}, ${a*a}`,14)+T(369,82,`Коэффициенты: 1, ${b}, ${c}`,14)+T(250,148,`При x=${x}: ${first} ${first===second?'=':'≠'} ${second}`),text:ok?'Тождество: все соответствующие коэффициенты совпали.':(first===second?'Значения совпали в этой точке, но это не тождество: коэффициенты различаются.':'Контрпример: значения различаются. Это не тождество.')};
+});
+M.projection7=h=>miniModel(h,[['pah','Высота AH',4,1,20],['pab','Координата B относительно H',3,-20,20]],(h,b)=>{
+ const s=115/Math.max(h,Math.abs(b),1),X=236,Y=155,a=X+b*s,yy=Y-h*s,u=h*h+b*b;
+ return {view:'0 0 488 207',svg:L(23,Y,467,Y)+L(X,Y,X,yy,'#17659b',4)+L(X,yy,a,Y,'#a85316',4)+L(X,Y,a,Y,'#078357',5)+R(X,Y-10,10,10,'white')+T(X,yy-10,'A')+T(X,Y+24,'H')+(b?T(a,Y+24,'B'):T(X+34,Y+24,'= B'))+T(247,202,'Синяя высота · оранжевая наклонная · зелёная проекция',13),text:`AH = ${h}, HB = ${Math.abs(b)}, AB = ${Number.isInteger(Math.sqrt(u))?Math.sqrt(u):'√'+u}. `+(!b?'При B=H проекция нулевая, AB совпадает с перпендикуляром.':'HB лежит на данной прямой.')};
+});
+M.logGraph11=h=>miniModel(h,[['lgpn','Числитель основания',2,1,8],['lgpd','Знаменатель основания',1,1,8],['lgpx','Показатель k',2,-3,3],['lgpv','Что показать?',2,0,2,['Показательная','Логарифмическая','Обе кривые']]],(n,d,k,mode)=>{
+ if(n===d)throw Error('Основание не может быть равно 1.');
+ const a=n/d,P=(x,y)=>[243+x*34,120-y*24],v=a**k;
+ const pts=Array.from({length:241},(_,i)=>{const x=i/24-5,y=a**x;return [P(x,y),P(y,x)]});
+ const graph=(i,c)=>`<polyline points="${pts.map(p=>p[i].join(',')).join(' ')}" stroke="${c}" stroke-width="3" fill="none"/>`;
+ const dot=(x,y,c)=>{const [u,v]=P(x,y);return u>=25&&u<=470&&v>=9&&v<=222?C(u,v,5,c):'';};
+ return {view:'0 0 505 250',svg:'<defs><clipPath id="lpg"><rect x="26" y="9" width="444" height="213"/></clipPath></defs>'+L(26,120,471,120)+L(243,9,243,222)+L(110,216,380,23,'#c4c3d7',1)+'<g clip-path="url(#lpg)">'+(mode===1?'':graph(0,'#0e6d91')+dot(k,v,'#0e6d91'))+(mode===0?'':graph(1,'#a44d1d')+dot(v,k,'#a44d1d'))+'</g>'+T(125,240,'Синий: y=aˣ',14)+T(370,240,'Оранжевый: y=logₐx',14),text:`k = ${k}, a^k = ${f((k>=0?n:d)**Math.abs(k),(k>=0?d:n)**Math.abs(k))}. При отражении меняются координаты. Область логарифма: x > 0.`};
+});
+M.sphereTangent11=h=>miniModel(h,[['stP','Направление к точке касания',0,0,2,['(3; 4; 0)','(0; 0; 5)','(0; −7; 0)']],['stD','Сдвиг относительно касательной, см',0,-15,15]],(i,d)=>{
+ const a=[[3,4,0],[0,0,5],[0,-7,0]][i],r=i===2?7:5,offset=r+d,s=76/Math.max(r,Math.abs(offset),1),x=148,y=112,X=x+offset*s, rhs=r*offset;
+ const delta=Math.abs(offset)-r,typ=delta===0?'Касательная: одна общая точка.':delta<0?'Секущая: общие точки образуют окружность.':'Внешняя плоскость: нет общих точек.';
+ const coeff=a.map((n,i)=>n?n+'xyz'[i]:null).filter(Boolean).join(' + ');
+ return {view:'0 0 510 226',svg:C(x,y,r*s,'#355b80','#d4eafa')+C(x,y,4,'#355b80')+L(x,y,x+r*s,y,'#086d55',4)+L(X,22,X,203,'#a54a1c',3)+T(355,73,`${coeff} = ${rhs}`)+T(355,111,`Расстояние до центра: ${Math.abs(offset)} см`,14),text:`${coeff} = ${rhs}. ${typ}`};
+});
+})();
