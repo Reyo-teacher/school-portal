@@ -1491,3 +1491,96 @@ M.cylinderElements11=h=>miniModel(h,[['ceR','Радиус r',3,1,12],['ceH','В�
  [`Ось проходит через центры оснований. Отрезок между центрами: ${H}.`,`Радиус от центра до края основания: ${r}. Диаметр: ${2*r}.`,`Образующая параллельна оси, её длина ${H}.`][k]);
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#153a53">${safe(s)}</text>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" stroke="#527989"/>`;
+const L=(x,y,a,b,c='#426b80',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`;
+const C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="#426b80" fill="${c}"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+const f=x=>Number.isInteger(x)?String(x):'≈ '+Number(x.toFixed(4)).toString().replace('.',',');
+const q=(n,d)=>ratText(rat(BigInt(n),BigInt(d)));
+M.bracketEquation6=h=>miniModel(h,[['beK','Множитель k',-2,-12,12],['beB','Число b в скобках',-3,-12,12],['beC','Коэффициент c',5,-12,12],['beD','Правая часть d',15,-50,50],['beS','Шаг',0,0,3,['Исходная запись','Раскрытие','Подобные члены','Решение и проверка']]],(k,b,c,d,s)=>{
+ const j=(z,post='')=>(z<0?' − ':' + ')+Math.abs(z)+post, n=k+c,r=k*b, z=d-r;
+ const lines=[`${k}(x${j(b)})${j(c,'x')} = ${d}`,`${k}x${j(r)}${j(c,'x')} = ${d}`,`${n}x${j(r)} = ${d}`,n?`${n}x = ${z}; x = ${q(z,n)}; подстановка: ${d} = ${d}`:z?`0 = ${z} · нет корней`:'0 = 0 · любое число'];
+ const why=['Распредели k на оба слагаемых в скобках.',`Свободный член k·b = ${r}. Знак берём из произведения.`,'Собери только члены с одной и той же переменной.',n?'Перенеси свободный член, затем раздели на ненулевой коэффициент.':'Не дели на ноль: сравни свободные члены.'][s];
+ return V(lines.slice(0,s+1).map((a,i)=>R(37,13+54*i,436,41,i===s?'#d7f0e5':'#eff8fc')+T(255,40+54*i,a,20)).join(''),lines[s]+'. '+why);
+});
+M.subtractWhole5=h=>miniModel(h,[['swW','Целое число плиток',2,1,4],['swN','Сколько долей убрать',3,0,11],['swD','Долей в одной плитке',4,2,12]],(w,n,d)=>{
+ if(n>=d)throw Error('В этой модели убираем меньше одной последней плитки: числитель меньше знаменателя.');
+ const size=444/(w*d),m=w*d-n;
+ return V(Array.from({length:w*d},(_,i)=>R(32+i*size,80,size-1,49,i<m?'#9bdabb':'#ffe4d7')).join('')+Array.from({length:w},(_,i)=>T(32+(i+.5)*size*d,61,'Целая '+(i+1),16)).join('')+T(255,178,`Размен: ${w*d}/${d} − ${n}/${d} = ${m}/${d}`,25)+T(255,215,`Порций по 1/${d}: ${m}`),`Осталось ${q(m,d)} плитки; порций по 1/${d}: ${m}.`);
+});
+M.inverseStory5=h=>miniModel(h,[['isN','Известное число',20,0,120],['isP','Выделено долей',3,1,12],['isD','Долей в целом',5,1,12],['isM','Что известно',0,0,1,['Вся величина','Выделенная часть']]],(n,p,d,m)=>{
+ if(p>d)throw Error('Выделенных долей не может быть больше, чем долей в целом.');
+ const u=m?p:d, whole=q(n*d,u),part=q(n*p,u),unit=q(n,u),width=440/d;
+ return V(Array.from({length:d},(_,i)=>R(34+i*width,92,width-1,45,i<p?'#7ed6bc':'#e8f4fc')).join('')+T(255,52,'Целое: '+whole,26)+T(255,178,'Выделенная часть: '+part,24)+T(255,213,'Одна доля: '+unit,21),`1 доля = ${n} / ${u} = ${unit}. Часть: ${part}. Целое: ${whole}.`);
+});
+M.cubeChoice7=h=>miniModel(h,[['ccA','a',3,-12,12],['ccB','b',2,-12,12],['ccS','Знак',0,0,1,['Плюс','Минус']],['ccM','Структура',0,0,1,['Сумма или разность кубов','Куб двучлена']]],(a,b,s,m)=>{
+ const t=s?-1:1, bin=(a+t*b)**3, simple=a**3+t*b**3;const mixed1=3*t*a*a*b,mixed2=3*a*b*b;
+ return V(T(255,28,m?'Куб двучлена':'Сумма / разность кубов',22)+['a³','a²b','ab²','b³'].map((name,i)=>R(32+114*i,68,104,65,(i===1||i===2)&&m?'#ffdf9a':'#d6edf7')+T(84+114*i,59,name)+T(84+114*i,107,(m?[a**3,mixed1,mixed2,t*b**3]:[a**3,0,0,t*b**3])[i],24)).join('')+T(255,180,`Значение: ${m?bin:simple}`,27)+T(255,216,`Разность с кубом двучлена: ${bin-simple}`,18),m?`Куб двучлена: ${bin}. Смешанные члены ${mixed1} и ${mixed2} входят в сумму.`:`Сумма/разность кубов: ${simple}; смешанные члены сокращаются. Куб двучлена: ${bin}.`);
+});
+M.parallelSteps7=h=>{
+ h.innerHTML='<div class="frac-form"><label>Данный угол α, °<input id="psA" type="number" min="20" max="160" value="68"></label><label>Доказываем<select id="psTarget"><option value="adj">Сумма внутренних односторонних</option><option value="alt">Равенство накрест лежащих</option></select></label></div><p><label>Какой шаг следующий?<select id="psStep"><option value="">Выбери обоснование</option><option value="corr">Перенести угол в соответственную позицию</option><option value="vert">Взять вертикальный к перенесённому углу</option><option value="supp">Взять смежный к перенесённому углу</option></select></label> <button class="primary" id="psCheck" type="button">Добавить шаг</button> <button id="psReset" type="button">Сначала</button></p><div class="svgframe"><svg role="img" id="modelSvg" viewBox="0 0 510 235"></svg></div><p role="status" id="modelOut"></p>';
+ const g=id=>h.querySelector('#'+id),svg=g('modelSvg'),out=g('modelOut');let j=0;
+ function render(){const a=g('psA').valueAsNumber;if(!Number.isInteger(a)||a<20||a>160){svg.replaceChildren();out.textContent='Угол должен быть целым от 20° до 160°.';return false}
+  const alt=g('psTarget').value==='alt',dx=61/Math.tan(a*Math.PI/180),x=255-dx,y=255+dx, lines=L(30,55,480,55)+L(30,177,480,177)+L(x-dx*.45,27,y+dx*.45,205,'#426b80',3);
+  svg.innerHTML=lines+C(x,55,6,'#ffc678')+T(x+53,85,a+'°',20)+(j?C(y,177,6,'#89cced')+T(y+52,207,a+'°',20):'')+(j>1?T(y+(alt?-53:52),151,(alt?a:180-a)+'°',20):'');
+  svg.setAttribute('aria-label','Две параллельные прямые и секущая. Данный внутренний угол '+a+' градусов.');return true;
+ }
+ function reset(){j=0;g('psStep').value='';g('psCheck').disabled=false;if(render())out.textContent='Выбери первый шаг доказательства.';}
+ function check(){if(!render())return;const k=g('psStep').value,alt=g('psTarget').value==='alt',a=g('psA').valueAsNumber;
+  if(!k){out.textContent='Сначала выбери обоснование.';return}
+  if(k!== (j===0?'corr':alt?'vert':'supp')){out.textContent=j===0?'Сначала свяжи пересечения: нужен соответственный угол.':alt?'Нужен угол напротив соответственного, то есть вертикальный.':'Нужен угол на другой стороне общей стороны, то есть смежный.';return}
+  j++;render();g('psStep').value='';
+  out.textContent=j===1?'Шаг 1: соответственные равны, получено '+a+'°. Добавь второй шаг.':alt?'Шаг 2: вертикальные равны, поэтому накрест лежащий угол '+a+'°.':'Шаг 2: смежные дают 180°. Искомый угол '+(180-a)+'°, сумма внутренних односторонних 180°.';
+  g('psCheck').disabled=j===2;
+ }
+ g('psCheck').onclick=check;g('psReset').onclick=reset;g('psA').oninput=reset;g('psTarget').onchange=reset;reset();
+};
+M.rootsMultiplicity11=h=>miniModel(h,[['rmX','Действительный корень u',2,-6,6],['rmM','Кратность действительного корня',3,1,6],['rmI','Мнимая часть сопряжённой пары',2,1,6],['rmC','Фактор с парой',1,0,1,['Без пары','Добавить пару ±bi']]],(u,m,b,c)=>{
+ const x=z=>255+27*z,y=z=>102-12*z;
+ return V(L(35,102,475,102)+L(255,20,255,188)+C(x(u),102,12,'#ffc678')+T(x(u)+4,133,u+', кратн. '+m,16)+(c?C(255,y(b),8,'#9edcf3')+C(255,y(-b),8,'#9edcf3')+T(292,y(b)+4,b+'i',15)+T(292,y(-b)+4,'−'+b+'i',15):'')+T(255,222,`Степень ${m+2*c} · различных ${1+2*c}`,24),`Степень: ${m+2*c}. Различных корней: ${1+2*c}. С кратностями: ${m+2*c}.`);
+});
+M.coneElements11=h=>miniModel(h,[['coR','Радиус r',3,1,12],['coH','Высота h',4,1,12],['coV','Вид',0,0,2,['Треугольник вращения','Конус','Осевое сечение']]],(r,H,m)=>{
+ const s=145/Math.max(r,H),x=255,y=22,w=r*s,h=H*s,floor=y+h;
+ const body=m===0?'':m===1?`<ellipse cx="${x}" cy="${floor}" rx="${w}" ry="12" fill="#daeff8" stroke="#527989"/>`:L(x-w,floor,x+w,floor,'#397a61',3);
+ return V(body+L(x,y,x,floor,'#a04d27',3)+L(x,floor,x+w,floor,'#397a61',3)+L(x,y,x+w,floor,'#136f95',4)+(m?L(x,y,x-w,floor,'#136f95',4):'')+T(255,210,`r=${r} · h=${H} · образующая ${f(Math.hypot(r,H))}`,22),`Радиус ${r}; высота ${H}; образующая ${f(Math.hypot(r,H))}; диаметр ${2*r}.`);
+});
+M.spherePlaneCoord11=h=>miniModel(h,[['spx','Центр x₀',3,-12,12],['spy','Центр y₀',4,-12,12],['spz','Центр z₀',0,-12,12],['spr','Радиус',5,1,12],['spa','A',3,-12,12],['spb','B',4,-12,12],['spc','C',0,-12,12],['spd','D',0,-30,30]],(x,y,z,r,a,b,c,D)=>{
+ const u=a*x+b*y+c*z+D,v=a*a+b*b+c*c;
+ if(!v)throw Error('A, B и C не могут одновременно быть нулями: у плоскости нужна ненулевая нормаль.');
+ const delta=v*r*r-u*u,dist=Math.abs(u)/Math.sqrt(v), px=255+Math.min(180,75*dist/r),ch=delta>0?75*Math.sqrt(delta/v)/r:0;
+ const result=delta>0?'окружность радиуса '+f(Math.sqrt(delta/v)):delta===0?'касание, одна общая точка':'нет общих точек';
+ return V(C(255,103,75,'#e4f5fc')+L(px,15,px,191,'#ab5325',3)+(ch?L(px,103-ch,px,103+ch,'#147250',6):delta===0?C(px,103,5,'#147250'):'')+C(255,103,5,'#103c59')+T(255,223,'d '+(Number.isInteger(dist)?'= ':'')+f(dist)+' · '+result,19),`d = |${u}|/√${v}`+(Number.isInteger(dist)?` = ${dist}`:` ${f(dist)}`)+`; ${result}.`);
+});
+})();
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#153a53">${safe(s)}</text>`;
+const L=(x,y,a,b,c='#426b80',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+M.fixPolygon7=h=>miniModel(h,[['fp1','Частота при x=1',3,0,10],['fp2','Частота при x=2',0,0,10],['fp3','Частота при x=3',1,0,10],['fp4','Частота при x=4',4,0,10]],(...a)=>{
+ const mx=Math.max(...a,1), px=i=>75+112*i,py=v=>178-140*v/mx;
+ const graph='<polyline points="'+a.map((v,i)=>px(i)+','+py(v)).join(' ')+'" fill="none" stroke="#168566" stroke-width="4"/>';
+ const b=a.filter(Boolean), bad=b.some((v,i)=>v!==a[i]||a.indexOf(0)<i);
+ return V(L(40,178,478,178)+graph+a.map((v,i)=>T(px(i),205,i+1)+`<circle cx="${px(i)}" cy="${py(v)}" r="7" fill="#136f95"/>`+T(px(i),py(v)-12,v)).join(''),
+ 'Верные точки: '+a.map((v,i)=>'('+(i+1)+';'+v+')').join(', ')+'. '+(a.includes(0)?'Удалять нулевые позиции и сдвигать x нельзя.':'Частоты не равны нулю.')+' Всего '+a.reduce((x,y)=>x+y,0)+'.');
+});
+M.fixTriangles7=h=>miniModel(h,[['ftA','Положение угла',1,0,1,['При A и D','При B и E']]],mode=>{
+ const draw=(x,labels)=>`<path d="M ${x} 137 l 65 -85 l 80 85 Z" fill="#ecf7fb" stroke="#2d6a89" stroke-width="3"/>`+T(x-11,154,labels[0])+T(x+65,42,labels[1])+T(x+151,153,labels[2])+L(x+28,88,x+43,100,'#138468',4)+L(x+61,130,x+61,143,'#ab5325',4)+`<circle cx="${mode?x+65:x}" cy="${mode?52:137}" r="8" fill="#fbbb73"/>`;
+ return V(draw(66,['A','B','C'])+draw(301,['D','E','F'])+T(255,203,mode?'Угол не между данными сторонами':'Угол между данными сторонами',22),mode?'∠B и ∠E не заключены между указанными сторонами. Первый признак не применяем.':'∠A и ∠D лежат между указанными сторонами. Первый признак выполняется.');
+});
+M.fixRadical11=h=>miniModel(h,[['fxA','a под корнем',2,-9,9],['fxB','Правая часть b',-1,-8,8]],(a,b)=>{
+ const X=z=>70+350*(z+(a))/(Math.max(1,b*b));const same=b===0;
+ return V(L(55,122,460,122)+(b>=0?L(70,122,X(b*b-a),122,'#147250',8):'')+(b>=0?`<circle cx="70" cy="122" r="7" fill="#147250"/>`+T(70,156,-a):'')+(b>0?`<circle cx="420" cy="122" r="7" fill="#147250"/>`+T(420,156,b*b-a):'')+T(255,51,`√(x + (${a})) ≤ ${b}`,23),
+ b<0?'∅: слева корень неотрицателен, справа отрицательное число.':same?`{${-a}}: корень должен быть нулём.`:`[${-a}; ${b*b-a}]: учитываем ОДЗ и квадрат неотрицательного b.`);
+});
+M.fixPlane11=h=>miniModel(h,[['fzZ','Координата z точки',-3,-12,12],['fzX','Горизонтальная составляющая вектора',4,-12,12],['fzY','Вертикальная составляющая вектора',3,-12,12],['fzM','Режим',0,0,1,['Расстояние','Угол']]],(z,x,y,m)=>{
+ if(m&&!x&&!y)throw Error('Нулевой вектор не задаёт направление прямой.');
+ const p=z*6, u=Math.abs(x),v=Math.abs(y),nx=9*u,ny=9*v;
+ return V(L(50,130,462,130)+(!m?L(255,130,255,130-p,'#08704d',3)+T(274,124-p,'M')+T(255,209,`|z| = ${Math.abs(z)}`,24):L(165,130,165+nx,130-ny,'#166b91',4)+L(165+nx,130,165+nx,130-ny,'#a65527',3)+T(255,211,`sin α = ${v}/√${u*u+v*v}`,22)),
+ !m?`d=|${z}|=${Math.abs(z)}. Знак уравнения плоскости не влияет на расстояние.`:`sin α = ${v}/√${u*u+v*v}. Берём вертикальную составляющую: она напротив угла к плоскости.`);
+});
+})();
