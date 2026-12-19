@@ -141,9 +141,13 @@ if(typeof document!=='undefined'){
   $('quickGo').disabled=!offline;
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
   $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
-   const r=group[0],label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(r.n?' · № '+r.n:(r.ktpNums?.length||r.refs?.length)?' · КТП: № '+(r.ktpNums?.length?r.ktpNums:r.refs).join(', '):'');
-   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3>'+(r.schoolTitles?.[0]&&norm(r.schoolTitles[0])!==norm(r.t)?'<p class="muted">Тема КТП: '+safe(r.schoolTitles[0])+'</p>':'')+'<p class="muted">'+safe(label)+'</p><p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
-    const name=v.offline?'Открыть автономный урок':group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
+   const r=group[0], refs=[...new Set([...(r.ktpNums||[]),...(r.refs||[]),...(r.n?[r.n]:[])])].sort((a,b)=>a-b);
+   const input=$('query').value.trim(), exact=input.match(/(?:^|\s)№\s*(\d+)(?![\d.])/u)||input.match(/^(\d+)$/);
+   const picked=exact&&refs.includes(+exact[1])?+exact[1]:null;
+   const label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(refs.length?' · № '+(picked??refs.join(', ')):'');
+   const shared= r.offline&&refs.length>1?' <p class="muted">Общий модуль для номеров: '+safe(refs.map(n=>'№ '+n).join(', '))+'</p>':'';
+   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3>'+(r.schoolTitles?.[0]&&norm(r.schoolTitles[0])!==norm(r.t)?'<p class="muted">Тема КТП: '+safe(r.schoolTitles[0])+'</p>':'')+'<p class="muted">'+safe(label)+'</p>'+shared+'<p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
+    const name=v.offline?'Открыть автономный урок'+(refs.length===1?' № '+refs[0]:''):group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
     const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
     const star=favorites.has(v.id);
