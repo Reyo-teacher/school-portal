@@ -808,3 +808,23 @@ M.linePlane11=h=>miniModel(h,[['lpX','Горизонтальная состав�
  return {view:'0 0 485 205',svg:ln(48,b,321,b)+ln(a,b,a,26,'#91631b')+ln(a,b,X,Y,'#006b62',4)+ln(X,Y,X,b,'#196088')+dot(a,b,'#365a60')+t(90,25,'Нормаль')+t(317,179,'Плоскость z = 0')+t(378,53,'Угол с плоскостью')+t(378,98,angle,25)+t(378,131,`sin α = ${trig}`),text:`sin α = ${trig}. Угол ${angle}. Схема показывает острый или предельный угол, независимо от знаков координат.`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,s,f=16)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" fill="#183c56">${s}</text>`;
+const line=(x,y,u,v,c='#40647e',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`;
+const dot=(x,y,r,c='#087358',fill=c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${c}" stroke-width="2"/>`;
+M.roundDecimal5=h=>miniModel(h,[['rdn','Число в тысячных',9995,0,99999],['rdp','Округлить',2,0,2,['До целых','До десятых','До сотых']]],(n,p)=>{
+ const step=10**(3-p),low=Math.floor(n/step)*step,high=low+step,mid=(high+low)/2,v=(n-low)*2>=step?high:low;
+ const f=(x,digits)=>(x/1000).toFixed(digits).replace('.',',');
+ const x=55+380*(n-low)/step,svg=line(55,100,435,100)+dot(55,100,5)+dot(435,100,5)+line(245,66,245,115,'#79708a')+dot(x,75,5,'#9c4517')+line(x,76,x,98,'#9c4517')+t(x,56,f(n,3))+t(55,133,f(low,p))+t(435,133,f(high,p))+t(245,162,'Середина: '+f(mid,3));
+ return {view:'0 0 490 187',svg,text:`${f(n,3)} ${n===low?'=':'≈'} ${f(v,p)}. `+(n===low?'Число уже стоит на нужной отметке.':n===mid?'Ровно середина: округляем вверх.':v===low?'Ближе левая отметка.':'Ближе правая отметка.')};
+});
+M.solveIneq6=h=>miniModel(h,[['lik','Коэффициент k',-3,-12,12],['lib','Правая часть b',6,-24,24],['lis','Знак',3,0,3,['<','≤','>','≥']]],(k,b,op)=>{
+ const ops=['<','≤','>','≥'],included=op%2===1,axis=line(25,70,445,70);
+ if(!k){const yes=[0<b,0<=b,0>b,0>=b][op];return {view:'0 0 470 132',svg:axis+(yes?line(25,70,445,70,'#087358',6):t(235,110,'Пустое множество')),text:`0 ${ops[op]} ${b}: условие ${yes?'верно для любого x.':'ложно; решений нет.'}`};}
+ const sign=k>0?op:(op+2)%4,toRight=sign>=2,z=ratText(rat(BigInt(b),BigInt(k))),end=toRight?435:35;
+ const svg=axis+line(235,70,end,70,'#087358',6)+line(end,70,end+(toRight?-12:12),60,'#087358',3)+line(end,70,end+(toRight?-12:12),80,'#087358',3)+dot(235,70,7,'#087358',included?'#087358':'white')+t(235,108,z);
+ return {view:'0 0 470 132',svg,text:`x ${ops[sign]} ${z}. ${k<0?'Делим на отрицательное число и меняем знак.':'Делим на положительное число, знак сохраняется.'}`};
+});
+})();
