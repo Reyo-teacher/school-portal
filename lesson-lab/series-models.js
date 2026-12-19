@@ -989,3 +989,63 @@ M.sphereTangent11=h=>miniModel(h,[['stP','Направление к точке �
  return {view:'0 0 510 226',svg:C(x,y,r*s,'#355b80','#d4eafa')+C(x,y,4,'#355b80')+L(x,y,x+r*s,y,'#086d55',4)+L(X,22,X,203,'#a54a1c',3)+T(355,73,`${coeff} = ${rhs}`)+T(355,111,`Расстояние до центра: ${Math.abs(offset)} см`,14),text:`${coeff} = ${rhs}. ${typ}`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,s,n=16)=>`<text x="${x}" y="${y}" font-size="${n}" fill="#15334d" text-anchor="middle">${s}</text>`;
+const l=(a,b,c,d,s='#526e83',w=2)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}" />`;
+const r=(x,y,w,h,c,s='#49738e')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${c}" stroke="${s}" stroke-width="2"/>`;
+const c=(x,y,r,f,s='#346383')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const f=(x,k=3)=>x.toLocaleString('ru-RU',{maximumFractionDigits:k,useGrouping:false});
+const sqrt=n=>Number.isInteger(Math.sqrt(n))?Math.sqrt(n):'√'+n;
+const dot=(x,y,closed,color='#126850')=>c(x,y,5,closed?color:'white',color);
+M.setMembers5=h=>miniModel(h,[['setN','Карточки от 1 до… (0 — нет карточек)',6,0,12],['setF','Условие корзины',1,0,3,['Все','Только чётные','Только нечётные','Больше 12']],['setTest','Проверяемое число',4,0,15]],(n,mode,p)=>{
+ const all=Array.from({length:n},(_,i)=>i+1), yes=x=>mode===0||mode===1&&x%2===0||mode===2&&x%2===1||mode===3&&x>12, a=all.filter(yes), b=all.filter(x=>!yes(x));
+ const chips=(row,y)=>row.map((v,i)=>{const x=40+i*39;return c(x,y,14,p===v?'#ffcf78':'white')+t(x,y+5,v,14)}).join('');
+ return {view:'0 0 520 212',svg:r(14,14,490,82,'#dbf6ea')+r(14,114,490,82,'#e5edf6')+t(258,39,'Множество A')+t(258,139,'Карточки вне A')+(a.length?chips(a,67):t(260,72,'∅',25))+(b.length?chips(b,169):t(260,174,'Нет карточек',14)),text:`A = ${a.length?'{'+a.join(', ')+'}':'∅'}. ${p} ${a.includes(p)?'∈':'∉'} A. Число элементов: ${a.length}.`};
+});
+M.flowScheme6=h=>miniModel(h,[['fsOrder','Порядок действий',0,0,2,['Заявка → выдача → проверка','Заявка → проверка → выдача','Проверка → заявка → выдача']],['fsAlign','Выравнивание центров',0,0,1,['По черновику','По одной горизонтали']],['fsGap','Расстояния между блоками',0,0,1,['Разные','Одинаковые']],['fsArrows','Направление стрелок',0,0,1,['Слева направо','Справа налево']],['fsOp','Операция для значка «окно»',0,0,2,['Объединение','Пересечение','Вычитание']]],(o,a,g,ar,op)=>{
+ const names=[['Заявка','Выдача','Проверка'],['Заявка','Проверка','Выдача'],['Проверка','Заявка','Выдача']][o],xs=g?[20,190,360]:[20,159,360],ys=a?[32,32,32]:[32,65,20];
+ const connectors=xs.slice(0,2).map((x,i)=>{const from=[x+130,ys[i]+23],to=[xs[i+1]-4,ys[i+1]+23],s=ar?to:from,e=ar?from:to;return `<line x1="${s[0]}" y1="${s[1]}" x2="${e[0]}" y2="${e[1]}" stroke="#27536e" stroke-width="2" marker-end="url(#fsEnd)"/>`}).join('');
+ const glyph=op===0?r(222,136,64,64,'#d89448'):op===1?r(240,154,28,28,'#d89448'):`<path d="M222 136H286V200H222Z M240 154H268V182H240Z" fill-rule="evenodd" fill="#d89448" stroke="#7a501f" stroke-width="2"/>`;
+ const bad=[o!==1?'сначала заявка, затем проверка, потом выдача':'',!a?'выровняй центры':'',!g?'сделай равными промежутки':'',ar?'стрелки должны вести от заявки к выдаче':'',op!==2?'для окна вычти внутреннюю фигуру':''].filter(Boolean);
+ return {view:'0 0 510 242',svg:'<defs><marker id="fsEnd" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#27536e"/></marker></defs>'+connectors+xs.map((x,i)=>r(x,ys[i],130,46,['#d9f3e6','#e2effa','#ffedcf'][i])+t(x+65,ys[i]+30,names[i])).join('')+glyph+t(254,226,'Значок «окно»'),text:bad.length?'Проверь проект: '+bad.join('; ')+'.':'Все пять критериев выполнены. Назови порядок действий и объясни, как получился вырез.'};
+});
+M.absInside6=h=>miniModel(h,[['abiA','Расстояние a',3,-10,10],['abiS','Знак',0,0,1,['Меньше','Меньше или равно']],['abiX','Пробная точка x',-3,-12,12]],(a,s,x)=>{
+ const X=v=>267+17*v,ok=s?Math.abs(x)<=a:Math.abs(x)<a,non=a>0||a===0&&s,col='#126850';
+ const interval=a>0?`${s?'[':'('}${-a}; ${a}${s?']':')'}`:a===0&&s?'{0}':'∅';
+ return {view:'0 0 534 181',svg:l(35,87,499,87)+t(266,116,0)+(non?l(X(-a),87,X(a),87,col,5)+dot(X(-a),87,s,col)+dot(X(a),87,s,col)+(a?t(X(-a),116,-a)+t(X(a),116,a):''):t(267,142,'Нет подходящего участка'))+l(X(x),43,X(x),73,'#b25f20',3)+t(X(x),33,'x='+x,14),text:`Решение: ${interval}. |${x}| = ${Math.abs(x)}; пробная точка ${ok?'подходит':'не подходит'}.`};
+});
+M.wordModel7=h=>miniModel(h,[['wmN','Число одинаковых наборов',4,2,10],['wmFee','Доставка, ₸ (один раз)',200,1,2000],['wmTotal','Всего уплачено, ₸',1800,0,10000],['wmEq','Уравнение (n — число наборов, d — доставка, T — итог)',0,0,2,['n·x + d = T','n·(x + d) = T','x + n·d = T']]],(n,d,T,q)=>{
+ const diff=T-d, valid=diff>=0&&diff%n===0;
+ let bar='';
+ if(T>=d){const W=450,w=T===0?0:W*d/T,b=(W-w)/n;
+  bar=(w>0?r(37,49,w,45,'#ffdf9f'):'')+Array.from({length:n},(_,i)=>b>=1?r(37+w+i*b,49,b,45,'#d9f3e6')+(b>19?t(37+w+(i+.5)*b,78,'x',14):''):'').join('');}
+ const status=q!==0?'Сначала исправь модель: доставку прибавляем один раз.':diff<0?'Условие невозможно: доставка дороже всей покупки.':!valid?`После доставки ${diff} ₸: сумма не делится на ${n} для точной целой цены.`:`x = ${diff/n} ₸. Проверка: ${n}·${diff/n}+${d}=${T}.`;
+ return {view:'0 0 524 155',svg:t(262,29,`Всего ${T} ₸ · доставка ${d} ₸`)+bar+t(262,127,`Одинаковых наборов: ${n}`),text:`${n}x + ${d} = ${T}. ${status}`};
+});
+M.uniquePerp7=h=>miniModel(h,[['upH','Где точка P?',1,0,1,['На прямой l','Вне прямой l']],['upA','Первое направление, °',90,1,359],['upB','Второе направление, °',270,1,359]],(h,a,b)=>{
+ const x=249,y=h?65:161,Y=161,is=a%180===90,js=b%180===90,same=a%180===b%180;
+ const ray=(u,col,w)=>{
+  const k=u*Math.PI/180,dx=Math.cos(k),dy=-Math.sin(k);
+  return l(x-480*dx,y-480*dy,x+480*dx,y+480*dy,col,w);
+ };
+ const other=same?'Это одна прямая: выбранные направления совпадают с точностью до 180°.' : is||js?'Из этих двух прямых только одна образует угол 90° с l.':'Ни одна из этих двух прямых не перпендикулярна l.';
+ const proof=h?'Два разных основания дали бы треугольник с двумя прямыми углами.':'Угол поворота 90° задаёт одну прямую; 270° даёт противоположный луч.';
+ return {view:'0 0 500 212',svg:'<defs><clipPath id="upClip"><rect x="24" y="19" width="452" height="171"/></clipPath></defs>'+l(25,Y,477,Y)+t(470,Y+22,'l')+`<g clip-path="url(#upClip)">${ray(a,'#0e658f',5)}${ray(b,'#a15b24',same?2:4)}</g>`+c(x,y,5,'#152c43')+t(x+16,y-10,'P')+((is||js)?`<path d="M${x} ${Y-12}h12v12" fill="none" stroke="#143d67" stroke-width="2"/>`:'')+t(247,204,`Синяя: ${a}° · оранжевая: ${b}°`,14),text:other+' '+proof};
+});
+M.expCalc11=h=>miniModel(h,[['eca','Основание',1,0,3,['1/2','2','3','e']],['ecL','Начальная граница',0,-3,3],['ecR','Конечная граница / точка касания',2,-3,3]],(mode,a,b)=>{
+ const base=[.5,2,3,Math.E][mode],label=['(1/2)','2','3','e'][mode],ln=Math.log(base),as=base**a,bs=base**b,low=Math.min(a,b),high=Math.max(a,b), slope=ln*bs, area=(bs-as)/ln;
+ const max=Math.max(1,base**(-3.4),base**3.4),X=x=>255+x*62,Y=y=>193-160*y/max;
+ const points=(a,b)=>Array.from({length:101},(_,i)=>{const z=a+(b-a)*i/100;return X(z)+','+Y(base**z)}).join(' ');
+ return {view:'0 0 510 234',svg:l(30,193,480,193)+l(255,24,255,198)+t(487,196,'x')+`<polygon points="${X(low)},193 ${points(low,high)} ${X(high)},193" fill="${a>b?'#ffddad':'#c9eee0'}"/><polyline points="${points(-3.4,3.4)}" stroke="#155f8c" stroke-width="3" fill="none"/><defs><clipPath id="ecClip"><rect x="29" y="24" width="451" height="170"/></clipPath></defs><g clip-path="url(#ecClip)">${l(X(b-1.1),Y(bs-slope*1.1),X(b+1.1),Y(bs+slope*1.1),'#ad4d16',3)}</g>`+c(X(b),Y(bs),4,'#ad4d16')+t(255,222,'Синий график · оранжевая касательная',14),text:`f(x)=${label}ˣ; f′(${b}) ${mode===3&&b===0?'=':'≈'} ${f(slope)}. Интеграл от ${a} до ${b} ${a===b?'=':'≈'} ${f(area)}.`+(a>b?' При обратном порядке границ интеграл отрицателен.':'')};
+});
+M.ballSphereSection11=h=>miniModel(h,[['bsR','Радиус R, см',5,1,18],['bsZ','Сдвиг плоскости z, см',3,-22,22],['bsView','Сечение чего показать?',0,0,2,['Шара','Сферы','Сравнить оба']]],(R,z,v)=>{
+ const D=Math.abs(z),q=R*R-z*z,k=Math.sqrt(Math.max(0,q)),s=61/Math.max(R,D),xc=121,yc=105,X=xc+z*s;
+ const small=(x,isBall)=>q<0?t(x,111,'∅',30):q===0?c(x,105,4,'#a63e2a'):c(x,105,k*s,isBall?'#b8ead5':'white','#087755');
+ const left=c(xc,yc,R*s,'#e2effa')+l(X,20,X,187,'#a7522e',3)+l(xc,yc,X,yc,'#476b85')+c(xc,yc,4,'#305d82')+(q>0?l(X,yc-k*s,X,yc+k*s,'#087755',5):q===0?c(X,yc,4,'#a63e2a'):'')+t(xc,211,'Вид сбоку',14);
+ const both=v===2,right=both?small(305,true)+small(441,false)+t(305,211,'Шар',14)+t(441,211,'Сфера',14):small(372,v===0)+t(372,211,v===0?'Шар · вид в плоскости':'Сфера · вид в плоскости',14);
+ let info=q<0?'Общих точек нет: ∅.':q===0?'Касание: одна общая точка.':`Радиус сечения: ${sqrt(q)} см. `+(v===1?'':`Шар: круг площадью ${q}π см². `)+(v===0?'':`Сфера: окружность длиной ${Number.isInteger(k)?2*k:'2'+sqrt(q)}π см, без внутренности.`);
+ return {view:'0 0 524 224',svg:left+right,text:info};
+});
+})();

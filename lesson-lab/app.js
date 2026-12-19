@@ -76,13 +76,32 @@ if(typeof document!=='undefined'){
  let liveSearch=new URLSearchParams(location.search);
  const paramsNow=()=>new URLSearchParams(liveSearch);
  const navURL=(sp,hash='')=>'?'+sp.toString()+hash;
- const catalogURL=()=>{const sp=paramsNow();sp.delete('lesson');return navURL(sp,'#find')};
- const lessonURL=k=>{const sp=paramsNow();sp.set('lesson',k);return navURL(sp)};
+ const catalogURL=()=>{const sp=paramsNow();sp.delete('lesson');sp.delete('stage');return navURL(sp,'#find')};
+ const lessonURL=k=>{const sp=paramsNow();sp.set('lesson',k);sp.delete('stage');return navURL(sp)};
  $('catalogSize').textContent=rows.length+' материалов прежнего каталога и '+(all.length-rows.length)+' автономных занятий.';
  const quickOpen=()=>{const k=$('quickPick').value;if(Object.hasOwn(lessons,k))route(k,'quickGo');else $('quickPick').focus()};
  $('quickGo').onclick=quickOpen;
  $('quickLesson').onsubmit=e=>{e.preventDefault();quickOpen()};
  const plan=[['Разминка',5],['Исследование',11],['Разбор',8],['Практика',15],['Выходной билет',5],['Домашнее задание',1]];
+ const shareStages=new Map([[1,'explore'],[3,'practice'],[4,'exit'],[5,'homework']]);
+ const incomingStage=()=>[...shareStages].find(([,key])=>key===paramsNow().get('stage'))?.[0]??0;
+ const cleanStageURL=()=>LIVE+'lesson-lab/?'+new URLSearchParams({lesson:current,stage:shareStages.get(step)});
+ function mountStageSharing(){
+  const wrap=document.createElement('div');
+  wrap.className='stage-share';
+  wrap.innerHTML='<button id="stageLink" type="button" aria-expanded="false" aria-controls="stageSharePanel">Ссылка на этап</button><div id="stageSharePanel" hidden><p id="stageShareStatus" role="status"></p><label for="stageShareURL">Публичная ссылка на этот этап</label><input id="stageShareURL" type="url" readonly autocomplete="off" spellcheck="false"><button id="stageShareCopy" type="button">Скопировать</button></div>';
+  $('stepChoice').after(wrap);
+  const link=$('stageLink'),panel=$('stageSharePanel'),field=$('stageShareURL');
+  link.onclick=()=>{
+   const open=panel.hidden;panel.hidden=!open;link.setAttribute('aria-expanded',String(open));
+   if(open){field.value=cleanStageURL();$('stageShareStatus').textContent='Откроет этот этап на сайте. Ссылку можно отправить вручную.';field.focus();field.select();}
+  };
+  $('stageShareCopy').onclick=async()=>{
+   const value=field.value,status=$('stageShareStatus');
+   try{await navigator.clipboard.writeText(value);if(!panel.hidden&&field.value===value)status.textContent='Ссылка скопирована.'}
+   catch{if(!panel.hidden&&field.value===value){field.focus();field.select();status.textContent='Автокопирование недоступно. Скопируйте выделенную ссылку вручную (Ctrl/Cmd+C или меню телефона).'}}
+  };
+ }
  let favorites=new Set(get('favorites',[])), only=false, limit=20, current='', step=0, board=false, interval, seconds=0, timerEnd=0;
  document.querySelectorAll('[data-portal]').forEach(a=>a.href=urlFor('index.html'));
  function report(el,text,ok){el.textContent=text;if(ok===undefined)delete el.dataset.ok;else el.dataset.ok=ok}
@@ -146,6 +165,7 @@ if(typeof document!=='undefined'){
  function showStep(n,focus=true){
   step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach((x,i)=>x.hidden=i!==step);
   $('stepChoice').value=step;$('stepPosition').textContent='Этап '+(step+1)+' из 6';$('prevStep').disabled=step===0;$('nextStep').disabled=step===5;
+  const link=$('stageLink');link.hidden=!shareStages.has(step);link.setAttribute('aria-expanded','false');$('stageSharePanel').hidden=true;$('stageShareURL').value='';
   resetTimer();if(focus){const h=$('stage'+step);h.focus();h.scrollIntoView({block:'start'})}
  }
  function initTimer(){
@@ -297,7 +317,7 @@ if(typeof document!=='undefined'){
    try{const ok=Array.isArray(answer)?v===answer[0]:eq(parse(v),parse(answer));report(s,ok?'Верно.':'Пока неверно. Сверь шаги или открой подсказку.',ok)}
    catch(e){report(s,e.message,false)}
   }));
-  (math?initFraction:initRobot)();initTimer();showStep(0,false);
+  (math?initFraction:initRobot)();mountStageSharing();initTimer();showStep(0,false);
  }
  function displaySeries(k,d){
   document.title=d.title+' · Школьный портал';put('last',{t:d.title,lab:k});
@@ -325,7 +345,7 @@ if(typeof document!=='undefined'){
    try{const ok=Array.isArray(a)?v===a[0]:eq(parse(v),parse(a));report(s,ok?'Верно.':'Пока неверно. Сверь шаги или открой подсказку.',ok)}catch(e){report(s,e.message,false)}
   }));}wireAnswers();
   if(d.alt)$('taskVariant').onchange=e=>{taskset=e.target.value==='alt'?d.alt:d.tasks;$('seriesTaskList').innerHTML=taskset.map(studentTask).join('');$('taskLevel').onchange({target:$('taskLevel')});wireAnswers();printPack()};
-  globalThis.SERIES_MODELS[d.model]($('seriesModel'),d);initTimer();showStep(0,false);
+  globalThis.SERIES_MODELS[d.model]($('seriesModel'),d);mountStageSharing();initTimer();showStep(0,false);
  }
  function addLessonShortcuts(d){
   const nav=lesson.querySelector('nav[aria-label="Режим урока"]');
@@ -356,7 +376,7 @@ if(typeof document!=='undefined'){
   const target=k?lessonURL(k):catalogURL();
   const fromCatalog=!catalog.hidden;
   if(fromCatalog)rememberCatalog(opener);
-  if(k)liveSearch.set('lesson',k);else liveSearch.delete('lesson');
+  if(k)liveSearch.set('lesson',k);else liveSearch.delete('lesson');liveSearch.delete('stage');
   try{if(new URL(target,location.href).href!==location.href)history.pushState({labFromCatalog:fromCatalog},'',target)}catch{}
   displayLesson(k);
   if(k){window.scrollTo(0,0);$('stage0').focus({preventScroll:true})}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
@@ -384,7 +404,7 @@ if(typeof document!=='undefined'){
   if(state?.labGenerator){showGenerator();return}
   limit=Number.isSafeInteger(state?.labLimit)?state.labLimit:20;
   showPrefs();renderSearch();displayLesson(paramsNow().get('lesson')||'');
-  if(catalog.hidden)window.scrollTo(0,0);else restoreCatalog(state);
+  if(catalog.hidden){const n=incomingStage();if(n)showStep(n);else window.scrollTo(0,0);}else restoreCatalog(state);
  }
  window.addEventListener('popstate',e=>restoreView(e.state));
  window.addEventListener('pageshow',e=>{if(e.persisted&&!catalog.hidden)restoreView(history.state)});
