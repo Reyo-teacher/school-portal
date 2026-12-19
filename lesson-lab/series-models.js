@@ -449,3 +449,24 @@ M.coneNet11=h=>miniModel(h,[['cnR','Радиус основания r',3,1,12],[
  return {view:'0 0 420 240',svg,label:'Развёртка: сектор и основание конуса в одном масштабе.',text:'Угол сектора '+(Number.isInteger(deg)?deg:'≈ '+deg.toFixed(2).replace('.',','))+'°. Дуга '+2*r+'π; боковая площадь '+r*l+'π; полная площадь '+r*(l+r)+'π.'};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const line=(x,y,a,b,c='#466074',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`,
+ tx=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="13">${s}</text>`,
+ dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`;
+M.decimalRay5=h=>miniModel(h,[['drA','Точка A: сколько сотых',69,0,100],['drB','Точка B: сколько сотых',70,0,100]],(a,b)=>{
+ const start=Math.min(90,10*Math.floor(a/10)),as=n=>27+3.8*n,z=n=>27+38*(n-start),dec=v=>v===100?'1,00':'0,'+String(v).padStart(2,'0');
+ const ticks=(bottom,y)=>Array.from({length:11},(_,i)=>{const v=(bottom?start+i:10*i),x=bottom?z(v):as(v);return line(x,y-6,x,y+7)+((!bottom||[0,5,10].includes(i))?tx(x,y+24,dec(v)):'');}).join('');
+ const draw=(p,v)=>p(v);
+ const svg=line(27,47,407,47)+ticks(false,47)+line(as(a),30,as(a),47,'#166d9a')+line(as(b),47,as(b),68,'#9b450c')+dot(as(a),30,'#166d9a')+dot(as(b),68,'#9b450c')+tx(as(a),20,'A')+tx(as(b),91,'B')+line(27,141,407,141)+ticks(true,141)+dot(draw(z,a),141,'#166d9a')+tx(z(a),121,dec(a));
+ return {view:'0 0 435 174',label:'Сверху единичный отрезок, снизу увеличенная десятая возле A.',svg,text:dec(a)+(a<b?' < ':a>b?' > ':' = ')+dec(b)+'. '+(a===b?'Точки совпадают.':'Между ними '+Math.abs(a-b)+' сотых.')};
+});
+M.exterior7=h=>miniModel(h,[['extA','Несмежный угол A, °',48,1,179],['extB','Несмежный угол B, °',62,1,179]],(a,b)=>{
+ const ext=a+b,c=180-ext;if(c<=0)throw Error('Сумма A и B должна быть меньше 180°: иначе треугольника нет.');
+ const k=Math.PI/180,at=t=>[184+100*Math.cos(t*k),126-100*Math.sin(t*k)];
+ const sector=(from,to,color)=>{const [x,y]=at(from),[u,v]=at(to);return `<path d="M184 126L${x} ${y}A100 100 0 0 0 ${u} ${v}Z" fill="${color}" stroke="#28475b"/>`};
+ const view=sector(0,ext,'#ffca7b')+sector(ext,180,'#91d8ef')+line(60,126,318,126)+tx(105,149,'внутренний C: '+c+'°')+tx(267,149,'внешний: '+ext+'°');
+ return {view:'0 0 365 170',label:'Смежные внутренний и внешний углы при вершине C.',svg:view,text:`C = 180° − (${a}° + ${b}°) = ${c}°. Внешний: 180° − ${c}° = ${ext}° = ${a}° + ${b}°.`};
+});
+})();
