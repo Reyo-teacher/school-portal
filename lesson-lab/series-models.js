@@ -758,3 +758,53 @@ globalThis.SERIES_MODELS.infographic6=host=>{
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,()=>{drag=null});
  selectOptions();render();
 };
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,s,f=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" fill="#173650">${s}</text>`;
+const ln=(x,y,u,v,c='#415e79',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`;
+const box=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#41607b"/>`;
+const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+const norm=(a,b)=>ratText(rat(BigInt(a),BigInt(b)));
+M.reciprocal5=h=>miniModel(h,[['rca','Числитель ширины',3,0,12],['rcb','Знаменатель ширины',2,1,12],['rcm','Высота',0,0,1,['Обратная ширине','Пробная дробь']],['rcc','Числитель пробной высоты',1,0,12],['rcd','Знаменатель пробной высоты',2,1,12]],(a,b,m,c,d)=>{
+ if(!a&&!m)throw Error('У нуля нет обратного: никакая высота не даст площадь 1.');
+ const [n,k]=m?[c,d]:[b,a],x=a/b,y=n/k,scale=110/Math.max(x,y,1),area=norm(a*n,b*k);
+ return {view:'0 0 485 191',svg:box(27,31,scale,scale,'#e7f2fb')+t(27+scale/2,21,'Эталон: 1×1',14)+(x&&y?box(235,31,x*scale,y*scale,'#b2e9d5'):ln(235,31,235+Math.max(1,x*scale),31))+t(288,175,`Ширина ${norm(a,b)}, высота ${norm(n,k)}`),text:`${norm(a,b)} × ${norm(n,k)} = ${area}. ${area==='1'?'Ровно единица: числа взаимно обратны.':'Не единица: эта пара не взаимно обратна.'}`};
+});
+M.vectorNodes6=h=>miniModel(h,[['vnNode','Активный узел',2,0,2,['A','B','C']],['vnX','Новая координата x',3,0,8],['vnY','Новая координата y',6,0,8]],(n,x,y)=>{
+ const base=[[1,1],[6,1],[3,4]],newP=base.map((p,i)=>i===n?[x,y]:p),pos=([a,b])=>[38+24*a,218-24*b];
+ const draw=(ps,c)=>`<polygon points="${ps.map(p=>pos(p).join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`;
+ const [a,b,c]=newP,area=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2;
+ let grid='';for(let z=0;z<=8;z++){grid+=ln(38+z*24,26,38+z*24,220,'#ccdce7',1)+ln(38,218-z*24,231,218-z*24,'#ccdce7',1);}
+ return {view:'0 0 445 245',svg:grid+draw(base,'#a6b7c1')+draw(newP,'#147467')+newP.map((p,i)=>{let [u,v]=pos(p);return dot(u,v,i===n?'#b04c05':'#006b5f')+t(u+9,v-8,'ABC'[i]);}).join('')+t(330,68,'Серый: исходный',14)+t(330,103,'Зелёный: новый',14),text:`Узел ${'ABC'[n]}: (${x}; ${y}). Неизменное ребро — ${['BC','AC','AB'][n]}. Площадь ${String(area).replace('.',',')}. ${area===0?'Три точки на одной прямой или совпали: заливка исчезает.':''}`};
+});
+M.likeTerms6=h=>miniModel(h,[['ltA','Первый коэффициент при x',4,-20,20],['ltB','Второй коэффициент при x',-6,-20,20],['ltC','Коэффициент при y',3,-20,20],['ltD','Свободное число',7,-20,20]],(a,b,c,d)=>{
+ const signed=(k,s)=>k===0?'':(k<0?' − ':' + ')+(s&&Math.abs(k)===1?'':Math.abs(k))+s;
+ const expr=(signed(a+b,'x')+signed(c,'y')+signed(d,'')).trim().replace(/^\+ /,'')||'0';
+ const visual=[[a,b],[c],[d]].map((lst,i)=>{const x=12+i*163,lab=['Группа x','Группа y','Числа'][i],co=['#b4eaf2','#c7ead0','#ffda9e'][i];return box(x,21,148,115,co)+t(x+74,49,lab)+t(x+74,83,lst.join(' и '))+t(x+74,115,lst.reduce((p,q)=>p+q,0))}).join('');
+ return {view:'0 0 510 189',svg:visual+t(255,165,expr,22),text:`После приведения: ${expr}. ${a+b===0?'Слагаемое с x исчезло: коэффициент 0.':''}`};
+});
+M.freqTable7=h=>miniModel(h,[['ftA','Частота A',3,0,30],['ftB','Частота B',5,0,30],['ftC','Частота C',2,0,30]],(a,b,c)=>{
+ const ns=[a,b,c],sum=a+b+c;if(!sum)throw Error('Выборка пуста: делить на её объём нельзя.');
+ let x=22;const colors=['#9dd9fa','#b6e9d1','#ffd588'];
+ const bands=ns.map((v,i)=>{const width=458*v/sum,s=v?box(x,47,width,36,colors[i]):'';x+=width;return s;}).join('');
+ const table=ns.map((v,i)=>t(106+i*145,116,`${'ABC'[i]}: ${v} из ${sum}`)+t(106+i*145,145,norm(v,sum))).join('');
+ return {view:'0 0 510 200',svg:t(252,29,`Всего: ${sum}`)+bands+table+t(251,182,'Сумма долей = 1'),text:`A: ${norm(a,sum)}, B: ${norm(b,sum)}, C: ${norm(c,sum)}. Сумма долей равна 1.`};
+});
+M.equilateral7=h=>miniModel(h,[['eqSide','Сторона, см',6,1,30],['eqVertex','Показать медиану из вершины',0,0,2,['A','B','C']]],(s,i)=>{
+ const v=[[135,22],[38,190],[232,190]],a=v[i],b=v[(i+1)%3],c=v[(i+2)%3],mid=b.map((x,k)=>(x+c[k])/2);
+ return {view:'0 0 470 223',svg:`<polygon points="${v.map(p=>p.join(',')).join(' ')}" fill="#e8f6ff" stroke="#315475"/>`+ln(...a,...mid,'#07805f',3)+dot(...mid,'#07805f')+v.map(([x,y],j)=>t(x+(j===1?-10:j===2?10:0),y+(j===0?-7:21),'ABC'[j])).join('')+t(356,56,'Каждый угол: 60°')+t(356,95,`Сторона: ${s} см`)+t(356,133,`Половина стороны: ${String(s/2).replace('.',',')} см`)+t(356,171,'Вершинный угол: 30° + 30°'),text:`Периметр ${3*s} см. Медиана из ${'ABC'[i]} делит угол 60° пополам и образует 90° с противоположной стороной.`};
+});
+M.radSub11=h=>miniModel(h,[['rsA','Первый корень уравнения по t',-2,-6,6],['rsB','Второй корень уравнения по t',3,-6,6]],(a,b)=>{
+ const roots=[...new Set([a,b])].sort((x,y)=>x-y),sol=roots.filter(v=>v>=0).map(v=>v*v),X=z=>250+32*z;
+ const fmt=(n,s)=>n===0?'':(n<0?' − ':' + ')+Math.abs(n)+s;
+ return {view:'0 0 510 205',svg:box(250,54,194,40,'#b5e7d4')+ln(52,74,455,74)+t(250,40,'t = √x, область t ≥ 0')+roots.map((r,i)=>dot(X(r),74,r<0?'#a44524':'#086c57')+t(X(r),109,r)).join('')+t(252,157,`t²${fmt(-a-b,'t')}${fmt(a*b,'')} = 0`,20)+t(252,184,'Оставляем только точки на зелёной части',14),text:`Допустимые x: ${sol.length?sol.join(', '):'нет решений'}. Сначала t ≥ 0, затем x=t².`};
+});
+M.linePlane11=h=>miniModel(h,[['lpX','Горизонтальная составляющая x',3,-30,30],['lpZ','Вертикальная составляющая z',4,-30,30]],(x,z)=>{
+ if(!x&&!z)throw Error('Нулевой вектор не может задавать направление прямой.');
+ const u=Math.abs(x),v=Math.abs(z),len=Math.hypot(u,v),s=112/Math.max(1,u,v),a=125,b=151,X=a+u*s,Y=b-v*s;
+ const trig=Number.isInteger(len)?norm(v,len):`${v}/√${x*x+z*z}`;
+ const alpha=Math.atan2(v,u)*180/Math.PI,angle=Number.isInteger(alpha)?alpha+'°':'≈ '+alpha.toLocaleString('ru',{maximumFractionDigits:2})+'°';
+ return {view:'0 0 485 205',svg:ln(48,b,321,b)+ln(a,b,a,26,'#91631b')+ln(a,b,X,Y,'#006b62',4)+ln(X,Y,X,b,'#196088')+dot(a,b,'#365a60')+t(90,25,'Нормаль')+t(317,179,'Плоскость z = 0')+t(378,53,'Угол с плоскостью')+t(378,98,angle,25)+t(378,131,`sin α = ${trig}`),text:`sin α = ${trig}. Угол ${angle}. Схема показывает острый или предельный угол, независимо от знаков координат.`};
+});
+})();
