@@ -159,7 +159,7 @@ globalThis.SERIES_MODELS.emblem=function(host){
  function order(d){if(state.group||state.sel.length!==1)return say('Выбери одну фигуру вне группы.');const a=state.objects.findIndex(o=>o.id===state.sel[0]),b=a+d;if(b<0||b>=state.objects.length)return say('Фигура уже с этой стороны стопки.');commit(()=>{[state.objects[a],state.objects[b]]=[state.objects[b],state.objects[a]];state.reordered=true},'Порядок изменён; координаты прежние.')}
  el('emUp').onclick=()=>order(1);el('emDown').onclick=()=>order(-1);
  el('emAll').onclick=()=>{state.sel=state.objects.map(o=>o.id);draw();say('Все фигуры выделены.')};
- el('emGroup').onclick=()=>{if(state.group)return commit(()=>{state.group=false;state.sel=[]},'Фигуры разгруппированы.');if(state.objects.length<2||state.sel.length!==state.objects.length)return say('В этой модели выдели все фигуры (минимум две).');commit(()=>{state.group=true},'Создана одна группа.')};
+ el('emGroup').onclick=()=>{if(state.group)return commit(()=>{state.group=false;state.sel=[]},'Фигуры разгруппированы.');if(state.objects.length<2||state.sel.length!==state.objects.length)return say('В этой модели выдели все фигуры (минимум две).');commit(()=>{state.group=true;state.moved=false},'Создана одна группа.')};
  function move(d){const chosen=state.objects.filter(o=>state.sel.includes(o.id));if(!chosen.length)return say('Выбери элементы.');if(chosen.some(o=>o.x+d<52||o.x+d>308))return say('Следующий шаг вышел бы за пределы холста.');commit(()=>{chosen.forEach(o=>o.x+=d);if(state.group)state.moved=true},'Выбранные фигуры сдвинуты на '+Math.abs(d)+' единиц.')};
  el('emLeft').onclick=()=>move(-12);el('emRight').onclick=()=>move(12);
  el('emUndo').onclick=()=>{if(hist.length){state=JSON.parse(hist.pop());draw();say('Последнее изменение отменено.')}else say('Нет изменений для отмены.')};
@@ -198,7 +198,7 @@ globalThis.SERIES_MODELS.secant7=function(host){
  const e=id=>host.querySelector('#'+id);
  function draw(){
   const deg=Number(e('angleSl').value),m=Math.tan(deg*Math.PI/180),typ=e('angleType').value;
-  const bot={alt:[31,-13],same:[-36,-23],cor:[-14,23]}[typ], top=[-14,23];
+  const bot={alt:[31,-13],same:[-48,-18],cor:[-14,23]}[typ], top=[-14,23];
   e('angleDraw').innerHTML='<svg viewBox="0 0 460 235" role="img" aria-label="Две прямые и секущая, выделена выбранная пара"><g stroke="#204764" stroke-width="3"><path d="M40 65H420M135 18L304 220"/><path d="M85 '+(156-165*m)+'L415 '+(156+165*m)+'"/></g><g fill="#f7bd55" stroke="#782e00" stroke-width="2"><circle cx="'+(174+top[0])+'" cy="'+(65+top[1])+'" r="8"/><circle cx="'+(250+bot[0])+'" cy="'+(156+bot[1]+m*bot[0])+'" r="8"/></g></svg>';
   e('angleOut').textContent='Наклон: '+deg+'°. '+{alt:'Оба внутри, по разные стороны секущей.',same:'Оба внутри, на одной стороне секущей.',cor:'Та же относительная позиция у двух вершин (один внутри, другой снаружи).'}[typ];
  }
@@ -235,3 +235,18 @@ globalThis.SERIES_MODELS.primm6=function(host){
  e('pmRun').onclick=next;e('pmReset').onclick=reset;
  ['pmN','pmStep','pmTitle'].forEach(id=>e(id).oninput=reset);e('pmGuess').onkeydown=ev=>{if(ev.key==='Enter')next()};reset();
 };
+
+globalThis.SERIES_MODELS.absolute6=host=>miniModel(host,[['absCenter','Центр c',3,-9,9],['absRadius','Расстояние r',2,-5,6]],(c,r)=>{
+ const pos=n=>254+n*14;
+ const center=pos(c),l=pos(c-r),h=pos(c+r);
+ const pts=r<0?'':r===0?'<circle cx="'+center+'" cy="76" r="8" fill="#00826a"/>':'<path d="M'+l+' 59H'+h+'" stroke="#006c58" stroke-width="3"/>'+[l,h].map(x=>'<circle cx="'+x+'" cy="76" r="7" fill="#00826a"/>').join('');
+ const ticks=Array.from({length:31},(_,i)=>i-15).map(n=>'<path d="M'+pos(n)+' 72v10" stroke="#59736f"/>'+(n%2===0?'<text x="'+pos(n)+'" y="101" text-anchor="middle" font-size="13">'+n+'</text>':'')).join('');
+ return {view:'0 0 510 115',svg:'<path d="M31 76h451" stroke="#304d60" stroke-width="2"/>'+ticks+'<path d="M'+center+' 22v48" stroke="#ae4619" stroke-width="3"/><text x="'+center+'" y="18" text-anchor="middle" font-size="14">центр '+c+'</text>'+pts,label:'Числовая прямая для уравнения с модулем.',text:r<0?'Решений нет: расстояние не бывает отрицательным.':r===0?'Один корень: '+c+'.':'Два корня: '+(c-r)+' и '+(c+r)+'.'};
+});
+globalThis.SERIES_MODELS.pydiv6=host=>miniModel(host,[['intN','Делимое n',17,-99,99],['intB','Делитель b (неотрицательный)',5,0,20]],(n,b)=>{
+ if(b===0)throw Error('ZeroDivisionError: делитель равен нулю. Ни /, ни //, ни % не выполняются.');
+ const q=Math.floor(n/b),r=n-b*q, normal=n/b;
+ const visible=Number.isInteger(normal)?normal.toFixed(1):String(normal);
+ const label=['/  '+visible,'//  '+q,'%  '+r];
+ return {view:'0 0 510 105',svg:label.map((t,i)=>'<rect x="'+(12+164*i)+'" y="14" width="152" height="72" rx="8" fill="'+['#dbeefa','#b5e4db','#ffe4a8'][i]+'" stroke="#356272"/><text x="'+(88+164*i)+'" y="55" text-anchor="middle" font-size="'+(t.length>11?12:22)+'">'+t+'</text>').join(''),label:'Слева направо /, //, %. Десятичный результат / — как число с плавающей точкой.',text:n+' / '+b+' = '+visible+'; '+n+' // '+b+' = '+q+'; '+n+' % '+b+' = '+r+'. Проверка: '+n+' = '+b+' × ('+q+') + '+r+'.'};
+});
