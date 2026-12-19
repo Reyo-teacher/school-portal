@@ -470,3 +470,71 @@ M.exterior7=h=>miniModel(h,[['extA','Несмежный угол A, °',48,1,179
  return {view:'0 0 365 170',label:'Смежные внутренний и внешний углы при вершине C.',svg:view,text:`C = 180° − (${a}° + ${b}°) = ${c}°. Внешний: 180° − ${c}° = ${ext}° = ${a}° + ${b}°.`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,font=17)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${font}" fill="#122d4d">${s}</text>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="#39576e"/>`;
+const L=(x,y,z,w,c='#39576e',dash='')=>`<line x1="${x}" y1="${y}" x2="${z}" y2="${w}" stroke="${c}" stroke-width="2" ${dash?'stroke-dasharray="6 4"':''}/>`;
+const C=(x,y,c='#00685f')=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+const m=(host,fields,fn)=>miniModel(host,fields,fn);
+const fmt=v=>v.toLocaleString('ru',{maximumFractionDigits:4,useGrouping:false});
+const decimal=x=>(x<0?'−':'')+Math.floor(Math.abs(x)/100)+','+String(Math.abs(x)%100).padStart(2,'0');
+M.decimalSum5=h=>m(h,[['dsA','Первая лента: сотые метра',75,0,299],['dsB','Вторая лента: сотые метра',40,0,299],['dsOp','Действие: 1 сложение, 2 вычитание',1,1,2]],(a,b,op)=>{
+ if(op===2&&b>a)throw Error('Вторая лента длиннее первой. От первой нельзя отрезать такой кусок.');
+ const v=op===1?a+b:a-b,scale=355/Math.max(100,a,b,v),colors=['#8dd9ff','#ffcc87','#a1ebca'];
+ const bars=[a,b,v].map((n,i)=>{const y=23+35*i;return (n?R(77,y,n*scale,23,colors[i]):L(77,y,77,y+23))+T(44,y+17,['A','B','Итог'][i],14)+T(478,y+17,decimal(n));}).join('');
+ const cols=[357,425,493],g=['Целые','Десятые','Сотые'];
+ const digits=n=>[Math.floor(n/100),Math.floor(n/10)%10,n%10];
+ const svg=bars+cols.map((x,i)=>T(x,147,g[i],13)+[a,b,v].map((n,j)=>T(x,174+24*j,digits(n)[i],17)).join('')).join('')+L(326,207,522,207)+T(318,198,op===1?'+':'−',20);
+ return {view:'0 0 540 240',svg,label:'Длины трёх полосок и запись по разрядам.',text:`${decimal(a)} ${op===1?'+':'−'} ${decimal(b)} = ${decimal(v)} м. ${v} сотых метра.`};
+});
+M.wordEquation6=h=>m(h,[['weFee','Доставка, ₸',120,0,2000],['weUnit','Цена комплекта, ₸',80,1,2000],['weTotal','Бюджет, ₸',600,0,4000]],(f,u,t)=>{
+ if(f>t)throw Error('Бюджета не хватает даже на доставку. Смета невозможна.');
+ const money=t-f,n=Math.floor(money/u),rest=money%u,z=440/Math.max(1,t),base=44;
+ let visual=t?L(base,71,base+440,71):C(base,93);
+ if(f)visual+=R(base,86,f*z,35,'#ffce85');
+ if(n)visual+=R(base+f*z,86,n*u*z,35,'#8cd7f4');
+ if(rest)visual+=R(base+(f+n*u)*z,86,rest*z,35,'#beead4');
+ if(n<=18)for(let i=1;i<n;i++){const x=base+(f+i*u)*z;visual+=L(x,86,x,121);}
+ return {view:'0 0 540 213',svg:T(264,43,`Бюджет: ${t} ₸`)+visual+T(263,152,`Доставка ${f} · комплекты ${n*u} · остаток ${rest} ₸`,14)+T(265,187,`${f} + ${u} × ${n} + ${rest} = ${t}`),text:rest?`Уравнение ${f} + ${u}x = ${t} не даёт целого числа комплектов. Максимум ${n}, остаток ${rest} ₸.`:`${f} + ${u}x = ${t}: ${n} комплектов, остаток 0 ₸.`};
+});
+M.testPython6=h=>m(h,[['tpN','Наклеек n',13,0,1000],['tpK','Вместимость k',3,0,100]],(n,k)=>{
+ if(!k)throw Error('k = 0: операция // не определена. До деления нужна проверка k > 0.');
+ const q=Math.floor(n/k),bad=Math.floor((n+k-1)/k),rest=n%k;
+ return {view:'0 0 530 192',svg:R(12,14,506,47,'#e5eff9')+T(267,43,`Вход: n = ${n}, k = ${k}`)+R(12,75,243,65,'#b7f0d8')+R(275,75,243,65,q===bad?'#e5eff9':'#ffd3a2')+T(134,101,'n // k',17)+T(397,101,'(n + k − 1) // k',16)+T(134,126,q,20)+T(397,126,bad,20)+T(265,171,`Остаток: n % k = ${rest}`),text:q===bad?`Обе формулы дали ${q}. Этот тест не различает их; попробуй n с ненулевым остатком.`:`Эталон: ${q}; ошибочная формула: ${bad}; остаток: ${rest}. Тест выявил лишний неполный пакет.`};
+});
+M.cubeDiff7=h=>m(h,[['cdA','Число a',4,-12,12],['cdB','Число b',1,-12,12]],(a,b)=>{
+ const terms=[a**3,-a*a*b,a*b*b,-(b**3)],groups=[['a³','aaa'],['−a²b','aab','aba','baa'],['+ab²','abb','bab','bba'],['−b³','bbb']];
+ let svg='';groups.forEach(([name,...ways],i)=>{const y=13+i*50;svg+=T(46,y+26,name,19);for(const [j,w] of ways.entries())svg+=R(92+91*j,y,84,35,['#c7e8ff','#ffd9ad','#beead4','#e8d8fa'][i])+T(134+91*j,y+23,w.split('').map(x=>x==='b'?'(−b)':'a').join('·'),12);svg+=T(462,y+25,ways.length+' × '+terms[i]);});
+ const val=(a-b)**3, values=terms.map((t,i)=>t*(groups[i].length-1)), formatted=values.map((n,i)=>i===0?(n<0?'−'+(-n):String(n)):(n<0?' − '+(-n):' + '+n)).join('');
+ return {view:'0 0 520 220',svg,label:'Восемь способов выбора члена, сгруппированных по количеству множителей −b.',text:`a³ − 3a²b + 3ab² − b³ = ${formatted} = ${val}. Проверка: (${a} − (${b}))³ = ${val}.`};
+});
+M.sideAngle7=h=>m(h,[['saA','Угол A, °',40,1,179],['saB','Угол B, °',70,1,179]],(a,b)=>{
+ const c=180-a-b;if(c<=0)throw Error('A + B должно быть меньше 180°. Иначе третьего угла нет.');
+ const d=Math.PI/180,sv=x=>Math.sin(d*x), ratio=sv(b)/sv(c),X=ratio*Math.cos(a*d),Y=ratio*sv(a);
+ const lo=Math.min(0,1,X),hi=Math.max(0,1,X),s=Math.min(360/(hi-lo),140/Y),sx=x=>65+(x-lo)*s,sy=y=>180-y*s;
+ const ax=sx(0),bx=sx(1),cx=sx(X),cy=sy(Y),stroke=['#b15219','#16708e','#624d9a'];
+ const seg=[[bx,180,cx,cy],[ax,180,cx,cy],[ax,180,bx,180]];
+ const max=Math.max(a,b,c),name=['BC','AC','AB'].filter((_,i)=>[a,b,c][i]===max).join(' и ');
+ let svg=seg.map(([x,y,z,w],i)=>L(x,y,z,w,stroke[i])).join('')+T(ax-9,205,'A '+a+'°',13)+T(bx+13,205,'B '+b+'°',13)+T(cx,cy-10,'C '+c+'°',13);
+ return {view:'0 0 500 265',svg:svg+T(250,245,'Напротив A: BC · напротив B: AC · напротив C: AB',15),text:`C = ${c}°. Наибольший угол: ${max}°. ${name.includes(' и ')?'Наибольшие стороны':'Наибольшая сторона'}: ${name}${name.includes(' и ')?' (равны)':''}.`};
+});
+M.complexRoots11=h=>m(h,[['crA','Коэффициент a',1,-10,10],['crB','Коэффициент b',-6,-25,25],['crC','Коэффициент c',13,-25,25]],(a,b,c)=>{
+ if(!a)throw Error('a = 0: это не квадратное уравнение. Выбери ненулевой коэффициент при x².');
+ const d=b*b-4*a*c,u=-b/(2*a),v=Math.sqrt(Math.abs(d))/(2*Math.abs(a)),r=d<0?[[u,v],[u,-v]]:d>0?[[u-v,0],[u+v,0]]:[[u,0]];
+ const sc=83/Math.max(1,...r.flat().map(Math.abs)),x=z=>260+z*sc,y=z=>117-z*sc;
+ const expr=d<0?`${fmt(u)} ± ${fmt(v)}i`:r.map(([re])=>fmt(re)).join(' и ');
+ const exact=[...r.flat()].every(z=>Math.abs(z-Math.round(z*1e4)/1e4)<1e-12);
+ const svg=L(55,117,477,117)+L(260,13,260,221)+T(493,122,'Re')+T(280,22,'Im')+T(246,135,'0',13)+r.map(([re,im],i)=>C(x(re),y(im),i?'#a44b17':'#00685f')).join('');
+ return {view:'0 0 520 233',svg,label:'Комплексная плоскость: точки соответствуют корням с подписанными осями.',text:`D = ${d}. ${d<0?'Сопряжённые корни':d===0?'Один двукратный корень':'Два действительных корня'}: ${expr}${exact?'.':' (координаты округлены до 4 знаков).'}`};
+});
+M.frustum11=h=>m(h,[['frR','Нижний радиус R',7,1,100],['frr','Верхний радиус r',3,1,100],['frh','Высота h',3,1,100]],(R0,r,h0)=>{
+ if(r>=R0)throw Error(r===R0?'Радиусы равны. Это цилиндр, а не усечённый конус.':'Верхний радиус должен быть меньше нижнего.');
+ const dif=R0-r,s=Math.min(169/R0,132/h0),cx=270,yt=28,yb=yt+h0*s;
+ const B=cx+R0*s,A=cx+r*s;
+ const svg=`<polygon points="${cx-R0*s},${yb} ${cx-r*s},${yt} ${A},${yt} ${B},${yb}" fill="#cbeffb" stroke="#244760" stroke-width="2"/><polygon points="${A},${yt} ${A},${yb} ${B},${yb}" fill="#ffd197" stroke="#954708" stroke-width="2"/>`+L(cx,yt,cx,yb,'#39576e',true)+T(cx,18,'верх 2r')+T(cx,yb+27,'низ 2R')+T(Math.min(480,B+43),(yt+yb)/2,'l')+T(273,218,`Катеты: h = ${h0}, R − r = ${dif}`);
+ const square=h0*h0+dif*dif,l=Math.sqrt(square);
+ return {view:'0 0 530 237',svg,label:'Осевое сечение и выделенный прямоугольный треугольник.',text:`Основания осевого сечения: ${2*R0} и ${2*r}. Образующая l = √(${h0}² + ${dif}²) = √${square}${Number.isInteger(l)?' = ':' ≈ '}${fmt(l)}.`};
+});
+})();
