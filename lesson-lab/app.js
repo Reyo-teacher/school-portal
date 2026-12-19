@@ -1,0 +1,330 @@
+'use strict';
+const OFFLINE=Boolean(globalThis.LAB_OFFLINE), LIVE='https://reyo-teacher.github.io/school-portal/';
+const urlFor=p=>(OFFLINE?LIVE:'../')+p;
+const $=(id)=>document.getElementById(id);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().replaceAll('ё','е');
+const mathText=s=>safe(s).replace(/(\d+)\/(\d+)/g,'<span class="frac" aria-label="$1 дробь $2"><span>$1</span><span>$2</span></span>');
+function get(k,d){try{return JSON.parse(localStorage.getItem('school-lab-v1:'+k))??d}catch{return d}}
+function put(k,v){try{localStorage.setItem('school-lab-v1:'+k,JSON.stringify(v));return true}catch{return false}}
+function gcd(a,b){a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a||1n}
+function rat(n,d){if(d===0n)throw Error('Знаменатель не может быть нулём.');if(d<0n){n=-n;d=-d}const g=gcd(n,d);return [n/g,d/g]}
+function parse(v){
+ const s=String(v).trim().replace(/[−–]/g,'-').replace(/\s*\/\s*/g,'/');if(s.length>32)throw Error('Слишком длинная запись.');
+ let m=s.match(/^([+-]?)(\d+)\s+(\d+)\/(\d+)$/);
+ if(m){const [,sg,w,n,d]=m;return rat((sg==='-'?-1n:1n)*(BigInt(w)*BigInt(d)+BigInt(n)),BigInt(d))}
+ m=s.match(/^([+-]?\d+)\/(\d+)$/);if(m)return rat(BigInt(m[1]),BigInt(m[2]));
+ m=s.match(/^([+-]?)(\d+)[.,](\d+)$/);if(m)return rat((m[1]==='-'?-1n:1n)*BigInt(m[2]+m[3]),10n**BigInt(m[3].length));
+ if(/^[+-]?\d+$/.test(s))return [BigInt(s),1n];
+ throw Error('Введи число: например 2, 3/2 или 1 1/2.');
+}
+function eq(a,b){return a[0]*b[1]===a[1]*b[0]}
+function div(a,b){if(b[0]===0n)throw Error('На ноль делить нельзя: размер порции должен быть больше нуля.');return rat(a[0]*b[1],a[1]*b[0])}
+const ratText=([n,d])=>d===1n?String(n):n+'/'+d;
+globalThis.PortalFraction={parse,div,eq,ratText};
+// Stable legacy keys are retained for the v1 localStorage namespace.
+const legacyKey=r=>r.g+'-'+r.n;
+const labMeta={
+ math:['Математика',5,2,[]], inf:['Информатика',6,2,[]],
+ math5review:['Математика',5,2,[66,67,68,69,70,71,72,73]], emblem6:['Информатика',6,2,[16]],
+ math6:['Математика',6,2,[]], py6:['Информатика',6,3,[]],
+ alg7:['Алгебра',7,2,[]], geo7:['Геометрия',7,2,[]],
+ alg11:['Алгебра',11,2,[]], geo11:['Геометрия',11,2,[]]
+};
+const subjectIds={'Математика':'math','Информатика':'inf','Алгебра':'alg','Геометрия':'geo'};
+const isMath=s=>s==='math'||s==='alg'||s==='geo';
+function searchIndex(rows,lessons){
+ const originals=rows.map(r=>({...r,id:legacyKey(r),sid:subjectIds[r.s],nums:[r.n],offline:false,lab:''}));
+ const labs=Object.entries({...labMeta,...globalThis.EXTRA_LAB_META}).filter(([k])=>Object.hasOwn(lessons,k)).map(([k,[s,g,q,refs]])=>{
+  const d=lessons[k],pair=d.legacy?originals.find(r=>r.u===d.legacy):null;
+  return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,nums:pair?[pair.n]:refs,refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
+ });
+ return {all:[...labs,...originals],byId:new Map([...labs,...originals].map(r=>[r.id,r]))};
+}
+function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new Set()}={}){
+ input=norm(input).trim();
+ const typedGrade=input.match(/(?:^|\s)(\d{1,2})\s*(?:-й\s*)?класс(?:а|е)?(?=\s|$)/);
+ const typedQuarter=input.match(/(?:^|\s)([1-4])\s*(?:-я\s*)?четверт[ьи](?=\s|$)/);
+ for(const m of [typedGrade,typedQuarter])if(m)input=input.replace(m[0],' ');
+ const words=input.replace(/[№,;]+/g,' ').split(/\s+/).filter(Boolean);
+ const hasWord=(r,w)=>{
+  if(/^\d+$/.test(w))return r.nums.includes(+w);
+  if(/^\d+(?:\.\d+)+$/.test(w))return (r.o?.match(/\d+(?:\.\d+)+/g)||[]).includes(w);
+  if(/^сло(?:и|ев|ями|ям|е|я)$/.test(w))return /(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/.test(norm(r.t));
+  const hay=norm([r.t,r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
+  return hay.includes(w);
+ };
+ const found=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q)&&words.every(w=>hasWord(r,w)));
+ const foundById=new Map(found.map(r=>[r.id,r])), paired=new Set(found.filter(r=>r.pair&&foundById.has(r.pair)).map(r=>r.pair));
+ return {offline:found.filter(r=>r.offline).length,legacy:found.filter(r=>!r.offline).length,groups:found.filter(r=>!paired.has(r.id)).map(r=>r.pair&&foundById.has(r.pair)?[r,foundById.get(r.pair)]:[r])};
+}
+globalThis.PortalSearch={searchIndex,findLessons};
+if(typeof document!=='undefined'){
+ const catalog=$('catalog'),lesson=$('lesson'),pack=$('printpack'), rows=globalThis.LAB_INDEX, lessons=globalThis.LAB_LESSONS;
+ const series=globalThis.SERIES_LESSONS||{}; Object.assign(lessons,series);
+ const {all,byId}=searchIndex(rows,lessons);
+ let liveSearch=new URLSearchParams(location.search);
+ const paramsNow=()=>new URLSearchParams(liveSearch);
+ const navURL=(sp,hash='')=>'?'+sp.toString()+hash;
+ const catalogURL=()=>{const sp=paramsNow();sp.delete('lesson');return navURL(sp,'#find')};
+ const lessonURL=k=>{const sp=paramsNow();sp.set('lesson',k);return navURL(sp)};
+ $('catalogSize').textContent=rows.length+' материалов прежнего каталога и '+(all.length-rows.length)+' автономных занятий.';
+ $('quickPick').innerHTML+=Object.entries(lessons).map(([k,d])=>'<option value="'+k+'">'+safe(d.label+' · '+d.title)+'</option>').join('');
+ const quickOpen=()=>{const k=$('quickPick').value;if(Object.hasOwn(lessons,k))route(k);else $('quickPick').focus()};
+ $('quickGo').onclick=quickOpen;
+ $('quickLesson').onsubmit=e=>{e.preventDefault();quickOpen()};
+ $('seriesCards').innerHTML=Object.entries(series).map(([id,d])=>'<article class="card"><p class="kicker">'+safe(d.label)+'</p><h3>'+safe(d.title)+'</h3><p>'+safe(d.blurb)+'</p><a class="button primary" href="?lesson='+id+'" data-open="'+id+'">Открыть урок</a></article>').join('');
+ const plan=[['Разминка',5],['Исследование',11],['Разбор',8],['Практика',15],['Выходной билет',5],['Домашнее задание',1]];
+ let favorites=new Set(get('favorites',[])), only=false, limit=20, current='', step=0, board=false, interval, seconds=0, timerEnd=0;
+ document.querySelectorAll('[data-portal]').forEach(a=>a.href=urlFor('index.html'));
+ function report(el,text,ok){el.textContent=text;if(ok===undefined)delete el.dataset.ok;else el.dataset.ok=ok}
+ document.querySelectorAll('[data-subject-home]').forEach(a=>a.href=urlFor(a.dataset.subjectHome+'.html'));
+ function selection(r){return r.offline?{t:r.t,lab:r.lab}:{t:r.t,u:r.u}}
+ function showPrefs(){
+  const sp=paramsNow();
+  for(const [id,param] of [['subject','subject'],['grade','grade'],['quarter','quarter']])$(id).value=Array.from($(id).options).some(o=>o.value===sp.get(param))?sp.get(param):'';
+  $('query').value=sp.get('q')||'';
+  only=sp.get('fav')==='1';$('onlyfav').setAttribute('aria-pressed',only);
+ }
+ function savePrefs(){
+  const sp=paramsNow();
+  for(const [id,param] of [['query','q'],['subject','subject'],['grade','grade'],['quarter','quarter']]){
+   const value=$(id).value.trim();if(value)sp.set(param,value);else sp.delete(param);
+  }
+  if(only)sp.set('fav','1');else sp.delete('fav');
+  liveSearch=sp;try{history.replaceState(null,'',navURL(sp,location.hash))}catch{}
+ }
+ function recents(){
+  const last=get('last',null),today=get('today',null);
+  for(const [id,x,title] of [['recent',last,'Последний урок'],['today',today,'Выбран на сегодня']]){
+   const p=$(id),z=x?.lab&&Object.hasOwn(lessons,x.lab);
+   if(!x||(!z&&!x.u)){p.hidden=true;continue}
+   const href=z?lessonURL(x.lab):urlFor(x.u);
+   p.hidden=false;p.innerHTML=safe(title)+': <a href="'+safe(href)+'" '+(z?'data-open="'+x.lab+'"':'')+'>'+safe(x.t)+'</a>';
+   if(id==='today')p.innerHTML+=' <button type="button" id="clearToday">Убрать выбор</button>';
+  }
+ }
+ function renderSearch(){
+  const {legacy,offline,groups}=findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,only,favorites});
+  $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
+  $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
+   const r=group[0],label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(r.n?' · № '+r.n:r.refs?.length?' · КТП: № '+r.refs.join(', '):'');
+   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3><p class="muted">'+safe(label)+'</p><p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
+    const name=v.offline?'Открыть автономный урок':group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
+    const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
+    const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
+    const star=favorites.has(v.id);
+    return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span><div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
+   }).join('')+'</div></article>';
+  }).join(''):'<p class="muted">Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.</p>';
+  $('more').hidden=groups.length<=limit;
+  document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open));
+ }
+ function refreshSearch(){limit=20;savePrefs();report($('searchNotice'),'');renderSearch();recents()}
+ ['query','subject','grade','quarter'].forEach(id=>$(id).addEventListener(id==='query'?'input':'change',refreshSearch));
+ $('more').onclick=()=>{limit+=20;renderSearch()};
+ $('onlyfav').onclick=()=>{only=!only;$('onlyfav').setAttribute('aria-pressed',only);refreshSearch()};
+ $('clearFilters').onclick=()=>{['query','subject','grade','quarter'].forEach(id=>$(id).value='');$('onlyfav').setAttribute('aria-pressed','false');only=false;refreshSearch();$('query').focus()};
+ function sensor(el){const m=Math.floor(seconds/60),s=seconds%60;el.textContent=m+':'+String(s).padStart(2,'0')}
+ function stopTimer(){clearInterval(interval);interval=0}
+ function pauseTimer(){seconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));stopTimer();sensor($('clock'))}
+ function resetTimer(){stopTimer();seconds=plan[step][1]*60;sensor($('clock'));$('timeToggle').textContent='Старт';$('clockchange').textContent=''}
+ function showStep(n,focus=true){
+  step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach((x,i)=>x.hidden=i!==step);
+  $('stepChoice').value=step;$('stepPosition').textContent='Этап '+(step+1)+' из 6';$('prevStep').disabled=step===0;$('nextStep').disabled=step===5;
+  resetTimer();if(focus){const h=$('stage'+step);h.focus();h.scrollIntoView({block:'start'})}
+ }
+ function initTimer(){
+  $('timeToggle').onclick=()=>{
+   if(interval){pauseTimer();$('timeToggle').textContent='Продолжить';return}
+   if(seconds===0)resetTimer();
+   timerEnd=Date.now()+seconds*1000;$('timeToggle').textContent='Пауза';
+   interval=setInterval(()=>{seconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));sensor($('clock'));if(!seconds){stopTimer();$('timeToggle').textContent='Старт';$('clockchange').textContent='Время этапа вышло.'}},180);
+  };
+  $('resetTimer').onclick=resetTimer;
+ }
+ function boardView(on){
+  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';
+ }
+ function wireCheck(form,check){form.onsubmit=e=>e.preventDefault();form.querySelector('button').onclick=check;form.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();check(e)}}}
+ function task(id,p,h,answer,level=''){
+  const named=safe(p);let display=Array.isArray(answer)?named:mathText(p);
+  const order=Array.isArray(answer)?[...answer.slice(id.charCodeAt(id.length-1)%3),...answer.slice(0,id.charCodeAt(id.length-1)%3)]:null;
+  const field=order?'<select id="'+id+'-input" required><option value="">Выбери ответ</option>'+order.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select>':'<input id="'+id+'-input" class="shortinput" type="text" maxlength="32" required placeholder="3/2">';
+  return '<section class="task"><h3>'+safe(level||'Проверь себя')+'</h3><p>'+display+'</p><details><summary>Подсказка</summary><p>'+mathText(h)+'</p></details><form data-task="'+id+'"><label for="'+id+'-input">Твой ответ'+field+'</label><button type="button">Проверить</button></form><p id="'+id+'-status" class="status" role="status"></p></section>';
+ }
+ const fracHTML=`<section><h3>Полоска с порциями</h3><p class="muted">Измени объём и порцию, затем сравни прогноз с моделью. Объём до 4 л, знаменатели от 1 до 16, на полоске до 48 порций.</p>
+ <form id="fractionForm"><div class="frac-form"><label>Объём: числитель<input id="vn" type="number" min="0" max="64" step="1" value="3" required></label><label>Объём: знаменатель<input id="vd" type="number" min="1" max="16" step="1" value="4" required></label><label>Порция: числитель<input id="pn" type="number" min="1" max="64" step="1" value="1" required></label><label>Порция: знаменатель<input id="pd" type="number" min="1" max="16" step="1" value="4" required></label></div><p><label>Прогноз: сколько порций по объёму? <input id="prediction" class="shortinput" maxlength="32" placeholder="3 или 3/2"></label></p><div class="row"><button id="showFrac" class="primary" type="button">Показать полоску</button><button type="button" id="checkFrac">Проверить прогноз</button></div></form>
+ <div class="svgframe"><svg id="bars" viewBox="0 0 560 154" role="img" aria-label="Полоска объёма"></svg></div><p id="fraccaption" class="clue"></p><p id="fracstatus" class="status" role="status"></p></section>`;
+ function initFraction(){
+  function parameters(){
+   const vals=['vn','vd','pn','pd'].map(id=>$(id).value);if(vals.some(x=>!/^\d{1,2}$/.test(x)))throw Error('Заполни четыре поля целыми числами в допустимых пределах.');
+   const [vn,vd,pn,pd]=vals.map(BigInt);
+   if(vd===0n||pd===0n)throw Error('Знаменатель не может быть нулём.');
+   if(pn===0n)throw Error('На ноль делить нельзя: размер порции должен быть больше нуля.');
+   if(vn>64n||pn>64n||vd>16n||pd>16n||vn>4n*vd||pn>4n*pd)throw Error('Объём и порция — не больше 4 л; знаменатели — от 1 до 16.');
+   const vol=rat(vn,vd),portion=rat(pn,pd),ratio=div(vol,portion);if(ratio[0]>48n*ratio[1])throw Error('На этой полоске можно показать до 48 порций. Увеличь порцию.');
+   return {vol,portion,ratio};
+  }
+  const f=([n,d])=>Number(n)/Number(d);
+  function clearModel(){
+   const bars=$('bars'), cap=$('fraccaption');
+   bars.replaceChildren();bars.removeAttribute('aria-label');bars.parentElement.hidden=true;
+   cap.textContent='';cap.hidden=true;
+  }
+  function render(check){
+   try{
+    const {vol,portion,ratio}=parameters(),full=Number(ratio[0]/ratio[1]),rem=ratio[0]%ratio[1];
+    const max=Math.max(1,Math.ceil(f(vol)),f(portion)),scale=480/max,v=f(vol)*scale,p=f(portion)*scale;
+    const units=Array.from({length:Math.floor(max)+1},(_,i)=>'<line x1="'+(40+i*scale)+'" x2="'+(40+i*scale)+'" y1="103" y2="112" stroke="currentColor"/><text x="'+(40+i*scale)+'" y="134" font-size="18" text-anchor="middle">'+i+' л</text>').join('');
+    const blocks=Array.from({length:full},(_,i)=>'<rect x="'+(40+i*p)+'" y="53" width="'+p+'" height="42" fill="'+(i%2?'var(--mint)':'var(--amber)')+'" stroke="currentColor"/>'+(p>23?'<text x="'+(40+i*p+p/2)+'" y="80" text-anchor="middle" font-size="18">'+(i+1)+'</text>':'')).join('');
+    $('bars').innerHTML='<text x="40" y="31" font-size="18">Объём '+safe(ratText(vol))+' л · порция '+safe(ratText(portion))+' л</text><rect x="40" y="53" width="480" height="42" rx="3" fill="white" stroke="currentColor"/>'+blocks+(rem?'<rect x="'+(40+full*p)+'" y="53" width="'+(v-full*p)+'" height="42" fill="var(--wash)" stroke="currentColor" stroke-dasharray="4 3"/>':'')+units;
+    $('bars').parentElement.hidden=false;$('fraccaption').hidden=false;
+    $('bars').setAttribute('aria-label',ratText(vol)+' л; размер порции '+ratText(portion)+' л; полных порций '+full+(rem?', есть остаток':''));
+    $('fraccaption').innerHTML='Полных порций: <strong>'+full+'</strong>. '+(rem?'Пунктир: часть следующей порции. ':'')+'Частное: '+mathText(ratText(ratio))+'.';
+    if(check){const ok=eq(parse($('prediction').value),ratio);report($('fracstatus'),ok?'Прогноз совпал с моделью.':'Прогноз не совпал. Сосчитай полные порции и учти остаток.',ok)}
+    else report($('fracstatus'),'Модель обновлена.');
+   }catch(e){clearModel();report($('fracstatus'),e.message,false)}
+  }
+  $('fractionForm').onsubmit=e=>e.preventDefault();$('showFrac').onclick=()=>render(false);$('fractionForm').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();render(e.target.id==='prediction')}};$('checkFrac').onclick=()=>render(true);clearModel();
+  ['vn','vd','pn','pd'].forEach(id=>$(id).addEventListener('input',()=>{clearModel();report($('fracstatus'),'Условия изменились. Проверь новый прогноз или построй полоску.')}));
+ }
+ const robotHTML=`<p class="muted">Список читается сверху вниз, от переднего плана к заднему. Для управления подходят кнопки и клавиша Tab.</p>
+ <div class="robot-work"><div class="svgframe"><svg id="robotSvg" viewBox="0 0 320 205" role="img" aria-label="Холст робота"></svg></div>
+ <section><h3>Порядок и видимость</h3><ul class="layers" id="layers"></ul><p><button id="hideGuide" type="button" aria-pressed="false">Спрятать слой «Разметка»</button></p></section></div>
+ <p class="row robot-tools"><button id="upLayer" type="button">Выше</button><button id="downLayer" type="button">Ниже</button><button id="group" type="button">Сгруппировать выбранное</button><button id="ungroup" type="button">Разгруппировать</button><button id="left" type="button">← На клетку</button><button id="right" type="button">На клетку →</button><button id="undo" type="button">Отменить</button><button id="robotReset" type="button">Сбросить сборку</button><button id="robotCheck" class="primary" type="button">Проверить</button></p>
+ <p id="robotstatus" class="status" role="status"></p><p class="clue">Цель: панель над корпусом; разметка скрыта; три детали сгруппированы и сдвинуты на две клетки вправо.</p>`;
+ const parts={body:{t:'Корпус',c:'#46a9ee'},plate:{t:'Панель',c:'#ffe08b'},head:{t:'Голова',c:'#80e1bf'}};
+ function figure(id){
+  if(id==='body')return '<rect x="22" y="85" width="86" height="70" rx="17" fill="#46a9ee" stroke="#122d4d" stroke-width="3"/>';
+  if(id==='plate')return '<rect x="40" y="106" width="50" height="29" rx="5" fill="#ffe08b" stroke="#122d4d" stroke-width="3"/><circle cx="51" cy="120" r="3" fill="#122d4d"/><circle cx="64" cy="120" r="3" fill="#122d4d"/><circle cx="77" cy="120" r="3" fill="#122d4d"/>';
+  return '<rect x="32" y="42" width="66" height="42" rx="12" fill="#80e1bf" stroke="#122d4d" stroke-width="3"/><path d="M65 42V28" stroke="#122d4d" stroke-width="3"/><circle cx="65" cy="26" r="4" fill="#ffe08b" stroke="#122d4d" stroke-width="2"/><circle cx="51" cy="61" r="3" fill="#122d4d"/><circle cx="79" cy="61" r="3" fill="#122d4d"/><path d="M56 71Q65 78 74 71" fill="none" stroke="#122d4d" stroke-width="2"/>';
+ }
+ function initRobot(){
+  let state,sel=new Set(),history=[];
+  const initial=()=>({order:['body','plate','head'],x:{body:0,plate:0,head:0},group:[],guide:true});
+  state=initial();
+  const say=(s,ok)=>report($('robotstatus'),s,ok);
+  function draw(){
+   const x=i=>state.x[i]*38+18;
+   const grid=state.guide?'<g stroke="#a2b4c9" stroke-width="1">'+Array.from({length:7},(_,i)=>'<path d="M'+(38*i+18)+' 18V180"/>').join('')+'<path d="M16 96H304 M16 155H304"/></g><text x="220" y="173" font-size="15">Разметка</text>':'';
+   const target='<rect x="112" y="19" width="106" height="146" rx="12" fill="none" stroke="#00685f" stroke-dasharray="5 4" stroke-width="2"/><text x="114" y="190" font-size="17">Место робота</text>';
+   $('robotSvg').innerHTML=grid+target+[...state.order].reverse().map(i=>'<g transform="translate('+x(i)+' 0)">'+figure(i)+'</g>').join('');
+   $('robotSvg').setAttribute('aria-label','Холст: '+state.order.map(id=>parts[id].t+', клетка '+(state.x[id]+1)).join('; ')+(state.guide?'; разметка видна':'; разметка скрыта'));
+   const old=document.activeElement?.dataset?.part;
+   $('layers').innerHTML=state.order.map(i=>'<li><button type="button" data-part="'+i+'" aria-pressed="'+sel.has(i)+'"><span class="swatch" style="background:'+parts[i].c+'"></span>'+parts[i].t+(state.group.includes(i)?' · группа':'')+'</button></li>').join('');
+   if(old)$('layers').querySelector('[data-part="'+old+'"]')?.focus();
+   $('hideGuide').setAttribute('aria-pressed',!state.guide);$('hideGuide').textContent=state.guide?'Спрятать слой «Разметка»':'Показать слой «Разметка»';
+   $('undo').disabled=!history.length;$('ungroup').disabled=!state.group.length;
+  }
+  function commit(change,s){history.push(JSON.stringify(state));change();draw();say(s)}
+  $('layers').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;const i=b.dataset.part;sel.has(i)?sel.delete(i):sel.add(i);draw();$('layers').querySelector('[data-part="'+i+'"]')?.focus();say('Выбрано: '+sel.size+'.')};
+  $('hideGuide').onclick=()=>commit(()=>state.guide=!state.guide,state.guide?'Разметка скрыта.':'Разметка возвращена.');
+  function order(d){if(sel.size!==1){say('Для изменения порядка выбери одну фигуру.',false);return}const i=[...sel][0],at=state.order.indexOf(i),to=at+d;if(to<0||to>2){say('Фигура уже с краю списка.');return}commit(()=>[state.order[at],state.order[to]]=[state.order[to],state.order[at]],'Порядок фигур изменён.')}
+  $('upLayer').onclick=()=>order(-1);$('downLayer').onclick=()=>order(1);
+  $('group').onclick=()=>{if(sel.size<2){say('Выбери не меньше двух фигур.',false);return}commit(()=>state.group=[...sel],'Фигуры сгруппированы. Выбери одну деталь группы, чтобы двигать её целиком.')};
+  $('ungroup').onclick=()=>commit(()=>state.group=[],'Группа разобрана.');
+  function move(d){
+   if(!sel.size){say('Выбери фигуру или одну из деталей группы.',false);return}
+   const moveSet=new Set(sel);if(state.group.some(x=>sel.has(x)))state.group.forEach(x=>moveSet.add(x));
+   if([...moveSet].some(x=>state.x[x]+d<0||state.x[x]+d>4)){say('Край холста. Дальше двигать нельзя.',false);return}
+   commit(()=>moveSet.forEach(x=>state.x[x]+=d),'Сдвинуто фигур: '+moveSet.size+'.');
+  }
+  $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+  $('undo').onclick=()=>{if(!history.length)return;state=JSON.parse(history.pop());draw();say('Последнее действие отменено.');if($('undo').disabled)$('robotReset').focus()};
+  $('robotReset').onclick=()=>{state=initial();sel.clear();history=[];draw();say('Исходная сборка возвращена.')};
+  $('robotCheck').onclick=()=>{
+   const issues=[];if(state.order.indexOf('plate')>state.order.indexOf('body'))issues.push('подними панель над корпусом');
+   if(state.guide)issues.push('спрячь разметку');
+   if(state.group.length!==3)issues.push('сгруппируй три детали');
+   if(Object.values(state.x).some(x=>x!==2))issues.push('перемести все детали к контуру на две клетки вправо');
+   say(issues.length?'Ещё нужно: '+issues.join('; ')+'.':'Готово! Порядок, видимость, группа и положение совпадают с заданием.',!issues.length)
+  };draw();
+ }
+ function paper(k,d){
+  const space='<div class="answerlines smallline"></div>', long='<div class="answerlines"></div>';
+  const title='<p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>Имя _____________________________________   Дата _____________</p>';
+  const lists=d.tasks.map(([a,b,p])=>'<li><b>'+safe(b)+'</b> '+mathText(k==='inf'?p.replace('в редакторе','в бумажном редакторе').replace('В редакторе','В бумажном редакторе'):p)+(k==='math'?' &nbsp; Ответ: __________':' '+space)+'</li>').join('');
+  if(k==='math')return '<article class="sheet">'+title+'<h2>Разминка и исследование</h2><p>'+mathText(d.warm)+'</p><p>'+mathText(d.inquiry)+'</p><svg class="cut" viewBox="0 0 560 72" role="img" aria-label="Пустые полоски на четверти и восьмые"><g fill="white" stroke="#122d4d" stroke-width="2">'+[4,8].map((n,j)=>Array.from({length:n},(_,i)=>'<rect x="'+(20+i*480/n)+'" y="'+(3+33*j)+'" width="'+480/n+'" height="23"/>').join('')).join('')+'</g></svg>'+space+'<h2>Разбор</h2><p>'+mathText(d.example)+'</p>'+long+'<p>'+mathText(d.mistake)+'</p>'+long+'</article><article class="sheet"><h2>Практика · База → Связь → Вызов</h2><ol>'+lists+'</ol><p><b>Место для решения</b></p>'+long+long+'<section><h2>Выходной билет</h2><p>'+mathText(d.ticket[0])+'</p>'+long+'<h2>Домашнее задание</h2><p>'+mathText(d.home)+'</p></section></article>';
+  return '<article class="sheet">'+title+'<h2>Бумажный редактор</h2><ol><li>Вырежи три детали и отдельно полоску «Разметка»; рамки деталей не вырезай.</li><li>Сложи корпус, панель и голову. Покажи порядок, когда панель сначала скрыта корпусом, а потом видна.</li><li>Убери полоску разметки, верни её и убери снова. Чем это отличается от удаления?</li><li>Скрепи три детали кусочком скотча. Перенеси группу из поля «Старт» в поле «Цель» за два равных сдвига вправо. Отмени один сдвиг: верни группу на полпути. Затем восстанови положение в цели.</li></ol><h3 class="cutheadline">Детали: режь по внешнему контуру</h3><svg class="cut" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 260" role="img" aria-label="Фигуры и рабочее поле"><g transform="translate(3 -78)">'+figure('body')+'</g><g transform="translate(130 -98)">'+figure('plate')+'</g><g transform="translate(228 -17)">'+figure('head')+'</g><rect x="375" y="10" width="155" height="35" fill="#fff" stroke="#122d4d"/><text x="388" y="33" font-size="16">Разметка · · · · · ·</text><g fill="none" stroke="#122d4d" stroke-dasharray="5 4"><rect x="25" y="108" width="157" height="139"/><rect x="263" y="108" width="157" height="139"/></g><g font-size="17" fill="#122d4d"><text x="29" y="102">Старт</text><text x="269" y="102">Цель</text></g></svg>'+space+'<p>'+safe(d.mistake)+'</p>'+space+'</article><article class="sheet"><h2>Практика и выходной билет</h2><ol>'+lists+'</ol><section><p><b>Выходной билет.</b> '+safe(d.ticket[0].split(' Затем')[0])+'</p>'+space+'<p><b>Домашнее задание.</b> '+safe(d.home)+'</p></section></article>';
+ }
+ function displayLesson(k){
+  current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;
+  if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
+  if(Object.hasOwn(series,k)){displaySeries(k,d);return}
+  const math=k==='math';
+  document.title=d.title+' · Школьный портал';put('last',{t:d.title,lab:k});
+  const chunks=[
+   '<p>'+mathText(d.warm)+'</p><details><summary>Обсудить перед переходом</summary><p>'+(math?'Что обозначают числитель и знаменатель?':'Назови, какая фигура лежит сверху. Объясни по перекрытию.')+'</p></details>',
+   '<p>'+mathText(d.inquiry)+'</p>'+(math?fracHTML:robotHTML),
+   '<p>'+mathText(d.example)+'</p><details><summary>Показать пошаговый разбор</summary>'+(math?'<ol><li>Смешанное число: '+mathText('1 1/2 = 3/2')+'.</li><li>Оставляем первую дробь: '+mathText('3/2 : 3/4 = 3/2 × 4/3')+'.</li><li>После сокращения получаем <b>2</b>. Проверка: '+mathText('2 × 3/4 = 3/2')+'.</li><li>На модели: '+mathText('1 1/2 = 6/4')+'. В шести четвертях две группы по три четверти.</li></ol>':'<ol><li>Выбери только панель и подними её выше корпуса.</li><li>Спрячь разметку, затем верни и снова скрой её.</li><li>Выбери голову, корпус и панель. Сгруппируй. Перемести любую деталь группы дважды вправо. Отмена отменяет один шаг.</li></ol>')+'</details><h3>Найди ошибку</h3><p>'+mathText(d.mistake)+'</p><details><summary>Разобрать ошибку</summary><p>'+(math?mathText('Первая дробь 3/4 не меняется. Делитель 1/4 заменяем на 4/1: 3/4 × 4/1 = 3. Проверка: 3 × 1/4 = 3/4.'):'Отмени отдельный сдвиг. Сгруппируй голову, корпус и панель, выбери одну деталь и перемести группу. Разметку оставь вне группы.')+'</p></details><p class="clue">'+mathText(d.discussion)+'</p>',
+   '<p>Начни с базы, затем переходи к следующему уровню. Учитель выбирает задания по темпу класса.</p><label>Уровень <select id="taskLevel"><option>База</option><option>Связь</option><option>Вызов ★</option></select></label><div class="tasks" id="taskList">'+d.tasks.map(([a,b,p,h,key])=>'<div data-level="'+a+'" '+(a==='База'?'':'hidden')+'>'+task(b,p,h,key,a+' · '+b)+'</div>').join('')+'</div>',
+   task('ticket',...d.ticket,'Самостоятельно'),
+   '<p>'+mathText(d.home)+'</p><details><summary>Резервное задание</summary><p>'+mathText(d.reserve)+'</p></details>'
+  ];
+  lesson.innerHTML='<header class="hero"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>'+safe(d.goal)+'</p></header><nav class="row" aria-label="Режим урока"><button id="board" type="button" aria-pressed="false">На доску</button><button id="print" type="button">Печать А4</button><button id="resetLesson" type="button">Сбросить урок</button><button id="pickToday" type="button">Выбрать на сегодня</button><a class="button" href="'+safe(urlFor(d.legacy))+'">Прежний урок</a><a class="button" href="?" data-catalog>К поиску</a></nav><p id="chosen" class="status" role="status"></p><div class="steps"><div class="stepper row"><div class="row" aria-label="Управление этапом"><button id="prevStep" type="button">← Назад</button><button id="nextStep" type="button">Дальше →</button><span id="stepPosition" role="status"></span></div><div class="row" aria-label="Таймер этапа"><span class="time" id="clock"></span><button id="timeToggle" type="button">Старт</button><button id="resetTimer" type="button">Сброс таймера</button><span id="clockchange" role="status"></span></div></div><label for="stepChoice">Этап занятия</label><select id="stepChoice">'+plan.map(([x,m],i)=>'<option value="'+i+'">'+(i+1)+'. '+x+' · '+m+' мин</option>').join('')+'</select></div>'+chunks.map((h,i)=>'<section class="stage" id="stage'+i+'" tabindex="-1" '+(i?'hidden':'')+'><p class="kicker">'+safe(d.label)+'</p><h2>'+plan[i][0]+'</h2>'+h+'</section>').join('');
+  pack.innerHTML=paper(k,d);lesson.querySelector('[data-catalog]').href=catalogURL();boardView(false);
+  $('prevStep').onclick=()=>showStep(step-1);$('nextStep').onclick=()=>showStep(step+1);$('stepChoice').onchange=e=>showStep(Number(e.target.value));
+  $('board').onclick=()=>boardView(!board);$('print').onclick=()=>window.print();$('resetLesson').onclick=()=>{const wasBoard=board;displayLesson(k);boardView(wasBoard);showStep(0);};
+  $('pickToday').onclick=()=>report($('chosen'),put('today',{t:d.title,lab:k})?'Выбран на сегодня в этом браузере.':'Браузер запретил локальное сохранение.');
+  $('taskLevel').onchange=e=>lesson.querySelectorAll('[data-level]').forEach(x=>x.hidden=x.dataset.level!==e.target.value);
+  const answers=Object.fromEntries(d.tasks.map(([a,b,p,h,answer])=>[b,answer]));answers.ticket=d.ticket[2];
+  lesson.querySelectorAll('form[data-task]').forEach(f=>wireCheck(f,e=>{
+   e.preventDefault();const id=f.dataset.task,v=$(id+'-input').value,answer=answers[id],s=$(id+'-status');
+   try{const ok=Array.isArray(answer)?v===answer[0]:eq(parse(v),parse(answer));report(s,ok?'Верно.':'Пока неверно. Сверь шаги или открой подсказку.',ok)}
+   catch(e){report(s,e.message,false)}
+  }));
+  (math?initFraction:initRobot)();initTimer();showStep(0,false);
+ }
+ function displaySeries(k,d){
+  document.title=d.title+' · Школьный портал';put('last',{t:d.title,lab:k});
+  const p=(v)=>'<p>'+mathText(v)+'</p>';
+  let taskset=d.tasks;
+  const studentTask=([l,id,prompt,h,a])=>'<div data-level="'+l+'" '+(l==='База'?'':'hidden')+'>'+task(id,prompt,h,a,l+' · '+id)+'</div>';
+  const chunks=[p(d.warm),
+    p(d.inquiry)+'<div id="seriesModel"></div>',
+    p(d.example)+'<details><summary>Показать решение</summary>'+p(d.explain)+'</details><h3>Найди ошибку</h3>'+p(d.mistake)+'<details><summary>Разбор ошибки</summary>'+p(d.repair)+'</details>',
+    '<p>Выбери уровень. Начни с базы, затем переходи к следующим задачам.</p><label>Уровень<select id="taskLevel"><option>База</option><option>Связь</option><option>Вызов ★</option></select></label>'+(d.alt?'<label>Вариант<select id="taskVariant"><option value="base">А</option><option value="alt">Б</option></select></label>':'')+'<div class="tasks" id="seriesTaskList">'+d.tasks.map(studentTask).join('')+'</div>',
+    task('ticket',d.ticket[0],d.ticket[1],d.ticket[2],'Самостоятельно'),
+    p(d.home)+'<details><summary>Резерв</summary>'+p(d.reserve)+'</details>'
+  ];
+  lesson.innerHTML='<header class="hero"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1>'+p(d.goal)+'</header><nav class="row" aria-label="Режим урока"><button id="board" aria-pressed="false" type="button">На доску</button><button id="print" type="button">Печать А4</button><button id="resetLesson" type="button">Сбросить урок</button><button id="pickToday" type="button">Выбрать на сегодня</button><a class="button" href="?" data-catalog>К поиску</a></nav><p id="chosen" class="status" role="status"></p><div class="steps"><div class="stepper row"><div class="row"><button id="prevStep" type="button">← Назад</button><button id="nextStep" type="button">Дальше →</button><span id="stepPosition" role="status"></span></div><div class="row"><span id="clock" class="time"></span><button id="timeToggle" type="button">Старт</button><button id="resetTimer" type="button">Сброс таймера</button><span id="clockchange" role="status"></span></div></div><label for="stepChoice">Этап занятия</label><select id="stepChoice">'+plan.map(([x,m],i)=>'<option value="'+i+'">'+(i+1)+'. '+x+' · '+m+' мин</option>').join('')+'</select></div>'+chunks.map((h,i)=>'<section class="stage" id="stage'+i+'" tabindex="-1" '+(i?'hidden':'')+'><p class="kicker">'+safe(d.label)+'</p><h2>'+plan[i][0]+'</h2>'+h+'</section>').join('');
+  const line='<div class="answerlines"></div>', short='<div class="answerlines smallline"></div>';
+  function printPack(){const cut=d.cut==='emblem'?'<article class="sheet"><h2>Детали для вырезания</h2><p>Вырежи по внешним контурам. Можешь использовать не все детали, добавить свои и раскрасить.</p><svg viewBox="0 0 600 325" role="img" aria-label="Шесть простых вырезных фигур"><g fill="white" stroke="#20354a" stroke-width="3"><circle cx="87" cy="76" r="48"/><rect x="175" y="30" width="152" height="95" rx="8"/><polygon points="433,26 501,126 365,126"/><polygon points="87,173 149,233 87,293 25,233"/><circle cx="254" cy="235" r="42"/><rect x="365" y="183" width="143" height="98" rx="20"/></g></svg><h2>Моя эмблема</h2><div style="height:80mm;border:1px dashed"></div><p>Порядок снизу вверх: __________________________________</p></article>':'';pack.innerHTML='<article class="sheet"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>Имя _______________________   Дата ___________</p><h2>Разминка</h2>'+p(d.warm)+short+'<h2>Исследование на бумаге</h2>'+p(d.paper||d.inquiry)+line+'<h2>Разбор</h2>'+p(d.example)+line+'<h2>Найди ошибку</h2>'+p(d.mistake)+line+'</article><article class="sheet"><h2>Практика · База → Связь → Вызов</h2><ol>'+taskset.map(([l,id,prompt])=>'<li><b>'+safe(id)+'</b> '+mathText(prompt)+' ____</li>').join('')+'</ol>'+line+'<h2>Выходной билет</h2>'+p(d.ticket[0])+line+'<h2>Домашнее задание</h2>'+p(d.home)+'</article>'+cut}printPack();
+  lesson.querySelector('[data-catalog]').href=catalogURL();boardView(false);$('prevStep').onclick=()=>showStep(step-1);$('nextStep').onclick=()=>showStep(step+1);$('stepChoice').onchange=e=>showStep(Number(e.target.value));
+  $('board').onclick=()=>boardView(!board);$('print').onclick=()=>window.print();
+  $('resetLesson').onclick=()=>{const b=board;displayLesson(k);boardView(b);showStep(0)};
+  $('pickToday').onclick=()=>report($('chosen'),put('today',{t:d.title,lab:k})?'Выбран на сегодня в этом браузере.':'Браузер запретил локальное сохранение.');
+  $('taskLevel').onchange=e=>lesson.querySelectorAll('[data-level]').forEach(x=>x.hidden=x.dataset.level!==e.target.value);
+  function wireAnswers(){const answers=Object.fromEntries(taskset.map(x=>[x[1],x[4]]));answers.ticket=d.ticket[2];
+  lesson.querySelectorAll('form[data-task]').forEach(f=>wireCheck(f,e=>{
+   e.preventDefault();const id=f.dataset.task,v=$(id+'-input').value,a=answers[id],s=$(id+'-status');
+   try{const ok=Array.isArray(a)?v===a[0]:eq(parse(v),parse(a));report(s,ok?'Верно.':'Пока неверно. Сверь шаги или открой подсказку.',ok)}catch(e){report(s,e.message,false)}
+  }));}wireAnswers();
+  if(d.alt)$('taskVariant').onchange=e=>{taskset=e.target.value==='alt'?d.alt:d.tasks;$('seriesTaskList').innerHTML=taskset.map(studentTask).join('');$('taskLevel').onchange({target:$('taskLevel')});wireAnswers();printPack()};
+  globalThis.SERIES_MODELS[d.model]($('seriesModel'),d);initTimer();showStep(0,false);
+ }
+ function route(k){
+  const target=k?lessonURL(k):catalogURL();
+  if(k)liveSearch.set('lesson',k);else liveSearch.delete('lesson');
+  try{if(new URL(target,location.href).href!==location.href)history.pushState(null,'',target)}catch{}
+  displayLesson(k);
+  if(k){window.scrollTo(0,0);$('stage0').focus({preventScroll:true})}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a,button');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if(a.dataset.open){e.preventDefault();route(a.dataset.open)}
+  if(a.hasAttribute('data-catalog')){e.preventDefault();route('')}
+  if(a.dataset.legacy){const r=byId.get(a.dataset.legacy);if(r)put('last',selection(r))}
+  if(a.dataset.today){const r=byId.get(a.dataset.today);if(r){if(put('today',selection(r))){recents();report($('searchNotice'),'Выбран на сегодня: '+r.t+(r.offline?' (автономный урок).':' (прежний каталог).'));}else report($('searchNotice'),'Локальное сохранение недоступно.');}}
+  if(a.id==='clearToday'){put('today',null);recents();report($('searchNotice'),'Выбор на сегодня снят.')}
+  if(a.dataset.fav){const id=a.dataset.fav;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const persisted=put('favorites',[...favorites]);renderSearch();(document.querySelector('[data-fav="'+id+'"]')||$('onlyfav')).focus();if(!persisted)report($('searchNotice'),'Избранное доступно до закрытия страницы.')}
+ });
+ document.addEventListener('keydown',e=>{
+  if(current&&board&&e.key==='Escape'){boardView(false);$('board').focus();return}
+  if(!current||!board||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,summary,a'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showStep(step+(e.key==='ArrowRight'?1:-1))}
+ });
+ window.addEventListener('popstate',()=>{liveSearch=new URLSearchParams(location.search);showPrefs();renderSearch();displayLesson(paramsNow().get('lesson')||'')});
+ showPrefs();renderSearch();recents();displayLesson(paramsNow().get('lesson')||'');
+}
