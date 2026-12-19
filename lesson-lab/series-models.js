@@ -650,3 +650,111 @@ M.sphere11=h=>miniModel(h,[['spR','Радиус R',5,1,15],['spX','Коорди�
  return {view:'0 0 520 245',svg, label:'Сечение через центр O и точку P: граница круга соответствует сфере.',text:`OP² = ${a}; R² = ${r*r}. P ${status}.`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,s,f=15)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${f}" fill="#12334c">${s}</text>`;
+const ln=(x,y,u,v,c='#36536a',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`;
+const dot=(x,y,r,c,f=c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+const rect=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${c}" stroke="#466580"/>`;
+const dec=(d,e)=>{if(!d)return "0";const w=String(d);if(e>=0)return w+'0'.repeat(e);const p=w.padStart(1-e,'0');return (p.slice(0,e)+','+p.slice(e)).replace(/0+$/,'').replace(/,$/,'')};
+M.powerTen5=h=>miniModel(h,[['ptv','Число в тысячных',420,0,9999],['pto','Действие',0,0,1,['Умножить','Разделить']],['pte','Множитель или делитель',2,-3,3,['0,001','0,01','0,1','1','10','100','1000']]],(d,op,e)=>{
+ const move=op?-e:e, digits=String(d).split(''),x=k=>55+(4-k)*42, slots=Array.from({length:11},(_,i)=>4-i);
+ const draw=(shift,y,c)=>digits.map((v,i)=>{const k=digits.length-1-i-3+shift;return rect(x(k)-17,y,34,28,c)+t(x(k),y+20,v)}).join('');
+ return {view:'0 0 530 179',svg:slots.map(k=>t(x(k),28,k===0?'ед.':'10^'+k,12)).join('')+ln(x(0)+21,33,x(0)+21,149)+t(17,67,'до',12)+t(17,130,'после',12)+draw(0,47,'#c8e7ff')+draw(move,109,'#a9ebd3')+t(265,171,move===0?'Разряды не изменились':`Сдвиг: ${Math.abs(move)} к ${move>0?'старшим':'младшим'} разрядам`),text:`${dec(d,-3)} ${op?':':'×'} ${dec(1,e)} = ${dec(d,-3+move)}.`};
+});
+M.intervalSet6=h=>miniModel(h,[
+ ['isa','Левый конец A',-2,-9,9],['isb','Правый конец A',2,-9,9],['isc','Левый конец B',2,-9,9],['isd','Правый конец B',5,-9,9],
+ ...['A слева','A справа','B слева','B справа'].map((label,i)=>['is'+i,label,i===3?0:1,0,1,['Не входит','Входит']])
+],(a,b,c,d,al,ar,bl,br)=>{
+ if(a>b||c>d)throw Error('Левый конец не может быть правее правого.');
+ const A=[a,b,!!al,!!ar],B=[c,d,!!bl,!!br];
+ const has=([x,y,l,r],v)=>(v>x||v===x&&l)&&(v<y||v===y&&r);
+ const pts=[...new Set([a,b,c,d])].sort((x,y)=>x-y);
+ function pieces(fn){
+  const res=[];for(let i=0;i<pts.length;i++){const x=pts[i],y=pts[i+1];
+   if(fn(x))res.push([x,x,true,true]);if(y!==undefined&&fn((x+y)/2))res.push([x,y,false,false]);
+  }
+  const merged=[];
+  for(const z of res){const p=merged.at(-1);if(p&&p[1]===z[0]&&(p[3]||z[2])){p[1]=z[1];p[3]=z[3]}else merged.push(z.slice())}
+  return merged;
+ }
+ const F=pieces(v=>has(A,v)&&has(B,v)),U=pieces(v=>has(A,v)||has(B,v)),fmt=z=>z.length?z.map(([x,y,l,r])=>x===y?`{${x}}`:`${l?'[':'('}${x}; ${y}${r?']':')'}`).join(' ∪ '):'∅';
+ const X=n=>278+20*n,draw=(ys,S,color)=>S.map(([x,y,l,r])=>x===y?dot(X(x),ys,6,color):ln(X(x),ys,X(y),ys,color,4)+dot(X(x),ys,5,color,l?color:'white')+dot(X(y),ys,5,color,r?color:'white')).join('');
+ const rows=[['A',pieces(v=>has(A,v)),'#136281'],['B',pieces(v=>has(B,v)),'#884016'],['Оба',F,'#6c3292'],['Хотя бы один',U,'#006851']];
+ return {view:'0 0 505 195',svg:rows.map(([name,z,color],i)=>{const y=30+i*42;return t(65,y+5,name,14)+ln(93,y,478,y,'#ced8df',1)+draw(y,z,color)}).join('')+pts.map(x=>t(X(x),182,x,13)).join(''),text:`Пересечение: ${fmt(F)}. Объединение: ${fmt(U)}.`};
+});
+M.factorCubes7=h=>miniModel(h,[['fca','Значение a',4,-12,12],['fcb','Значение b',2,-12,12],['fcs','Формула',1,0,1,['Разность кубов','Сумма кубов']]],(a,b,sg)=>{
+ const s=sg===1?1:-1,sign=s>0?'+':'−',anti=s>0?'−':'+';
+ const symbols=['a³',anti+'a²b','+ab²',sign+'a²b','−ab²',sign+'b³'];
+ const vals=[a**3,-s*a*a*b,a*b*b,s*a*a*b,-a*b*b,s*(b**3)];
+ const sum=a**3+s*(b**3);
+ return {view:'0 0 510 213',svg:t(255,27,`(a ${sign} b)(a² ${anti} ab + b²)`,22)+symbols.map((z,i)=>{const x=76+179*(i%3),y=47+55*Math.floor(i/3);return rect(x-61,y,122,42,['#d8eafe','#ffd49e','#bcead8','#ffd49e','#bcead8','#d8eafe'][i])+t(x,y+18,z)+t(x,y+34,vals[i],12)}).join('')+t(255,184,'Две оранжевые и две зелёные части попарно дают 0',16),text:`(${a} ${sign} ${b}) × (${a*a} ${anti} (${a*b}) + ${b*b}) = ${sum}. Проверка: a³ ${sign} b³ = ${sum}.`};
+});
+M.rightCongruence7=h=>miniModel(h,[['rtH','Гипотенуза A',5,1,40],['rtL','Катет A',3,1,40],['rtJ','Гипотенуза B',5,1,40],['rtK','Катет B',3,1,40]],(a,x,b,y)=>{
+ if(x>=a||y>=b)throw Error('Катет должен быть строго короче гипотенузы.');
+ const u=Math.sqrt(a*a-x*x),v=Math.sqrt(b*b-y*y),s=125/Math.max(a,b);
+ const shape=(k,z,c)=>`<polygon points="80,158 ${80+k*s},158 80,${158-z*s}" fill="none" stroke="${c}" stroke-width="4"/>`;
+ const equally=a===b&&(x===y||x*x+y*y===a*a);
+ return {view:'0 0 440 201',svg:shape(x,u,'#146d90')+shape(y,v,'#a6531d')+rect(80,148,10,10,'white')+t(313,72,`A: c=${a}, катет=${x}`)+t(313,112,`B: c=${b}, катет=${y}`)+t(219,190,'Начала и выбранные катеты совмещены',14),text:`Вторые катеты: √${a*a-x*x} и √${b*b-y*y}. `+(equally?'Треугольники равны по гипотенузе и катету.' : 'В этой паре наборы сторон различаются.')+(equally&&x!==y?' Катеты поменялись ролями — поверни и отрази один рисунок для полного наложения.':'')};
+});
+M.exponent11=h=>miniModel(h,[['epA','Числитель основания',2,1,6],['epB','Знаменатель основания',1,1,6],['epX','Точка x',2,-4,4]],(p,q,x)=>{
+ if(p===q)throw Error('Для показательной функции берём a > 0 и a ≠ 1. При a = 1 получается постоянная функция.');
+ const a=p/q,scale=29,X=z=>231+z*47,Y=z=>167-z*scale;
+ const poly=b=>Array.from({length:121},(_,i)=>{const z=i/15-4;return X(z)+','+Y(b**z);}).join(' ');
+ const main=`<defs><clipPath id="epClip"><rect x="22" y="10" width="425" height="157"/></clipPath></defs><g clip-path="url(#epClip)"><polyline points="${poly(a)}" fill="none" stroke="#006851" stroke-width="3"/><polyline points="${poly(1/a)}" fill="none" stroke="#ad4a18" stroke-width="2" stroke-dasharray="6 4"/></g>`;
+ const n=BigInt(x>=0?p:q)**BigInt(Math.abs(x)),d=BigInt(x>=0?q:p)**BigInt(Math.abs(x));
+ return {view:'0 0 480 206',svg:ln(22,167,444,167)+ln(X(0),10,X(0),179)+main+dot(231,Y(1),4,'#162f42')+(Y(a**x)>12?dot(X(x),Y(a**x),5,'#006851'):'')+t(251,Y(1)-6,'(0;1)',11)+t(452,174,'x')+t(215,15,'y')+t(111,192,'y = aˣ',14)+t(360,192,'Пунктир: y = (1/a)ˣ',14),text:`При x = ${x}: (${p}/${q})^${x} = ${ratText(rat(n,d))}. Функция ${a>1?'возрастает':'убывает'}. Верх графика показан только в пределах окна.`};
+});
+M.sphereArea11=h=>miniModel(h,[['saInput','Дано',0,0,1,['Радиус','Диаметр']],['saLength','Длина, см',5,1,50],['saScale','Масштаб радиуса',2,1,5]],(kind,n,k)=>{
+ const r=kind?n/2:n,v=4*r*r,u=v*k*k;
+ return {view:'0 0 510 212',svg:[67,149,231,313].map(x=>dot(x,88,29,'#215f80','#9cdfcc')).join('')+t(195,37,'Четыре круга такого радиуса по площади',16)+t(195,143,`4π·${r}² = ${v}π`)+t(405,86,`Масштаб: ×${k}`)+t(405,117,`Площадь: ×${k*k}`)+t(255,177,'Это сравнение площадей, не развёртка сферы.'),text:`r = ${String(r).replace('.',',')} см, S = ${v}π см². При масштабе ${k}: r = ${String(r*k).replace('.',',')} см, S = ${u}π см².`};
+});
+})();
+globalThis.SERIES_MODELS.infographic6=host=>{
+ const W=24,H=14, start=()=>[{x:2,y:2,w:6,h:5,kind:'rect'},{x:6,y:4,w:5,h:5,kind:'circle'},{x:15,y:6,w:4,h:4,kind:'rect'}];
+ let shapes=start(),active=0,drag=null;
+ host.innerHTML=`<p>Фигуры A и B участвуют в операциях. Выбери фигуру в списке и двигай кнопками или стрелками на холсте.</p>
+ <div class="row"><label>Активная фигура <select id="igPick"></select></label><button type="button" id="igRect">Добавить прямоугольник</button><button type="button" id="igCircle">Добавить круг</button></div>
+ <div class="row" aria-label="Переместить выбранное"><button type="button" data-ig="-1,0" aria-label="Влево">←</button><button type="button" data-ig="1,0" aria-label="Вправо">→</button><button type="button" data-ig="0,-1" aria-label="Вверх">↑</button><button type="button" data-ig="0,1" aria-label="Вниз">↓</button></div>
+ <div class="row"><button type="button" id="igTop">Выровнять по верху</button><button type="button" id="igGap">Равные интервалы</button><button type="button" id="igReset">Сбросить конструктор</button></div>
+ <div class="svgframe"><svg id="igCanvas" viewBox="0 0 480 280" role="img" tabindex="0" aria-label="Рабочая сетка. Стрелки перемещают выбранную фигуру." style="touch-action:none;user-select:none"></svg></div>
+ <label>Операция с фигурами A и B <select id="igOp"><option value="0">Без операции</option><option value="u">Объединение A ∪ B</option><option value="i">Пересечение A ∩ B</option><option value="d">Вычитание A − B</option><option value="r">Вычитание B − A</option></select></label>
+ <p id="modelOut" class="clue status" role="status"></p>`;
+ const g=id=>host.querySelector('#'+id),svg=g('igCanvas'),status=g('modelOut'),clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+ const name=i=>String.fromCharCode(65+i);
+ function selectOptions(){g('igPick').innerHTML=shapes.map((s,i)=>`<option value="${i}">${name(i)}: ${s.kind==='rect'?'прямоугольник':'круг'}</option>`).join('');g('igPick').value=active;}
+ function at(s,x,y){const u=x+.5-s.x,v=y+.5-s.y;if(s.kind==='rect')return u>=0&&v>=0&&u<s.w&&v<s.h;return (u-s.w/2)**2+(v-s.h/2)**2<=(s.w/2)**2;}
+ function render(note=''){
+  const shapeSVG=shapes.map((s,i)=>{
+   const col=['#83d6c1','#ffd380','#b4ceff','#e5bbf4','#f8adb4'][i],stroke=i===active?'#10283d':'#456579',lw=i===active?4:2;
+   const s0=s.kind==='rect'?`<rect x="${20*s.x}" y="${20*s.y}" width="${20*s.w}" height="${20*s.h}"`:`<circle cx="${20*s.x+10*s.w}" cy="${20*s.y+10*s.h}" r="${10*s.w}"`;
+   return `<g data-ig-pick="${i}">${s0} fill="${col}" fill-opacity=".75" stroke="${stroke}" stroke-width="${lw}"/><text x="${20*s.x+10*s.w}" y="${20*s.y+10*s.h+6}" text-anchor="middle" font-size="20" pointer-events="none">${name(i)}</text></g>`;
+  }).join('');
+  const op=g('igOp').value;let cells='',n=0;
+  if(op!=='0'){for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const a=at(shapes[0],x,y),b=at(shapes[1],x,y), hit=op==='u'?a||b:op==='i'?a&&b:op==='d'?a&&!b:b&&!a;
+   if(hit){n++;cells+=`<rect x="${x*20}" y="${y*20}" width="20" height="20" fill="#376ad6" fill-opacity=".5"/>`}
+  }}
+  svg.innerHTML='<defs><pattern id="igGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#becbd4" fill="none"/></pattern></defs><rect width="480" height="280" fill="url(#igGrid)"/>'+shapeSVG+'<g pointer-events="none">'+cells+'</g>';
+  const s=shapes[active], ordered=[...shapes].sort((a,b)=>a.x-b.x),gaps=ordered.slice(1).map((z,i)=>z.x-ordered[i].x-ordered[i].w);
+  const aligned=shapes.every(z=>z.y===shapes[0].y),equal=gaps.every(z=>z>=0&&z===gaps[0]);
+  status.textContent=(note?note+' ':'')+`Фигура ${name(active)}: столбец ${s.x+1}, строка ${s.y+1}. `+
+   (aligned?'Верхние края выровнены. ':'Верхние края не выровнены. ')+(equal?'Интервалы равны ('+gaps[0]+'). ':'Интервалы не равны. ')+(op==='0'?'':`Результат: ${n} клеток сетки.`);
+ }
+ function move(x,y){const s=shapes[active];s.x=clamp(Math.round(x),0,W-s.w);s.y=clamp(Math.round(y),0,H-s.h);render();}
+ function add(kind){if(shapes.length>=5){render('На поле помещается максимум пять фигур.');return;}shapes.push({x:18,y:8,w:4,h:4,kind});active=shapes.length-1;selectOptions();render();}
+ g('igPick').onchange=()=>{active=+g('igPick').value;render();};
+ g('igOp').onchange=()=>render();
+ g('igRect').onclick=()=>add('rect');g('igCircle').onclick=()=>add('circle');
+ g('igTop').onclick=()=>{const y=Math.min(...shapes.map(s=>s.y));shapes.forEach(s=>s.y=y);render('Готово.');};
+ g('igGap').onclick=()=>{const sorted=[...shapes].sort((a,b)=>a.x-b.x),total=sorted.reduce((sum,s)=>sum+s.w,0),gap=Math.floor((W-total)/(sorted.length-1));if(gap<0){render('Не хватает места для ряда без перекрытия. Сбрось лишние фигуры.');return;}let x=0;for(const s of sorted){s.x=x;x+=s.w+gap;}render('Интервалы рассчитаны между краями.');};
+ g('igReset').onclick=()=>{shapes=start();active=0;g('igOp').value='0';selectOptions();render('Исходные фигуры восстановлены.');};
+ host.querySelectorAll('[data-ig]').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.ig.split(',').map(Number);move(shapes[active].x+x,shapes[active].y+y);});
+ svg.addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();e.stopPropagation();move(shapes[active].x+m[0],shapes[active].y+m[1]);}});
+ function xy(e){const m=svg.getScreenCTM();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());}
+ svg.addEventListener('pointerdown',e=>{const hit=e.target.closest('[data-ig-pick]');if(!hit)return;active=+hit.dataset.igPick;const p=xy(e),s=shapes[active];drag={x:p.x/20-s.x,y:p.y/20-s.y};svg.setPointerCapture(e.pointerId);selectOptions();render();});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const p=xy(e);move(p.x/20-drag.x,p.y/20-drag.y);});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,()=>{drag=null});
+ selectOptions();render();
+};
