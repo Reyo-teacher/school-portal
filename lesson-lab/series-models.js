@@ -56,10 +56,14 @@ function miniModel(host,fields,build){
   values.forEach(({input})=>input.removeAttribute('aria-invalid'));
   const bad=values.find(({input,min,max})=>input.value===''||!Number.isInteger(input.valueAsNumber)||input.valueAsNumber<min||input.valueAsNumber>max);
   if(bad){clear();bad.input.setAttribute('aria-invalid','true');out.dataset.ok=false;out.textContent=bad.title+': введи целое число от '+bad.min+' до '+bad.max+'.';return}
-  const [visual,info]=build(...values.map(({input})=>input.valueAsNumber));
-  svg.innerHTML=visual;svg.parentElement.hidden=!visual;
-  if(visual)svg.setAttribute('aria-label',info);else svg.removeAttribute('aria-label');
-  out.dataset.ok=Boolean(visual);out.textContent=info;
+  try {
+   const result=build(...values.map(({input})=>input.valueAsNumber));
+   const [visual,info]=Array.isArray(result)?result:[result.svg,result.text];
+   svg.setAttribute('viewBox',result.view||'0 0 540 245');
+   svg.innerHTML=visual;svg.parentElement.hidden=!visual;
+   if(visual)svg.setAttribute('aria-label',result.label||info);else svg.removeAttribute('aria-label');
+   out.dataset.ok=Boolean(visual);out.textContent=info;
+  }catch(err){clear();out.dataset.ok=false;out.textContent=err.message}
  }
  g('modelRun').addEventListener('click',update);
  fields.forEach(([id])=>{
@@ -161,4 +165,73 @@ globalThis.SERIES_MODELS.emblem=function(host){
  el('emUndo').onclick=()=>{if(hist.length){state=JSON.parse(hist.pop());draw();say('Последнее изменение отменено.')}else say('Нет изменений для отмены.')};
  el('emCheck').onclick=()=>{const a=[['не менее трёх фигур',state.objects.length>=3],['два вида фигур',new Set(state.objects.map(o=>o.k)).size>=2],['изменён порядок',state.reordered],['сдвинута текущая группа',state.moved&&state.group]];say(a.map(([l,k])=>(k?'Да: ':'Ещё нет: ')+l).join('. ')+'. Попроси соседа оценить узнаваемость и контраст.')};
  draw();
+};
+
+globalThis.SERIES_MODELS.balance6=function(host){
+ host.innerHTML='<div class="frac-form"><label>Пакетов слева<input id="balA" type="number" min="1" max="6" value="3"></label><label>Фишек рядом<input id="balB" type="number" min="0" max="12" value="2"></label><label>Фишек справа<input id="balC" type="number" min="0" max="30" value="14"></label></div><p class="row"><button type="button" id="balReset">Построить</button><button type="button" id="balTake">Убрать равное</button><button type="button" id="balDivide">Разделить обе части</button></p><div id="balSvg"></div><p id="balOut" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);let a,b,c,step;
+ function draw(){
+  e('balSvg').innerHTML='<svg viewBox="0 0 480 142" role="img" aria-label="Схема равных чаш"><path d="M50 96H194M286 96H430M122 96V112H358V96M240 112V132" fill="none" stroke="#315a78" stroke-width="4"/><g fill="#315a78" text-anchor="middle" font-size="26"><text x="122" y="75">'+(step===2?'x':a+'x'+(step===0?' + '+b:''))+'</text><text x="358" y="75">'+(step===2?PortalFraction.ratText(PortalFraction.parse((c-b)+'/'+a)):c-(step===1?b:0))+'</text></g></svg>';
+  e('balOut').textContent=step===0?a+'x + '+b+' = '+c:step===1?'Убрали по '+b+': '+a+'x = '+(c-b):'Разделили обе части на '+a+'. x = '+PortalFraction.ratText(PortalFraction.parse((c-b)+'/'+a))+'.';
+  e('balTake').disabled=step!==0;e('balDivide').disabled=step!==1;
+ }
+ function init(){
+  const inputs=['balA','balB','balC'].map(e);e('balSvg').replaceChildren();e('balTake').disabled=e('balDivide').disabled=true;
+  if(inputs.some(f=>!f.value||!f.checkValidity())){e('balOut').textContent='Заполни целые числа в обозначенных пределах.';return}
+  [a,b,c]=inputs.map(f=>Number(f.value));
+  if(c<b){e('balOut').textContent='На физических весах этой модели справа должно быть не меньше фишек, чем рядом с пакетами. В обычном уравнении отрицательный корень возможен.';return}
+  step=0;draw()
+ }
+ e('balReset').onclick=init;e('balTake').onclick=()=>{step=1;draw()};e('balDivide').onclick=()=>{step=2;draw()};
+ ['balA','balB','balC'].forEach(id=>{e(id).oninput=()=>{e('balSvg').replaceChildren();e('balOut').textContent='Параметры изменились. Построй заново.';e('balTake').disabled=e('balDivide').disabled=true};e(id).onkeydown=h=>{if(h.key==='Enter')init()}});
+ init();
+};
+globalThis.SERIES_MODELS.square7=function(host){
+ miniModel(host,[['squareA','Большая сторона a',8,2,18],['squareB','Меньшая сторона b',3,1,17]],(a,b)=>{
+  if(b>=a)throw Error('В модели вырезаем квадрат меньшего размера: b < a.');
+  const w=140/a, A=a*w,B=b*w,d=A-B, x=30,y=20;
+  return {svg:'<rect x="'+x+'" y="'+y+'" width="'+A+'" height="'+d+'" fill="#79d5b9" stroke="#174d53"/><rect x="'+x+'" y="'+(y+d)+'" width="'+d+'" height="'+B+'" fill="#ffd170" stroke="#174d53"/><rect x="'+(x+d)+'" y="'+(y+d)+'" width="'+B+'" height="'+B+'" fill="white" stroke="#174d53" stroke-dasharray="4 4"/><path d="M198 86h28m-8-7 8 7-8 7" fill="none" stroke="#174d53" stroke-width="3"/><rect x="238" y="36" width="'+A+'" height="'+d+'" fill="#79d5b9" stroke="#174d53"/><rect x="'+(238+A)+'" y="36" width="'+B+'" height="'+d+'" fill="#ffd170" stroke="#174d53"/><text x="30" y="187" font-size="15">Вырезали b²</text><text x="240" y="187" font-size="15">Собрали (a + b) × (a − b)</text>',view:'0 0 530 204',label:'Из квадрата вырезан b²; две оставшиеся части образуют прямоугольник.',text:a+'² − '+b+'² = '+(a+b)+' × '+(a-b)+' = '+(a*a-b*b)+'.'};
+ });
+};
+globalThis.SERIES_MODELS.secant7=function(host){
+ host.innerHTML='<div class="frac-form"><label>Наклон нижней прямой, °<input id="angleSl" type="range" min="-24" max="24" value="0"></label><label>Отметить пару<select id="angleType"><option value="alt">Накрест лежащие</option><option value="same">Односторонние</option><option value="cor">Соответственные</option></select></label></div><div id="angleDraw"></div><p id="angleOut" class="status" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);
+ function draw(){
+  const deg=Number(e('angleSl').value),m=Math.tan(deg*Math.PI/180),typ=e('angleType').value;
+  const bot={alt:[31,-13],same:[-36,-23],cor:[-14,23]}[typ], top=[-14,23];
+  e('angleDraw').innerHTML='<svg viewBox="0 0 460 235" role="img" aria-label="Две прямые и секущая, выделена выбранная пара"><g stroke="#204764" stroke-width="3"><path d="M40 65H420M135 18L304 220"/><path d="M85 '+(156-165*m)+'L415 '+(156+165*m)+'"/></g><g fill="#f7bd55" stroke="#782e00" stroke-width="2"><circle cx="'+(174+top[0])+'" cy="'+(65+top[1])+'" r="8"/><circle cx="'+(250+bot[0])+'" cy="'+(156+bot[1]+m*bot[0])+'" r="8"/></g></svg>';
+  e('angleOut').textContent='Наклон: '+deg+'°. '+{alt:'Оба внутри, по разные стороны секущей.',same:'Оба внутри, на одной стороне секущей.',cor:'Та же относительная позиция у двух вершин (один внутри, другой снаружи).'}[typ];
+ }
+ e('angleSl').oninput=draw;e('angleType').onchange=draw;draw();
+};
+globalThis.SERIES_MODELS.complex11=host=>miniModel(host,[['reZ','Действительная часть a',3,-16,16],['imZ','Мнимая часть b',4,-16,16]],(a,b)=>{
+ const x=241+9*a,y=184-9*b,m=Math.hypot(a,b),rounded=Number.isInteger(m)?' = '+m:' ≈ '+m.toFixed(3).replace('.',',');
+ return {view:'0 0 480 368',svg:'<defs><pattern id="zzgrid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#dae7ee" stroke-width="1"/></pattern></defs><rect x="43" y="22" width="396" height="324" fill="url(#zzgrid)"/><path d="M44 184H439M241 346V22" stroke="#203c55" stroke-width="2"/><path d="M241 184L'+x+' '+y+'" stroke="#007d74" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#b73b14"/><g fill="#203c55" font-size="18"><text x="402" y="177">Re</text><text x="248" y="35">Im</text></g>',label:'Комплексная плоскость, z имеет координаты '+a+' и '+b,text:'z = '+a+(b<0?' − ':' + ')+Math.abs(b)+'i; |z| = √'+(a*a+b*b)+(Number.isInteger(m)&&m===a*a+b*b?'':rounded)+'.'};
+});
+globalThis.SERIES_MODELS.cylinder11=function(host){
+ miniModel(host,[['cylR','Радиус r, см',3,1,15],['cylH','Высота h, см',5,1,25],['cylView','Вид: 0 цилиндр, 1 развёртка',0,0,1]],(r,h,mode)=>{
+  const side=2*r*h,base=2*r*r;
+  const svg=mode===1?'<g fill="#b7e8dc" stroke="#1b5863" stroke-width="2"><rect x="107" y="53" width="300" height="113"/><circle cx="150" cy="29" r="23"/><circle cx="350" cy="190" r="23"/></g><g fill="#172e4e" font-size="19"><text x="210" y="121">2πr = '+2*r+'π см</text><text x="414" y="110">h = '+h+'</text></g>':'<g stroke="#1b5863" stroke-width="2"><path d="M154 52 v114 a86 25 0 0 0 172 0 V52" fill="#b7e8dc"/><ellipse cx="240" cy="52" rx="86" ry="25" fill="#d9f4ea"/><path d="M240 52H326M340 52V166"/></g><g fill="#172e4e" font-size="19"><text x="264" y="47">r='+r+'</text><text x="348" y="114">h='+h+'</text></g>';
+  return {svg,view:'0 0 520 224',label:mode?'Развёртка: прямоугольник и два круга, схематично':'Цилиндр, схематично',text:'Боковая: '+side+'π см²; два основания: '+base+'π см²; полная: '+(side+base)+'π см². Рисунок схематический.'};
+ });
+};
+globalThis.SERIES_MODELS.primm6=function(host){
+ host.innerHTML='<p>Модель трёх фиксированных строк, не произвольный интерпретатор. Начальное n: 0–99, шаг: 1–9.</p><div class="frac-form"><label>Начальное n<input id="pmN" type="number" min="0" max="99" value="0"></label><label>Шаг<input id="pmStep" type="number" min="1" max="9" value="1"></label><label>Заголовок<input id="pmTitle" maxlength="18" value="Шаг"></label><label>Прогноз второй строки<input id="pmGuess" type="text" inputmode="numeric"></label></div><p class="row"><button type="button" id="pmReset">Начать заново</button><button type="button" id="pmRun">Следующая строка</button></p><ol id="pmCode" class="codeLines"></ol><p id="pmVars"></p><pre id="pmOutput"></pre><p id="pmStatus" role="status"></p>';
+ const e=id=>host.querySelector('#'+id);let step=-1;
+ function draw(){
+  const n=Number(e('pmN').value), k=Number(e('pmStep').value), t=e('pmTitle').value;
+  const code=['n = '+n,'n = n + '+k,'print('+JSON.stringify(t+'\n')+' + str(n))'];
+  e('pmCode').replaceChildren(...code.map((x,i)=>{const li=document.createElement('li');li.textContent=x;if(i===step)li.setAttribute('aria-current','step');return li}));
+  e('pmVars').textContent=step<0?'Переменных ещё нет.':'n (int) = '+(step===0?n:n+k);
+  e('pmOutput').textContent=step===2?t+'\n'+(n+k):'';
+  e('pmRun').disabled=step===2;
+  if(step===2){let same=false;try{same=PortalFraction.eq(PortalFraction.parse(e('pmGuess').value),[BigInt(n+k),1n])}catch{}e('pmStatus').textContent=same?'Прогноз совпал.':'Сравни прогноз со второй строкой.'}
+ }
+ function reset(){step=-1;e('pmStatus').textContent='';draw()}
+ function next(){
+  if(['pmN','pmStep'].some(id=>!e(id).value||!e(id).checkValidity())||!e('pmTitle').value.trim()){e('pmStatus').textContent='Заполни поля: n 0–99, шаг 1–9, заголовок не пустой.';return}
+  if(step<2){step++;draw()}
+ }
+ e('pmRun').onclick=next;e('pmReset').onclick=reset;
+ ['pmN','pmStep','pmTitle'].forEach(id=>e(id).oninput=reset);e('pmGuess').onkeydown=ev=>{if(ev.key==='Enter')next()};reset();
 };
