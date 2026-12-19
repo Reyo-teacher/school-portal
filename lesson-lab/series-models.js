@@ -1232,3 +1232,49 @@ M.fString6=h=>{
  g('fiReset').onclick=()=>{g('fiQ').value='3';g('fiL').value='книги';g('fiInt').checked=g('fiF').checked=true;run();};run();
 };
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=16)=>`<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" fill="#18384d">${safe(s)}</text>`;
+const R=(x,y,w,h,f,s='#426780',q=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${f}" stroke="${s}" stroke-width="${q}"/>`;
+const C=(x,y,r,f,s='#426780',q=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="${q}"/>`;
+const P=(a,f,s='#426780',q=2)=>`<polygon points="${a}" fill="${f}" stroke="${s}" stroke-width="${q}"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+const card=(a,b,c='')=>V(R(20,21,470,177,'#e9f5fb')+T(255,63,a,18)+T(255,111,b,16)+T(255,163,c,15),[a,b,c].filter(Boolean).join(' '));
+M.rasterVector6=h=>miniModel(h,[['rvN','Сторона исходной сетки',8,4,16],['rvZ','Увеличение',1,1,4,['1×','2×','3×','4×']]],(n,z)=>{
+ const size=45+35*(z-1),step=size/n,src=Array.from({length:n*n},(_,k)=>{const x=k%n,y=Math.floor(k/n),u=(x+.5)/n,v=(y+.5)/n;return u+v>0.84&&u+v<1.19&&v>.13&&u>.13&&v<.86&&u<.86?`<rect x="${133-size/2+x*step}" y="${108-size/2+y*step}" width="${step}" height="${step}" fill="#245e86"/>`:''}).join('');
+ return V(R(32,19,202,177,'white')+R(274,19,202,177,'white')+src+P(`${375-size*.37},${108+size*.25} ${375+size*.25},${108-size*.37} ${375+size*.37},${108-size*.25} ${375-size*.25},${108+size*.37}`,'#245e86','none')+T(133,221,'Растр: сетка')+T(375,221,'Вектор: контур'),`Увеличение ${z}×. Исходных пикселей: ${n*n}. Растр показан ближайшим соседом; векторный контур пересчитан.`);
+});
+M.graphicChoice6=h=>miniModel(h,[['gcT','Задача',0,0,2,['Логотип разных размеров','Фото без прозрачности','Растровый стикер с прозрачностью']],['gcF','Формат',0,0,2,['SVG из контуров','JPEG','PNG']]],(t,f)=>{
+ const goals=['Масштаб без пересчёта пикселей','Подробное фото · потери допустимы','Прозрачность · растровая текстура'],formats=['SVG с контурами','JPEG с потерями','PNG без потерь'];
+ const feedback=t===f?'Подходит для заданного приоритета.':t===1&&f===2?'Подходит для фото без потерь, но JPEG чаще легче; сравни размер.':t===2&&f===0?'SVG может содержать растр, но чистые контуры не заменяют заданную текстуру.':t===2&&f===1?'JPEG не хранит прозрачность.':t===0?'Растр ограничен исходным разрешением: используй контуры.':'Чистый векторный контур не заменяет фотографию.';
+ return card(goals[t],formats[f],feedback);
+});
+M.shapeComposer6=h=>miniModel(h,[['spX','Сдвиг треугольника, деления',0,-5,5],['spY','Высота круга, деления',1,0,5],['spS','Радиус круга, деления',2,1,4],['spO','Верхняя фигура',0,0,1,['Круг','Треугольник']]],(x,y,s,o)=>{
+ const tri=P(`${230+18*x},103 ${277+18*x},176 ${183+18*x},176`,'#ffc872'),circ=C(248,125-10*y,10*s,'#92dfca');
+ return V(R(88,46,330,149,'#e0effa')+(o?circ+tri:tri+circ)+T(251,219,'Прямоугольник — фон · круг и треугольник — символы'),`Три векторные фигуры. На верхнем слое ${o?'треугольник':'круг'}. Центр круга переместился на ${y} делений вверх от начальной линии.`);
+});
+M.strokeFill6=h=>miniModel(h,[['sfS','Фигура',0,0,1,['Круг','Треугольник']],['sfF','Заливка',1,0,2,['Выключена','Светлая','Тёмная']],['sfB','Фон',0,0,1,['Светлый','Тёмный']],['sfW','Толщина рамки',4,0,10],['sfC','Цвет обводки',0,0,1,['Тёмный','Светлый']]],(s,f,b,w,c)=>{
+ const bg=b?'#174461':'#eef5f8',fill=['none','#ffe19b','#174461'][f],stroke=c?'#ffe19b':'#174461';
+ return V(R(43,17,424,180,bg)+(s?P('255,46 199,164 311,164',fill,stroke,w):C(255,105,51,fill,stroke,w))+T(251,222,'Один объект · два независимых свойства'),!f&&!w?'Фигура невидима: нет заливки, обводка нулевой толщины.':`Заливка ${f?'включена':'выключена'}, обводка ${w?w+' ед.':'выключена'}. `+((fill===bg&&(!w||stroke===bg))||!f&&stroke===bg?'Цвет совпал с фоном: повысь контраст.':'Сравни видимость края и середины.'));
+});
+M.escapePoster6=h=>{
+ h.innerHTML='<div class="frac-form"><label>Внутренние кавычки<select id="epQ"><option value="0">Экранированы</option><option value="1">Не экранированы</option></select></label><label>Между фрагментами<select id="epN"><option value="0">Перевод строки</option><option value="1">Буквальные косая черта и n</option></select></label></div><pre id="epCode" style="white-space:pre-wrap"></pre><button id="epRun" type="button">Проверить вывод</button><pre id="modelOut" role="status" style="white-space:pre-wrap"></pre>';
+ const g=x=>h.querySelector('#'+x),slash=String.fromCharCode(92);
+ function run(){const q=+g('epQ').value,n=+g('epN').value,gap=slash.repeat(n+1)+'n',sep=q?'"':slash+'"';g('epCode').textContent='print("'+sep+'Старт'+sep+gap+'10:00")';g('modelOut').textContent=q?'SyntaxError: внутренние кавычки завершили строку раньше времени.':'"Старт"'+(n?slash+'n':'\n')+'10:00';}
+ g('epRun').onclick=run;for(const k of ['epQ','epN'])g(k).onchange=run;run();
+};
+M.typesTray6=h=>miniModel(h,[['ttA','Первая переменная',0,0,3,['7','7.0','"7"','True']],['ttB','Вторая переменная',0,0,3,['3','3.0','"3"','False']],['ttO','Действие',0,0,2,['Показать типы','Вычислить a + b','Сравнить a == b']]],(a,b,o)=>{
+ const ts=['int','float','str','bool'],aa=[7,7,'7',true][a],bb=[3,3,'3',false][b],ast=['7','7.0','"7"','True'][a],bst=['3','3.0','"3"','False'][b];
+ let result='У каждого литерала есть тип.';
+ if(o===1)result=(a===2)!==(b===2)?'TypeError: нельзя сложить строку и число.':a===2?'Результат "73": str.':`Результат ${a===1||b===1?(Number(aa)+Number(bb)).toFixed(1):Number(aa)+Number(bb)}: ${a===1||b===1?'float':'int'}.`;
+ if(o===2)result='Результат: False (bool).';
+ return card(`a = ${ast} → ${ts[a]}`,`b = ${bst} → ${ts[b]}`,result);
+});
+M.assignTrace6=h=>miniModel(h,[['atX','Начальное x',2,-15,15],['atD','Прибавка',3,-15,15],['atO','Порядок',0,0,1,['Сначала сохранить y','Сначала увеличить x']],['atL','Выполнить до шага',0,0,3,['1: начальное x','2: первое действие','3: второе действие','4: увеличить y на 1']]],(x,d,o,k)=>{
+ const lines=[`x = ${x}`,...(o?[`x = x + (${d})`,'y = x']:['y = x',`x = x + (${d})`]),'y = y + 1'];
+ const w=k>=2||k===1&&o?x+d:x;
+ const y=k===0||k===1&&o?'ещё не задано':(o?x+d:x)+(k===3?1:0);
+ return V(lines.map((s,i)=>R(25,21+43*i,457,36,i===k?'#c2eed7':'#edf4f9')+T(246,45+43*i,s,15)).join('')+T(255,223,`x = ${w} · y = ${y}`),`Шаг ${k+1}: x=${w}; y=${y}.`);
+});
+})();
