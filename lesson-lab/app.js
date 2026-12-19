@@ -37,7 +37,12 @@ const subjectIds={'Математика':'math','Информатика':'inf','
 const isMath=s=>s==='math'||s==='alg'||s==='geo';
 function searchIndex(rows,lessons){
  const originals=rows.map(r=>({...r,id:legacyKey(r),sid:subjectIds[r.s],nums:[r.n],offline:false,lab:''}));
- const labs=Object.entries({...labMeta,...globalThis.EXTRA_LAB_META}).filter(([k])=>Object.hasOwn(lessons,k)).map(([k,[s,g,q,refs]])=>{
+ const extra=Object.fromEntries(Object.entries(lessons).flatMap(([id,d])=>{
+  if(labMeta[id])return [];
+  const m=(d.label||'').match(/^(Математика|Информатика|Алгебра(?: и начала анализа)?|Геометрия) · (\d+) класс · ([1-4]) четверть$/);
+  return m?[[id,[m[1]==='Алгебра и начала анализа'?'Алгебра':m[1],+m[2],+m[3],[]]]]:[];
+ }));
+ const labs=Object.entries({...labMeta,...extra}).filter(([k])=>Object.hasOwn(lessons,k)).map(([k,[s,g,q,refs]])=>{
   const d=lessons[k],pair=d.legacy?originals.find(r=>r.u===d.legacy):null;
   return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,nums:pair?[pair.n]:refs,refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
  });
