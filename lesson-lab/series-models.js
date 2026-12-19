@@ -403,3 +403,49 @@ globalThis.SERIES_MODELS.cylSection11=host=>miniModel(host,[['csR','Радиус
  const svg='<g transform="translate(28,28)"><rect width="'+w+'" height="'+b+'" fill="#cceaf5" stroke="#2a4e65" stroke-width="2"/><path d="M0 '+b+'L'+w+' 0" stroke="#9b4427" stroke-width="3"/><text x="'+(w/2)+'" y="'+(b+23)+'" text-anchor="middle">2r = '+2*r+'</text><text x="'+(w+12)+'" y="'+(b/2+4)+'">h = '+h+'</text></g>';
  return {view:'0 0 360 215',svg,label:'Осевое сечение цилиндра с диагональю.',text:'Катеты: '+2*r+' и '+h+'. Диагональ = '+(Number.isInteger(d)?d:'√'+d2+' ≈ '+new Intl.NumberFormat('ru',{maximumFractionDigits:2}).format(d))+'.'};
 });
+
+(()=>{
+const M=globalThis.SERIES_MODELS,
+ rect=(x,y,w,h,fill)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#31475b" stroke-width="1"/>`,
+ txt=(x,y,s)=>`<text x="${x}" y="${y}">${s}</text>`,
+ line=(x,y,a,b,c='#365a76',width=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${width}"/>`,
+ dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+M.decimalPlace5=h=>miniModel(h,[['deW','Целые',1,0,3],['deT','Десятые',2,0,9],['deH','Сотые',0,0,9]],(w,t,e)=>{
+ const n=t*10+e;
+ return {view:'0 0 360 230',label:'Сотенная сетка дробной части, столбец равен одной десятой.',
+ svg:Array.from({length:100},(_,i)=>rect(12+20*Math.floor(i/10),22+20*(i%10),20,20,i<n?'#78d9bb':'#f8fafc')).join('')+txt(225,44,'Целых: '+w)+txt(225,78,'Десятых: '+t)+txt(225,112,'Сотых: '+e),
+ text:w+','+t+e+' = '+(w*100+n)+'/100. Закрашено '+n+' сотых на сетке.'+(e===0?' Значение то же, что у '+w+','+t+'.':'')};
+});
+M.equivalence6=h=>miniModel(h,[['eqStart','Исходное число',-2,-8,8],['eqLeft','Сдвиг слева',7,-8,8],['eqRight','Сдвиг справа',7,-8,8]],(n,l,r)=>{
+ const at=v=>217+12*v, track=(y,z,c)=>line(18,y,416,y)+[-16,-8,0,8,16].map(x=>line(at(x),y-5,at(x),y+5)+txt(at(x)-8,y+22,x)).join('')+line(at(n),y-12,at(n+z),y-12,c,5)+dot(at(n),y-12,'#385975')+dot(at(n+z),y-12,c)+txt(20,y-24,'Конечное число: '+(n+z));
+ return {view:'0 0 435 174',label:'Два указателя на числовых прямых.',svg:track(52,l,'#137451')+track(134,r,'#a34417'),text:(n+l)+(l===r?' = ':' ≠ ')+(n+r)+(l===r?'. Одинаковые сдвиги сохраняют равенство.':'. Сдвиги различаются: равенство нарушилось.')};
+});
+M.ops6=h=>miniModel(h,[['opA','Число a',2,0,9],['opB','Число b',3,0,9],['opC','Число c',4,0,6],['opCase','Шаблон: 1 без скобок, 2 со скобками, 3 степень',1,1,3]],(a,b,c,k)=>{
+ const steps=k===1?[`${a} + ${b} * ${c}`,`${b} * ${c} = ${b*c}`,`${a} + ${b*c} = ${a+b*c}`,a+b*c]:k===2?[`(${a} + ${b}) * ${c}`,`${a} + ${b} = ${a+b}`,`${a+b} * ${c} = ${(a+b)*c}`,(a+b)*c]:[`${a} + ${b} ** ${c}`,`${b} ** ${c} = ${b**c}`,`${a} + ${b**c} = ${a+b**c}`,a+b**c];
+ return {view:'0 0 390 167',label:'Последовательность вычисления шаблона Python.',svg:steps.slice(0,3).map((s,i)=>rect(14,10+i*52,360,40,['#daebfc','#bbf1d8','#ffe2aa'][i])+txt(24,36+i*52,['Код: ','Шаг 1: ','Шаг 2: '][i]+s)).join(''),text:'print → '+steps[3]+'. Трассировка трёх шаблонов, не интерпретатор произвольного кода.'+(k===3&&b===0&&c===0?' В Python 0 ** 0 даёт 1.':'')};
+});
+M.cubeSum7=h=>miniModel(h,[['cuA','Длина a',3,1,8],['cuB','Длина b',2,1,8]],(a,b)=>{
+ const w=112*a/(a+b),q=112-w, colors=['#b0dcf3','#f5cc7c','#a7dec3','#e3bfdc'];
+ const slab=(x,s)=>{const k=s?b:a,cells=[[0,0,w,w,a*a*k,s],[w,0,q,w,a*b*k,s+1],[0,w,w,q,a*b*k,s+1],[w,w,q,q,b*b*k,s+2]];return txt(x,19,'Толщина '+k)+cells.map(([dx,dy,u,v,z,col])=>rect(x+dx,33+dy,u,v,colors[col])+txt(x+dx+u/2-4*String(z).length,38+dy+v/2,z)).join('')};
+ return {view:'0 0 380 178',label:'Два слоя куба: четыре объёма в каждом.',svg:slab(22,0)+slab(207,1)+txt(22,169,'Числа внутри — объёмы деталей.'),text:`${a**3} + ${3*a*a*b} + ${3*a*b*b} + ${b**3} = ${(a+b)**3}. Смешанные объёмы: ${3*a*a*b+3*a*b*b}.`};
+});
+M.triAngles7=h=>miniModel(h,[['taA','Угол A, °',58,1,179],['taB','Угол B, °',71,1,179]],(a,b)=>{
+ const c=180-a-b;if(c<=0)throw Error('Треугольник не получается: сумма первых двух углов должна быть меньше 180°.');
+ const R=Math.PI/180,at=n=>[185-115*Math.cos(n*R),138-115*Math.sin(n*R)],cl=['#135d87','#136c4d','#a84317'];
+ const divs=[0,a,a+b,180],vals=[a,b,c];
+ const svg=divs.slice(0,-1).map((n,i)=>{const [x,y]=at(n),[u,v]=at(divs[i+1]);return `<path d="M185 138 L${x} ${y} A115 115 0 0 1 ${u} ${v} Z" fill="${cl[i]}" fill-opacity=".27" stroke="${cl[i]}" stroke-width="2"/>`}).join('')+vals.map((v,i)=>txt(30+i*114,166,['A: ','B: ','C: '][i]+v+'°')).join('');
+ return {view:'0 0 370 185',svg,label:'Три угла сложены в развёрнутый угол без наложения.',text:`${a}° + ${b}° + ${c}° = 180°. Третий угол: ${c}°.`};
+});
+M.complexMul11=h=>miniModel(h,[['cmA','Re z',3,-5,5],['cmB','Im z',1,-5,5],['cmC','Re w',0,-4,4],['cmD','Im w',1,-4,4]],(a,b,c,d)=>{
+ const x=a*c-b*d,y=a*d+b*c,m=Math.max(Math.abs(x),Math.abs(y),Math.abs(a),Math.abs(b),2),s=95/m,at=(u,v)=>[165+u*s,120-v*s];
+ const trace=(u,v,col)=>line(165,120,...at(u,v),col,3)+dot(...at(u,v),col);
+ const f=(u,v)=>'('+u+'; '+v+')';
+ return {view:'0 0 370 245',svg:line(48,120,296,120)+line(165,12,165,224)+txt(303,125,'Re')+txt(172,21,'Im')+trace(a,b,'#107599')+trace(x,y,'#a64618')+txt(40,240,'Синий: z. Оранжевый: zw.'),label:'Точки z и zw на комплексной плоскости, одинаковый масштаб по осям.',text:'z='+f(a,b)+', zw='+f(x,y)+'. '+(c||d?'Масштаб = √'+(c*c+d*d)+'.':'Нулевой множитель переводит любую точку в начало; угол поворота не определён.')};
+});
+M.coneNet11=h=>miniModel(h,[['cnR','Радиус основания r',3,1,12],['cnL','Образующая l',6,2,20]],(r,l)=>{
+ if(r>=l)throw Error('Для невырожденного конуса образующая l должна быть строго больше r.');
+ const theta=2*Math.PI*r/l,deg=360*r/l,cx=130,cy=115,R=87,x=cx+R*Math.cos(theta),y=cy+R*Math.sin(theta);
+ const svg=`<path d="M${cx} ${cy} L${cx+R} ${cy} A${R} ${R} 0 ${theta>Math.PI?1:0} 1 ${x} ${y} Z" fill="#bfe8f5" stroke="#235975" stroke-width="3"/><circle cx="310" cy="115" r="${R*r/l}" fill="#f9d594" stroke="#75401a" stroke-width="2"/>`+txt(64,225,'Сектор: радиус l')+txt(244,225,'Круг: радиус r');
+ return {view:'0 0 420 240',svg,label:'Развёртка: сектор и основание конуса в одном масштабе.',text:'Угол сектора '+(Number.isInteger(deg)?deg:'≈ '+deg.toFixed(2).replace('.',','))+'°. Дуга '+2*r+'π; боковая площадь '+r*l+'π; полная площадь '+r*(l+r)+'π.'};
+});
+})();
