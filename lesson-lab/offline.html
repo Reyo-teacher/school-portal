@@ -25,6 +25,14 @@
 .lab-find .lab-generator{margin:.12rem 0}
 .lab-find #count{margin:.5rem 0}.lab-find #searchNotice:empty{display:none}
 @media(max-width:600px){.lab-find .filters{grid-template-columns:minmax(0,1.55fr) repeat(2,minmax(0,.8fr));font-size:.85rem}.lab-find .filters label:first-child{grid-column:1/-1}.lab-find .filters select{font-size:.8rem;padding:.3rem .25rem}.lab-find .filters input{font-size:1rem}.lab-find #count{font-size:.86rem}.lab-find>.row{gap:.35rem}.lab-find>.row button{font-size:.83rem;padding:.35rem .55rem}}
+</style><style>
+.frac-form .model-choices{grid-column:1/-1;min-width:0;border:1px solid #a2b4c9;border-radius:.7rem;padding:.45rem;margin:0}
+.model-choices legend{font-weight:700;padding:0 .3rem}
+.model-choices>div{display:flex;flex-wrap:wrap;gap:.35rem}
+.model-choices label{display:flex;align-items:center;gap:.45rem;min-width:0;max-width:100%;min-height:48px;padding:.3rem .65rem;border:1px solid #a2b4c9;border-radius:.5rem;cursor:pointer;background:#fff}
+.model-choices label:has(:checked){background:#d4f2e9;border-color:#08745f}
+.model-choices label:focus-within{outline:3px solid #116d9d;outline-offset:2px}
+.model-choices input[type=radio]{width:1rem;min-width:1rem;height:1rem;min-height:0;flex:none;margin:0;accent-color:#00685f}
 </style></head><body><a class="skip" href="#main">К содержанию</a><main class="wrap" id="main"><nav class="nav" aria-label="Портал"><div class="row"><a data-portal href="../index.html">← Школьный портал</a><a data-subject-home="math" href="../math.html">Математика</a><a data-subject-home="inf" href="../inf.html">Информатика</a></div><p>Казахстан · 2026/27</p></nav><div class="screen">
 <div id="catalog"><section class="panel lab-find" id="find" aria-labelledby="findTitle">
 <p class="kicker">Урок за минуту</p><h1 id="findTitle">Поиск по урокам</h1>
@@ -304,19 +312,26 @@ globalThis.SERIES_MODELS.python=function(host){
 };
 function miniModel(host,fields,build){
  const g=id=>host.querySelector('#'+id);
- host.innerHTML='<div id="modelControls" role="group" aria-label="Исходные данные"><div class="frac-form">'+fields.map(([id,t,value,min,max])=>'<label>'+t+'<input id="'+id+'" type="number" required step="1" min="'+min+'" max="'+max+'" value="'+value+'"></label>').join('')+'</div><p><button class="primary" id="modelRun" type="button">Обновить модель</button></p></div><div class="svgframe"><svg id="modelSvg" viewBox="0 0 540 245" role="img"></svg></div><p id="modelOut" class="clue status" role="status"></p>';
+ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const controls=([id,t,value,min,max,options])=>options?
+  '<fieldset class="model-choices" id="'+id+'"><legend>'+esc(t)+'</legend><div>'+options.map((name,i)=>'<label><input type="radio" name="'+id+'" value="'+(min+i)+'" '+(min+i===value?'checked':'')+'><span>'+esc(name)+'</span></label>').join('')+'</div></fieldset>':
+  '<label>'+esc(t)+'<input id="'+id+'" type="number" required step="1" min="'+min+'" max="'+max+'" value="'+value+'"></label>';
+ host.innerHTML='<div id="modelControls" role="group" aria-label="Исходные данные"><div class="frac-form">'+fields.map(controls).join('')+'</div><p><button class="primary" id="modelRun" type="button">Обновить модель</button></p></div><div class="svgframe"><svg id="modelSvg" viewBox="0 0 540 245" role="img"></svg></div><p id="modelOut" class="clue status" role="status"></p>';
  const svg=g('modelSvg'),out=g('modelOut');
  function clear(){
   svg.replaceChildren();svg.removeAttribute('aria-label');svg.parentElement.hidden=true;
   delete out.dataset.ok;out.textContent='Условия изменились. Нажми «Обновить модель».';
  }
  function update(){
-  const values=fields.map(([id,title,,min,max])=>({input:g(id),title,min,max}));
+  const values=fields.map(([id,title,,min,max,options])=>{
+   const input=g(id), n=options?Number(input.querySelector('input:checked')?.value):input.valueAsNumber;
+   return {input,title,min,max,n};
+  });
   values.forEach(({input})=>input.removeAttribute('aria-invalid'));
-  const bad=values.find(({input,min,max})=>input.value===''||!Number.isInteger(input.valueAsNumber)||input.valueAsNumber<min||input.valueAsNumber>max);
+  const bad=values.find(({n,min,max})=>!Number.isInteger(n)||n<min||n>max);
   if(bad){clear();bad.input.setAttribute('aria-invalid','true');out.dataset.ok=false;out.textContent=bad.title+': введи целое число от '+bad.min+' до '+bad.max+'.';return}
   try {
-   const result=build(...values.map(({input})=>input.valueAsNumber));
+   const result=build(...values.map(({n})=>n));
    const [visual,info]=Array.isArray(result)?result:[result.svg,result.text];
    svg.setAttribute('viewBox',result.view||'0 0 540 245');
    svg.innerHTML=visual;svg.parentElement.hidden=!visual;
@@ -325,8 +340,9 @@ function miniModel(host,fields,build){
   }catch(err){clear();out.dataset.ok=false;out.textContent=err.message}
  }
  g('modelRun').addEventListener('click',update);
- fields.forEach(([id])=>{
+ fields.forEach(([id,,,,,options])=>{
   const input=g(id);
+  if(options){input.addEventListener('change',update);return}
   input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');clear()});
   input.addEventListener('keydown',event=>{
    if(event.key==='Enter'&&!event.isComposing){event.preventDefault();update()}
@@ -347,7 +363,7 @@ globalThis.SERIES_MODELS.triangle=host=>miniModel(host,[['side','Боковая 
  const h=Math.sqrt(s*s-b*b/4),scale=Math.min(330/b,144/h),l=270-b*scale/2,r=270+b*scale/2,y=199-h*scale;
  return ['<path d="M'+l+' 199L270 '+y+'L'+r+' 199Z" fill="#def7ee" stroke="#122d4d" stroke-width="3"/><path d="M270 '+y+'V199" stroke="#00685f" stroke-width="2" stroke-dasharray="7 4"/><path d="M270 187H282V199" fill="none" stroke="#122d4d" stroke-width="2"/><text x="270" y="'+(y-12)+'" text-anchor="middle" font-size="19">A</text><text x="'+(l-12)+'" y="221" font-size="19">B</text><text x="265" y="227" font-size="19">M</text><text x="'+(r+6)+'" y="221" font-size="19">C</text><text x="380" y="37" font-size="16">AB = AC = '+s+' см</text><text x="380" y="57" font-size="16">BC = '+b+' см</text>','Периметр: '+(2*s+b)+' см. BM = MC = '+String(b/2).replace('.',',')+' см; AM ⟂ BC.'];
 });
-globalThis.SERIES_MODELS.radical=host=>miniModel(host,[['rA','Коэффициент a (a > 0)',2,1,8],['rB','Свободный член b',1,-12,12],['rC','Правая часть c',3,-8,8],['rS','Знак: 0 — ≤, 1 — ≥',0,0,1]],(a,b,c,mode)=>{
+globalThis.SERIES_MODELS.radical=host=>miniModel(host,[['rA','Коэффициент a (a > 0)',2,1,8],['rB','Свободный член b',1,-12,12],['rC','Правая часть c',3,-8,8],['rS',"Знак неравенства",0,0,1,["≤ — меньше или равно", "≥ — больше или равно"]]],(a,b,c,mode)=>{
  const exact=x=>{let n=x,d=a;for(let t=Math.min(Math.abs(n),d);t>1;t--)if(n%t===0&&d%t===0){n/=t;d/=t;break}return d===1||n===0?String(n/d):n+'/'+d};
  const left=-b/a, bound=(c*c-b)/a, l=exact(-b),r=exact(c*c-b),kind=mode?(c<=0?'domain':'ray'):(c<0?'empty':'segment');
  const min=left-2,max=Math.max(left+2,c>=0?bound+2:left+2),x=v=>45+450*(v-min)/(max-min);
@@ -468,7 +484,7 @@ globalThis.SERIES_MODELS.complex11=host=>miniModel(host,[['reZ','Действи�
  return {view:'0 0 480 368',svg:'<defs><pattern id="zzgrid" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M9 0H0V9" fill="none" stroke="#dae7ee" stroke-width="1"/></pattern></defs><rect x="43" y="22" width="396" height="324" fill="url(#zzgrid)"/><path d="M44 184H439M241 346V22" stroke="#203c55" stroke-width="2"/><path d="M241 184L'+x+' '+y+'" stroke="#007d74" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="6" fill="#b73b14"/><g fill="#203c55" font-size="18"><text x="402" y="177">Re</text><text x="248" y="35">Im</text></g>',label:'Комплексная плоскость, z имеет координаты '+a+' и '+b,text:'z = '+a+(b<0?' − ':' + ')+Math.abs(b)+'i; |z| = √'+(a*a+b*b)+(Number.isInteger(m)&&m===a*a+b*b?'':rounded)+'.'};
 });
 globalThis.SERIES_MODELS.cylinder11=function(host){
- miniModel(host,[['cylR','Радиус r, см',3,1,15],['cylH','Высота h, см',5,1,25],['cylView','Вид: 0 цилиндр, 1 развёртка',0,0,1]],(r,h,mode)=>{
+ miniModel(host,[['cylR','Радиус r, см',3,1,15],['cylH','Высота h, см',5,1,25],['cylView',"Что показать?",0,0,1,["Цилиндр", "Развёртка"]]],(r,h,mode)=>{
   const side=2*r*h,base=2*r*r;
   const svg=mode===1?'<g fill="#b7e8dc" stroke="#1b5863" stroke-width="2"><rect x="107" y="53" width="300" height="113"/><circle cx="150" cy="29" r="23"/><circle cx="350" cy="190" r="23"/></g><g fill="#172e4e" font-size="19"><text x="210" y="121">2πr = '+2*r+'π см</text><text x="414" y="110">h = '+h+'</text></g>':'<g stroke="#1b5863" stroke-width="2"><path d="M154 52 v114 a86 25 0 0 0 172 0 V52" fill="#b7e8dc"/><ellipse cx="240" cy="52" rx="86" ry="25" fill="#d9f4ea"/><path d="M240 52H326M340 52V166"/></g><g fill="#172e4e" font-size="19"><text x="264" y="47">r='+r+'</text><text x="348" y="114">h='+h+'</text></g>';
   return {svg,view:'0 0 520 224',label:mode?'Развёртка: прямоугольник и два круга, схематично':'Цилиндр, схематично',text:'Боковая: '+side+'π см²; два основания: '+base+'π см²; полная: '+(side+base)+'π см². Рисунок схематический.'};
@@ -596,7 +612,7 @@ globalThis.SERIES_MODELS.ray5=host=>miniModel(host,[['rayA','Координат�
  const svg='<path d="M18 57H454l-8 -5m8 5-8 5" stroke="#42596e" fill="none"/>'+ticks+[[a,'A','#046b65',20],[b,'B','#864023',39]].map(([n,l,c,y])=>'<path d="M'+x(n)+' '+(y+4)+'V56" stroke="'+c+'"/><text x="'+x(n)+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+l+'</text>').join('');
  return {view:'0 0 475 97',svg,label:'Координатный луч от нуля с точками A и B.',text:a+(a<b?' < ':a>b?' > ':' = ')+b+'. '+(a===b?'Точки совпадают.':(a>b?'A':'B')+' правее.')};
 });
-globalThis.SERIES_MODELS.part5=host=>miniModel(host,[['partD','Равных долей всего',5,2,12],['partN','Выделенных долей',3,1,12],['partV','Известное число',20,0,100],['partMode','Известно: 0 — целое, 1 — выделенная часть',0,0,1]],(d,n,v,mode)=>{
+globalThis.SERIES_MODELS.part5=host=>miniModel(host,[['partD','Равных долей всего',5,2,12],['partN','Выделенных долей',3,1,12],['partV','Известное число',20,0,100],['partMode',"Какое число известно?",0,0,1,["Целое", "Выделенная часть"]]],(d,n,v,mode)=>{
  if(n>d)throw Error('В этой полоске выделенная часть не превышает целое.');
  const f=PortalFraction;
  const one=f.ratText(f.parse(v+'/'+(mode?n:d))),out=f.ratText(f.parse((v*(mode?d:n))+'/'+(mode?n:d)));
@@ -679,7 +695,7 @@ M.equivalence6=h=>miniModel(h,[['eqStart','Исходное число',-2,-8,8]
  const at=v=>217+12*v, track=(y,z,c)=>line(18,y,416,y)+[-16,-8,0,8,16].map(x=>line(at(x),y-5,at(x),y+5)+txt(at(x)-8,y+22,x)).join('')+line(at(n),y-12,at(n+z),y-12,c,5)+dot(at(n),y-12,'#385975')+dot(at(n+z),y-12,c)+txt(20,y-24,'Конечное число: '+(n+z));
  return {view:'0 0 435 174',label:'Два указателя на числовых прямых.',svg:track(52,l,'#137451')+track(134,r,'#a34417'),text:(n+l)+(l===r?' = ':' ≠ ')+(n+r)+(l===r?'. Одинаковые сдвиги сохраняют равенство.':'. Сдвиги различаются: равенство нарушилось.')};
 });
-M.ops6=h=>miniModel(h,[['opA','Число a',2,0,9],['opB','Число b',3,0,9],['opC','Число c',4,0,6],['opCase','Шаблон: 1 без скобок, 2 со скобками, 3 степень',1,1,3]],(a,b,c,k)=>{
+M.ops6=h=>miniModel(h,[['opA','Число a',2,0,9],['opB','Число b',3,0,9],['opC','Число c',4,0,6],['opCase',"Шаблон выражения",1,1,3,["Без скобок: a + b * c", "Со скобками: (a + b) * c", "Со степенью: a + b ** c"]]],(a,b,c,k)=>{
  const steps=k===1?[`${a} + ${b} * ${c}`,`${b} * ${c} = ${b*c}`,`${a} + ${b*c} = ${a+b*c}`,a+b*c]:k===2?[`(${a} + ${b}) * ${c}`,`${a} + ${b} = ${a+b}`,`${a+b} * ${c} = ${(a+b)*c}`,(a+b)*c]:[`${a} + ${b} ** ${c}`,`${b} ** ${c} = ${b**c}`,`${a} + ${b**c} = ${a+b**c}`,a+b**c];
  return {view:'0 0 390 167',label:'Последовательность вычисления шаблона Python.',svg:steps.slice(0,3).map((s,i)=>rect(14,10+i*52,360,40,['#daebfc','#bbf1d8','#ffe2aa'][i])+txt(24,36+i*52,['Код: ','Шаг 1: ','Шаг 2: '][i]+s)).join(''),text:'print → '+steps[3]+'. Трассировка трёх шаблонов, не интерпретатор произвольного кода.'+(k===3&&b===0&&c===0?' В Python 0 ** 0 даёт 1.':'')};
 });
@@ -739,7 +755,7 @@ const C=(x,y,c='#00685f')=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
 const m=(host,fields,fn)=>miniModel(host,fields,fn);
 const fmt=v=>v.toLocaleString('ru',{maximumFractionDigits:4,useGrouping:false});
 const decimal=x=>(x<0?'−':'')+Math.floor(Math.abs(x)/100)+','+String(Math.abs(x)%100).padStart(2,'0');
-M.decimalSum5=h=>m(h,[['dsA','Первая лента: сотые метра',75,0,299],['dsB','Вторая лента: сотые метра',40,0,299],['dsOp','Действие: 1 сложение, 2 вычитание',1,1,2]],(a,b,op)=>{
+M.decimalSum5=h=>m(h,[['dsA','Первая лента: сотые метра',75,0,299],['dsB','Вторая лента: сотые метра',40,0,299],['dsOp',"Действие",1,1,2,["Сложить", "Вычесть"]]],(a,b,op)=>{
  if(op===2&&b>a)throw Error('Вторая лента длиннее первой. От первой нельзя отрезать такой кусок.');
  const v=op===1?a+b:a-b,scale=355/Math.max(100,a,b,v),colors=['#8dd9ff','#ffcc87','#a1ebca'];
  const bars=[a,b,v].map((n,i)=>{const y=23+35*i;return (n?R(77,y,n*scale,23,colors[i]):L(77,y,77,y+23))+T(44,y+17,['A','B','Итог'][i],14)+T(478,y+17,decimal(n));}).join('');
@@ -812,7 +828,7 @@ M.decimalProduct5=h=>miniModel(h,[['dpX','Первая сторона в дес�
  const dec=z=>(z/10).toLocaleString('ru'),v=(a*b/100).toLocaleString('ru');
  return {view:'0 0 465 225',svg:svg+T(ox+w*scale/2,oy+ht*scale+18,`Ширина: ${dec(a)} м`)+T(343,60,`Высота: ${dec(b)} м`)+T(343,94,`${a} × ${b} клеток`)+T(343,126,'1 клетка = 0,01 м²',14),text:`${dec(a)} × ${dec(b)} = ${v} м². Площадь: ${a*b} сотых квадратного метра.`};
 });
-M.sumIneq6=h=>miniModel(h,[['siA','Первая левая часть a',1,-20,20],['siB','Первая правая часть b',4,-20,20],['siC','Вторая левая часть c',2,-20,20],['siD','Вторая правая часть d',8,-20,20],['siOp','Действие: 1 сложение, 2 вычитание',1,1,2]],(a,b,c,d,op)=>{
+M.sumIneq6=h=>miniModel(h,[['siA','Первая левая часть a',1,-20,20],['siB','Первая правая часть b',4,-20,20],['siC','Вторая левая часть c',2,-20,20],['siD','Вторая правая часть d',8,-20,20],['siOp',"Действие",1,1,2,["Сложить", "Вычесть"]]],(a,b,c,d,op)=>{
  if(a>=b||c>=d)throw Error('Укажи два строгих неравенства a < b и c < d.');
  const sub=op===2,l=sub?a-c:a+c,r=sub?b-d:b+d,q=(x,y)=>x<y?'&lt;':x>y?'&gt;':'=';
  const s=sub?'−':'+', cv=Math.max(3,Math.abs(l),Math.abs(r)),X=v=>250+v*170/cv;
@@ -873,7 +889,7 @@ const t=(x,y,s,f=16)=>`<text x="${x}" y="${y}" font-size="${f}" text-anchor="mid
 const line=(x,y,u,v,c='#3a5a71',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}"/>`;
 const dot=(x,y,r,f,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
 const dec=n=>(n/100).toLocaleString('ru',{maximumFractionDigits:4,useGrouping:false});
-M.decDivide5=h=>miniModel(h,[['ddA','Длина ленты: сотые метра',120,0,500],['ddB','Длина отрезка: сотые метра',20,0,500],['ddS','Шкала: 0 метры, 1 десятые, 2 сотые',0,0,2]],(a,b,p)=>{
+M.decDivide5=h=>miniModel(h,[['ddA','Длина ленты: сотые метра',120,0,500],['ddB','Длина отрезка: сотые метра',20,0,500],['ddS',"Единица длины",0,0,2,["Метры", "Десятые доли метра", "Сотые доли метра"]]],(a,b,p)=>{
  if(!b)throw Error('Делитель равен нулю. Укажи отрезок положительной длины.');
  const scale=350/Math.max(1,a,b),dx=82,w=a*scale,n=Math.floor(a/b),r=a%b;
  const slice=(x,y,w,f)=>`<rect x="${x}" y="${y}" width="${w}" height="29" rx="3" fill="${f}" stroke="#23465c"/>`;
@@ -884,7 +900,7 @@ M.decDivide5=h=>miniModel(h,[['ddA','Длина ленты: сотые метр�
  const finite=Math.abs(Number((a/b).toFixed(4))-a/b)<1e-12,ans=den===1n?exact:(finite?dec((a/b)*100):exact);
  return {view:'0 0 510 184',svg:svg+t(43,64,'Лента',14)+t(43,113,'Отрезок',14)+t(255,29,`${f(a)} ${u} : ${f(b)} ${u}`)+t(255,153,`Целых отрезков: ${n}; остаток ${dec(r)} м`),text:`${f(a)} : ${f(b)} = ${ans}. Шкала ${u}; частное не меняется.`};
 });
-M.interval6=h=>miniModel(h,[['itA','Левая граница',-2,-12,12],['itB','Правая граница',4,-12,12],['itL','Левая граница входит: 1 да, 0 нет',0,0,1],['itR','Правая граница входит: 1 да, 0 нет',1,0,1],['itX','Проверочное число',4,-12,12]],(a,b,l,r,x)=>{
+M.interval6=h=>miniModel(h,[['itA','Левая граница',-2,-12,12],['itB','Правая граница',4,-12,12],['itL',"Левая граница",0,0,1,["Открытая", "Закрытая"]],['itR',"Правая граница",1,0,1,["Открытая", "Закрытая"]],['itX','Проверочное число',4,-12,12]],(a,b,l,r,x)=>{
  if(a>b)throw Error('Левая граница должна быть меньше правой или совпадать с ней.');
  const sx=z=>256+17*z,show=a!==b||Boolean(l&&r),is=(x>a||x===a&&l)&&(x<b||x===b&&r);
  let svg=line(39,90,473,90);
