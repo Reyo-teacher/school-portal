@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Образовательный портал — Логунов Г.В.</title>
+<title>Образовательный портал</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 <style>
 /* Стили только для главной (общая тема лежит в style.css) */
 .wrapper{max-width:1100px}
-.teacher-title{margin:4px 0 0;font-size:14px;font-weight:700;opacity:.92}
+.portal-heading{margin:0;font-size:19px;font-weight:800}.portal-subtitle{margin:4px 0 0;font-size:14px;font-weight:700;opacity:.92}
 .card h2{font-size:20px}
 
 /* Герой */
@@ -64,13 +64,13 @@
 .q-author{text-align:right;color:#7c3aed;font-size:14px;margin-top:6px}
 .q-next{margin-top:12px;border:none;background:#8b5cf6;color:#fff;padding:9px 20px;border-radius:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #6d28d9}
 .q-next:active{transform:translateY(3px);box-shadow:0 1px 0 #6d28d9}
-</style>
+.learning-launch{margin:20px 0;padding:16px;border:1px solid #c3d6eb;border-radius:18px;background:#fff;color:#19334c}.learning-launch h2{font-size:1.3rem;margin:0 0 5px}.learning-launch p{margin:0 0 10px}.learning-launch nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px}.learning-launch a{font-weight:800;border-radius:12px;min-height:54px;display:flex;align-items:center;padding:9px 11px;background:#eaf3ff;color:#174370}.learning-launch a:focus-visible{outline:3px solid #835000;outline-offset:2px}</style>
 </head>
 <body>
 <div class="wrapper">
   <header>
-    <h1 class="teacher-name">Логунов Григорий Владимирович</h1>
-    <p class="teacher-title">Учитель математики, информатики и робототехники</p>
+    <h1 class="portal-heading">Образовательный портал</h1>
+    <p class="portal-subtitle">Математика, информатика и робототехника</p>
   </header>
 
   <!-- Герой: приветствие и главная кнопка -->
@@ -91,6 +91,7 @@
     </div>
   </section>
 
+<section id="learning-paths" class="learning-launch"><h2>Быстрые переходы</h2><p>Курс, подготовка к ЕНТ или урок прямо из поиска.</p><nav aria-label="Быстрые переходы по учебным разделам"><a href="lesson-lab/#find">Поиск всех уроков</a><a href="grade-5.html">Математика · 5 класс</a><a href="grade-5-luo/">Адаптированный курс · 5 класс</a><a href="informatics-6/">Информатика и ИИ · 6 класс</a><a href="ent.html">Подготовка к ЕНТ</a><a href="ml-format.html">Математическая грамотность</a><a href="mp-format.html">Профильная математика</a><a href="trainers.html">Тренажёры</a><a href="ev3-cabinet/">Робототехника · EV3</a></nav></section>
   <!-- Каталог предметов -->
   <nav class="subjects" aria-label="Предметы">
     <a href="math.html" class="subject s-math">
