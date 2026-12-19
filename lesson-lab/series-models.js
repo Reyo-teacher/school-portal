@@ -1363,3 +1363,101 @@ M.lineAnglePair11=h=>miniModel(h,[['laX','u: x',1,-6,6],['laY','u: y',1,-6,6],['
  return V(L(20,108,490,108)+bars.join('')+T(255,225,'Знаковые компоненты векторов; угол вычислен в 3D'),`u·v = ${prod}; |u·v| = ${Math.abs(prod)}; нормы √${U} и √${W}. Угол между прямыми ${Math.abs(angle-Math.round(angle))<1e-10?'=':'≈'} ${fmt(angle)}°.`);
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const text=(x,y,s,size=17)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="#163a52">${safe(s)}</text>`;
+const box=(x,y,w,h,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${color}" stroke="#37657e"/>`;
+const vis=(svg,s)=>({view:'0 0 510 220',svg,text:s});
+M.inputOutput25=h=>{
+ h.innerHTML='<div class="frac-form"><label>Первый ввод · количество<input id="ioN" value="03" maxlength="3" inputmode="numeric"></label><label>Второй ввод · цена<input id="ioP" value="12" maxlength="3" inputmode="numeric"></label><label>Строка print<select id="ioCode"><option value="good">f-строка с умножением</option><option value="noF">Без префикса f</option><option value="plus">f-строка со сложением</option></select></label><label>Мой прогноз · полная строка<input id="ioGuess" maxlength="80" placeholder="Итого: … ₸"></label></div><p><button type="button" class="primary" id="ioRun">Запустить модель</button></p><pre id="ioScript" style="white-space:pre-wrap"></pre><p class="status" id="modelOut" role="status"></p><ol id="ioTrace"></ol>';
+ const g=id=>h.querySelector('#'+id),out=g('modelOut'),trace=g('ioTrace'),code=g('ioCode'), script=g('ioScript');
+ const variants={good:'print(f"Итого: {n*p} ₸")',noF:'print("Итого: {n*p} ₸")',plus:'print(f"Итого: {n+p} ₸")'};
+ function draw(){script.textContent='n = int(input())\np = int(input())\n'+variants[code.value];}
+ function clear(){trace.replaceChildren();out.textContent='Исходные данные изменились. Запусти модель.';delete out.dataset.ok;draw()}
+ function log(t){const li=document.createElement('li');li.textContent=t;trace.append(li)}
+ function run(){trace.replaceChildren();const values=[g('ioN').value.trim(),g('ioP').value.trim()];const nums=[];
+  for(const [i,s] of values.entries()){log('Ввод '+(i+1)+': '+JSON.stringify(s)+' (str).');if(!/^[+-]?\d+$/.test(s)){out.textContent='ValueError на вводе '+(i+1)+': int() не может преобразовать эту строку в целое число. Вывода print нет.';out.dataset.ok=false;return}
+   const n=Number(s);if(n<0||n>99){out.textContent='Для этой задачи количество и цена должны быть от 0 до 99.';out.dataset.ok=false;return}nums.push(n);log('После int(): '+n+' (int).');}
+  const [n,p]=nums,answer=code.value==='noF'?'Итого: {n*p} ₸':'Итого: '+(code.value==='good'?n*p:n+p)+' ₸',pred=g('ioGuess').value.trim();
+  const feedback=code.value==='noF'?' Без f выражение внутри скобок не вычисляется.':code.value==='plus'?' Здесь сложение вместо умножения: сумма не описывает стоимость заказа.':'';
+  out.textContent=answer+(pred?(pred===answer?' · Прогноз совпал.':' · Прогноз не совпал: сравни работу int() и строку print.'):'')+feedback;out.dataset.ok=!pred||pred===answer;
+ }
+ h.querySelectorAll('input,select').forEach(el=>{el.addEventListener(el.tagName==='SELECT'?'change':'input',clear);el.addEventListener('keydown',e=>{if(e.key==='Enter'&&el.tagName==='INPUT'){e.preventDefault();run()}})});g('ioRun').onclick=run;draw();out.textContent='Запиши прогноз, затем запусти модель.';
+};
+M.linearBalance6=h=>miniModel(h,[['eqA','a · коэффициент слева',5,-20,20],['eqB','b · число слева',-4,-20,20],['eqC','c · коэффициент справа',2,-20,20],['eqD','d · число справа',8,-20,20]],(a,b,c,d)=>{
+ const A=a-c,B=d-b,xx=A?rat(BigInt(B),BigInt(A)):rat(0n,1n);
+ const xt=ratText(xx),[x,y]=xx,ln=BigInt(a)*x+BigInt(b)*y,rn=BigInt(c)*x+BigInt(d)*y,lt=ratText(rat(ln,y)),rt=ratText(rat(rn,y));
+ const output=A?`x = ${xt}. Подстановка: ${lt} = ${rt}.`:B?`0 = ${B} неверно. Нет корней.`:'0 = 0. Подходит любое число.';
+ const pos=n=>170*Number(n)/Math.max(1,Math.abs(Number(ln)),Math.abs(Number(rn)));
+ const bar=(n,Y,color)=>box(255+Math.min(0,pos(n)),Y,Math.max(2,Math.abs(pos(n))),20,color);
+ return vis(text(255,27,`После вычитания cx и b: ${A}x = ${B}`,23)+text(255,61,`Подстановка x = ${xt}`)+`<line x1="255" y1="74" x2="255" y2="163" stroke="#163a52"/>`+bar(ln,88,'#bae8ff')+bar(rn,128,'#c6efcf')+text(255,190,`Слева: ${lt}  ·  Справа: ${rt}`,22),output);
+});
+})();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=20)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#173a54">${safe(s)}</text>`;
+const Q=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#41677c"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+M.decimalMeaning5=h=>miniModel(h,[['dmW','Целые квадраты',2,0,3],['dmT','Десятые',0,0,9],['dmH','Сотые',3,0,9],['dmS','Подпись',0,0,1,['Десятые и сотые','Только сотые']]],(a,b,c,s)=>{
+ const part=10*b+c,full=100*a+part,grid=Array.from({length:a+1},(_,j)=>Array.from({length:100},(_,i)=>Q(24+120*j+9*Math.floor(i/10),48+9*(i%10),9,9,j<a?'#89d9b0':i<10*b?'#78c7ed':i<part?'#f7c36a':'#f7fbfd')).join('')).join('');
+ return V(grid+T(255,173,`${a},${b}${c} = ${full}/100`,26)+T(255,213,s?`Всего ${full} сотых`:`${a} целых, ${b} десятых, ${c} сотых`),`${a},${b}${c}: целых ${a}, десятых ${b}, сотых ${c}; всего ${full} сотых.`);
+});
+M.decimalRead5=h=>miniModel(h,[['drW','Целая часть',2,0,9],['drR','Доли',1,0,2,['Десятые','Сотые','Тысячные']],['drP','Количество долей (меньше целого)',7,0,999]],(w,r,p)=>{
+ if(p>=10**(r+1))throw Error('Здесь доля меньше целого. Выбери меньше '+10**(r+1)+' долей.');
+ const chars=String(p).padStart(r+1,'0').split(''), name=['десятых','сотых','тысячных'][r],words=['ноль','одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
+ const answer=w+','+chars.join(''); const nPart=p<=9?words[p]:String(p);
+ const tail=p%10===1&&p%100!==11?['десятая','сотая','тысячная'][r]:name;
+ return V(T(112,52,'Целые')+T(254,52,'Десятые')+T(353,52,'Сотые')+T(455,52,'Тысячные')+Q(69,66,86,72,'#deeffd')+T(112,113,w,36)+T(181,114,',',40)+[0,1,2].map(i=>Q(211+100*i,66,86,72,i<=r?'#dff3e6':'#f8f8f8')+T(254+100*i,113,chars[i]||'—',36)).join('')+T(255,185,answer+' · '+words[w]+(w===1?' целая ':' целых ')+nPart+' '+tail,22),answer+' · '+words[w]+(w===1?' целая ':' целых ')+nPart+' '+tail+'.');
+});
+M.imagPowers11=h=>miniModel(h,[['ipN','Целый показатель n',-7,-10000,10000]],n=>{
+ const r=((n%4)+4)%4,q=(n-r)/4,vals=['1','i','−1','−i'],pts=[[381,108],[255,27],[129,108],[255,189]], [x,y]=pts[r];
+ return V('<path d="M 110 108 H 400 M 255 10 V 204" stroke="#567d97" fill="none"/><ellipse cx="255" cy="108" rx="126" ry="81" stroke="#537a90" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="10" fill="#ffbe70"/>'+pts.map(([x,y],i)=>T(x+(i===0?36:i===2?-35:32),y+7,vals[i])).join('')+T(255,229,`${n} = 4 × (${q}) + ${r}; iⁿ = ${vals[r]}`),`${n} = 4 × (${q}) + ${r}. Остаток ${r}. iⁿ = ${vals[r]}.`+(n<0?' Отрицательный шаг: деление на i, то есть поворот в обратную сторону.':''));
+});
+M.fractionRecognize7=h=>miniModel(h,[['frE','Запись',0,0,4,['(x+1)/4','(x+1)/(x−3)','x+1','1/√x','(x+1)/0']],['frG','Прогноз',0,0,1,['Алгебраическая дробь','Не алгебраическая дробь']]],(i,j)=>{
+ const data=[['x+1','4','Постоянный ненулевой многочлен в знаменателе.'],['x+1','x−3','Два многочлена, но x ≠ 3.'],['x+1','','В этой записи нет отношения; можно отдельно переписать как (x+1)/1.'],['1','√x','Знаменатель √x не многочлен.'],['x+1','0','Знаменатель — нулевой многочлен.']],[a,b,why]=data[i], yes=i<2;
+ return V(T(255,65,a,30)+(b?'<path d="M 155 91 H 355" stroke="#396981" stroke-width="3"/>'+T(255,129,b,28):'')+T(255,196,yes?'Алгебраическая дробь':'Не алгебраическая дробь',25),(yes===(j===0)?'Прогноз верный. ':'Прогноз не совпал. ')+why);
+});
+})();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#173a54">${safe(s)}</text>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="#50788e" rx="4"/>`;
+const L=(x,y,a,b,c='#41677c',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`;
+const C=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#41677c"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+M.formulaReverse6=h=>miniModel(h,[['fvD','Доставка D',12,0,100],['fvP','Цена коробки p',8,1,50],['fvN','Количество n',5,0,12],['fvT','Итог T для обратной задачи',38,0,500],['fvM','Что найти',0,0,1,['Итог T','Количество n']]],(D,p,n,T0,m)=>{
+ const total=m?T0:D+p*n, left=total-D, amount=rat(BigInt(left),BigInt(p)),st=ratText(amount),scale=400/Math.max(total,D,1);
+ const res=!m?`T = ${D} + ${p} × ${n} = ${total}.`:`n = (${T0} − ${D}) / ${p} = ${st}.`+(left<0?' Бюджета не хватает даже на доставку.':left%p?' Это нецелое число, ровно потратить итог нельзя.':' Можно купить указанное число коробок.');
+ return V(T(255,41,`Бюджет: ${total}`,24)+R(52,64,total*scale,30,'#f8fcff')+(Math.min(total,D)?R(52,64,Math.min(total,D)*scale,30,'#ffd99d'):'')+(left>0?R(52+D*scale,64,left*scale,30,'#aeead3'):'')+T(255,138,`Доставка ${D}  ·  После доставки ${left}`,21)+T(255,195,m?`n = ${st}`:`T = ${total}`,24),res);
+});
+M.chooseIdentity7=h=>miniModel(h,[['idA','a',10,-30,30],['idB','b',2,-30,30],['idCase','Исходное выражение',1,0,2,['(a+b)²','(a−b)²','(a+b)(a−b)']],['idGuess','Выбранная формула',0,0,2,['a²+2ab+b²','a²−2ab+b²','a²−b²']]],(a,b,k,j)=>{
+ const triples=[[1,2,1],[1,-2,1],[1,0,-1]], vals=triples.map(([u,v,w])=>u*a*a+v*a*b+w*b*b);
+ return V(T(255,28,'Коэффициенты раскрытого выражения',22)+['a²','ab','b²'].map((s,i)=>R(53+140*i,67,121,70,k===j?'#d4f1e1':'#ffebcf')+T(114+140*i,60,s)+T(114+140*i,99,triples[k][i]+' / '+triples[j][i],24)).join('')+T(255,159,'Нужный / выбранный',18)+T(255,204,`Исходное: ${vals[k]}  ·  Предложение: ${vals[j]}`,22),
+ k===j?`Формула подходит. Значение ${vals[k]}.`:`Коэффициенты различаются. Исходное ${vals[k]}, выбранное ${vals[j]}.`+(vals[k]===vals[j]?' Совпадение на этих числах не доказывает тождество.':''));
+});
+M.parallelDetect7=h=>miniModel(h,[['paMode','Пара углов',2,0,2,['Соответственные','Накрест лежащие','Внутренние односторонние']],['paA','Первый угол, °',68,15,165],['paB','Второй угол, °',112,15,165]],(m,a,b)=>{
+ const x=233,y1=68,y2=174,rad=Math.PI/180, s1=m===0?-1:1,s2=-1,sign=m===1?-1:1;
+ const vx1=Math.sin(a*rad),vy1=s1*Math.cos(a*rad),vx2=sign*Math.sin(b*rad),vy2=s2*Math.cos(b*rad);
+ const yes=m===2?a+b===180:a===b;
+ const pair=(y,vx,vy,vertical,color)=>L(x-62*vx,y-62*vy,x+62*vx,y+62*vy,'#4a7288',2)+L(x,y,x+40*vx,y+40*vy,color,4)+L(x,y,x,y+24*vertical,color,4)+C(x,y,4,color);
+ return V(L(x,10,x,226,'#4a7288',2)+pair(y1,vx1,vy1,s1,'#267ab0')+pair(y2,vx2,vy2,s2,'#a44b37')+T(353,y1+5,`α = ${a}°`)+T(353,y2+5,`β = ${b}°`)+T(90,117,yes?'Параллельны':'Не параллельны',16),
+ (m===2?`Сумма ${a+b}°: `:`${a}° ${a===b?'=':'≠'} ${b}°: `)+(yes?'прямые параллельны.':'признак не выполнен, прямые не параллельны.'));
+});
+M.complexSquareRoot11=h=>miniModel(h,[['csA','Действительная часть a',3,-40,40],['csB','Мнимая часть b',4,-40,40]],(a,b)=>{
+ const rho=Math.hypot(a,b),u=Math.sqrt((rho+a)/2),v=(b<0?-1:1)*Math.sqrt((rho-a)/2),scale=76/Math.max(1,Math.abs(u),Math.abs(v));
+ const f=x=>+x.toFixed(4), exact=Number.isInteger(u)&&Number.isInteger(v), complex=(r,i)=>i===0?String(f(r)):r===0?`${String(f(i)).replace("-","−")}i`:`${f(r)} ${i<0?'−':'+'} ${f(Math.abs(i))}i`;
+ const roots=rho===0?'0 — единственный корень':`${exact?'Корни:':'Корни ≈'} ${complex(u,v)} и ${complex(-u,-v)}`;
+ return V(L(45,107,465,107)+L(255,9,255,200)+T(469,128,'Re')+T(273,18,'Im')+
+ C(255+u*scale,107-v*scale,8,'#ffba74')+(rho?C(255-u*scale,107+v*scale,8,'#a9dff6'):'')+T(255,224,roots,22),
+ `${roots}. Для неокруглённых координат: u²−v² = ${a}, 2uv = ${b}.`);
+});
+M.cylinderElements11=h=>miniModel(h,[['ceR','Радиус r',3,1,12],['ceH','Высота h',5,1,12],['ceP','Показать',0,0,2,['Ось','Радиус','Образующую']],['ceM','Вид',0,0,1,['Цилиндр','Прямоугольник вращения']]],(r,H,k,m)=>{
+ const S=120/Math.max(r,H), w=r*S,h=H*S,x=246, y=40, color=i=>k===i?'#d15a25':'#597a8b', weight=i=>k===i?5:2;
+ const body=m?R(x,y,w,h,'#d5eff9'):`<path d="M ${x-w} ${y} V ${y+h} A ${w} 13 0 0 0 ${x+w} ${y+h} V ${y} Z" fill="#d5eff9" stroke="#527b91"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="13" fill="#edf8fd" stroke="#527b91"/>`;
+ return V(body+L(x,y-19,x,y+h+12,color(0),weight(0))+L(x,y,x+w,y,color(1),weight(1))+L(x+w,y,x+w,y+h,color(2),weight(2))+T(255,205,`r = ${r}  ·  h = ${H}  ·  2r = ${2*r}`,24),
+ [`Ось проходит через центры оснований. Отрезок между центрами: ${H}.`,`Радиус от центра до края основания: ${r}. Диаметр: ${2*r}.`,`Образующая параллельна оси, её длина ${H}.`][k]);
+});
+})();
