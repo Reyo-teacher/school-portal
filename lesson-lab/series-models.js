@@ -43,7 +43,7 @@ globalThis.SERIES_MODELS.python=function(host){
  el('pycheck').onclick=()=>{const c=cases[key],v=el('pyguess').value.trim(),ok=v===(c.error||c.expected.trim());el('pystatus').dataset.ok=ok;el('pystatus').textContent=!v?'Введи прогноз.':ok?'Прогноз верен.':'Пока не совпало. Пройди строки и проверь, на какой строке меняется вывод.'};
  draw();
 };
-function miniModel(host,fields,build){
+function miniModel(host,fields,build,prediction=null){
  const g=id=>host.querySelector('#'+id);
  const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const controls=([id,t,value,min,max,options])=>options?
@@ -55,33 +55,41 @@ function miniModel(host,fields,build){
   svg.replaceChildren();svg.removeAttribute('aria-label');svg.parentElement.hidden=true;
   delete out.dataset.ok;out.textContent='Условия изменились. Нажми «Обновить модель».';
  }
- function update(){
+ function update(reveal=true){
   const values=fields.map(([id,title,,min,max,options])=>{
    const input=g(id), n=options?Number(input.querySelector('input:checked')?.value):input.valueAsNumber;
    return {input,title,min,max,n};
   });
   values.forEach(({input})=>input.removeAttribute('aria-invalid'));
-  const bad=values.find(({n,min,max})=>!Number.isInteger(n)||n<min||n>max);
+  const bad=values.find(({input,n,min,max})=>(input.id!==prediction||reveal)&&(!Number.isInteger(n)||n<min||n>max));
   if(bad){clear();bad.input.setAttribute('aria-invalid','true');out.dataset.ok=false;out.textContent=bad.title+': введи целое число от '+bad.min+' до '+bad.max+'.';return}
   try {
-   const result=build(...values.map(({n})=>n));
+   const result=build(...values.map(({input,n})=>input.id===prediction&&!reveal?null:n));
    const [visual,info]=Array.isArray(result)?result:[result.svg,result.text];
    svg.setAttribute('viewBox',result.view||'0 0 540 245');
    svg.innerHTML=visual;svg.parentElement.hidden=!visual;
    if(visual)svg.setAttribute('aria-label',result.label||info);else svg.removeAttribute('aria-label');
-   out.dataset.ok=Boolean(visual);out.textContent=info;
+   if(prediction&&!reveal)delete out.dataset.ok;
+   else out.dataset.ok=result.ok??Boolean(visual);
+   out.textContent=info;
   }catch(err){clear();out.dataset.ok=false;out.textContent=err.message}
  }
- g('modelRun').addEventListener('click',update);
+ if(prediction)g('modelRun').textContent='Проверить прогноз';
+ g('modelRun').addEventListener('click',()=>update());
  fields.forEach(([id,,,,,options])=>{
   const input=g(id);
-  if(options){input.addEventListener('change',update);return}
-  input.addEventListener('input',()=>{input.removeAttribute('aria-invalid');clear()});
+  const pending=()=>{
+   if(id!==prediction&&prediction)g(prediction).value='';
+   input.removeAttribute('aria-invalid');
+   if(prediction)update(false);else clear();
+  };
+  if(options){input.addEventListener('change',prediction?pending:()=>update());return}
+  input.addEventListener('input',pending);
   input.addEventListener('keydown',event=>{
    if(event.key==='Enter'&&!event.isComposing){event.preventDefault();update()}
   });
  });
- update();
+ update(!prediction);
 }
 globalThis.SERIES_MODELS.poly=host=>miniModel(host,[['freq1','Частота 1',2,0,10],['freq2','Частота 2',1,0,10],['freq3','Частота 3',3,0,10],['freq4','Частота 4',1,0,10]],(...y)=>{
  const top=Math.max(1,...y),step=Math.min(1,top),ys=v=>205-164*v/top,xs=i=>95+i*118,total=y.reduce((a,b)=>a+b,0);
@@ -1605,14 +1613,16 @@ M.mixedIdentities7=h=>miniModel(h,[['miA','a',3,-9,9],['miB','b',2,-9,9],['miN',
  const total=c.reduce((a,b)=>a+b,0);
  return V(graph+T(255,214,`Значение: ${total}`,25),`Значение: ${total}. Сравни строки: при вычитании меняются знаки всех членов второй скобки.`);
 });
-M.triangleAngleCases7=h=>miniModel(h,[['tcA','Угол A, °',39,1,179],['tcB','Угол B, °',68,1,179],['tcM','Искомый угол при C',0,0,1,['Внутренний','Внешний']],['tcP','Прогноз, °',73,0,180]],(a,b,m,p)=>{
+M.triangleAngleCases7=h=>miniModel(h,[['tcA','Угол A, °',39,1,179],['tcB','Угол B, °',68,1,179],['tcM','Искомый угол при C',0,0,1,['Внутренний','Внешний']],['tcP','Прогноз, °','',0,180]],(a,b,m,p)=>{
  const c=180-a-b;if(c<=0)throw Error('Треугольник невозможен: A+B должно быть строго меньше 180°.');
  const k=Math.PI/180, r=Math.sin(b*k)/Math.sin(c*k),cx=r*Math.cos(a*k),cy=r*Math.sin(a*k);
  const min=Math.min(0,1,cx*1.21),max=Math.max(0,1,cx*1.21),s=Math.min(390/(max-min),132/(cy*1.21)),x=z=>64+(z-min)*s,y=z=>174-z*s;
  const ans=m?a+b:c;
  const shape=L(x(0),y(0),x(1),y(0))+L(x(1),y(0),x(cx),y(cy))+L(x(0),y(0),x(cx),y(cy))+(m?L(x(cx),y(cy),x(cx*1.21),y(cy*1.21),'#ae5430',3):'');
- return V(shape+T(x(0),190,'A',17)+T(x(1),190,'B',17)+T(x(cx)+12,y(cy)+8,'C',17)+T(255,222,`Внутренний C: ${c}° · внешний: ${a+b}°`,23),(p===ans?'Прогноз верен. ':'Прогноз не совпал. ')+(m?`Внешний = A+B = ${ans}°.`:`C = 180°−(A+B) = ${ans}°.`));
-});
+ const graph=shape+T(x(0),190,'A',17)+T(x(1),190,'B',17)+T(x(cx)+12,y(cy)+8,'C',17);
+ if(p===null)return {svg:graph+T(255,222,`A = ${a}° · B = ${b}° · ${m?'Внешний':'Внутренний'} при C: ?`,21),text:'Введи свой прогноз и проверь его кнопкой или клавишей Enter.'};
+ return {svg:graph+T(255,222,`Внутренний C: ${c}° · внешний: ${a+b}°`,23),ok:p===ans,text:(p===ans?'Прогноз верен. ':'Прогноз не совпал. ')+(m?`Внешний = A+B = ${ans}°.`:`C = 180°−(A+B) = ${ans}°.`)};
+},'tcP');
 M.lineDirections11=h=>miniModel(h,[['ldA','u₁',1,-6,6],['ldB','u₂',0,-6,6],['ldC','u₃',0,-6,6],['ldD','v₁',0,-6,6],['ldE','v₂',1,-6,6],['ldF','v₃',0,-6,6],['ldH','Смещение второй прямой по z',1,-6,6]],(a,b,c,d,e,f,z)=>{
  if(!(a||b||c)||!(d||e||f))throw Error('Оба направляющих вектора должны быть ненулевыми.');
  const X=b*f-c*e,Y=c*d-a*f,Z=a*e-b*d, dot=a*d+b*e+c*f,par=!(X||Y||Z),triple=z*Z;
