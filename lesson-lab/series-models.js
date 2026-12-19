@@ -828,3 +828,104 @@ M.solveIneq6=h=>miniModel(h,[['lik','Коэффициент k',-3,-12,12],['lib'
  return {view:'0 0 470 132',svg,text:`x ${ops[sign]} ${z}. ${k<0?'Делим на отрицательное число и меняем знак.':'Делим на положительное число, знак сохраняется.'}`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,z,n=16)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#173651">${z}</text>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}" stroke="#456783"/>`;
+const L=(x,y,a,b,c='#476783',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}"/>`;
+const C=(x,y,r,c,f=c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+const q=(a,b)=>ratText(rat(BigInt(a),BigInt(b)));
+const dec=x=>x.toLocaleString('ru',{maximumFractionDigits:4,useGrouping:false});
+M.fractionStory5=h=>miniModel(h,[['fst','Исходный объём, л',12,1,60],['fsn','Числитель первой доли',1,0,12],['fsd','Знаменатель первой доли',3,1,12],['ssn','Числитель второй доли',1,0,12],['ssd','Знаменатель второй доли',2,1,12],['fsm','Вторая доля от',0,0,1,['Остатка','Исходного объёма']]],(t,n,d,a,b,m)=>{
+ if(n>d||a>b)throw Error('В этой задаче каждая доля должна быть не больше целого.');
+ const D=d*b,f=t*n*b,s=t*a*(m?d:d-n),r=t*D-f-s;
+ if(r<0)throw Error('Для второй порции не хватает остатка. Перепроверь, от какого объёма берёшь долю.');
+ const seg=[f,s,r],cols=['#ffce8e','#a7ddfa','#a8e7cd'];let x=26;
+ const bar=seg.map((m,i)=>{let w=450*m/(t*D),z=w?R(x,52,w,37,cols[i]):'';x+=w;return z;}).join('');
+ return {view:'0 0 505 176',svg:T(251,27,`Было ${t} л`)+bar+seg.map((m,i)=>T(91+159*i,122,['Первая порция','Вторая порция','Остаток'][i],14)+T(91+159*i,153,q(m,D)+' л')).join(''),text:`Сначала ${q(f,D)} л, затем ${q(s,D)} л. Осталось ${q(r,D)} л.`};
+});
+M.reduceIneq6=h=>miniModel(h,[['ria','Коэффициент a слева',5,-9,9],['rib','Число b слева',-4,-20,20],['ric','Коэффициент c справа',2,-9,9],['rid','Число d справа',8,-20,20],['ris','Знак',1,0,3,['<','≤','>','≥']],['rix','Пробное значение x',4,-10,10]],(a,b,c,d,s,x)=>{
+ const k=a-c,r=d-b,raw=['<','≤','>','≥'][s],op=raw==='<'?'&lt;':raw==='>'?'&gt;':raw;
+ const yes=(u,v)=>[u<v,u<=v,u>v,u>=v][s];
+ const lin=(j,z)=>j+'x '+(z<0?'− '+(-z):'+ '+z);
+ const svg=[`${lin(a,b)} ${op} ${lin(c,d)}`,`После вычитания cx: ${lin(k,b)} ${op} ${d}`,`После вычитания b: ${k}x ${op} ${r}`,`Проверка x=${x}: ${yes(a*x+b,c*x+d)?'верно':'неверно'} в обеих строках`].map((v,i)=>R(16,10+47*i,472,39,['#e6f3ff','#d6f2e7','#fff0cf','#edf4fa'][i])+T(252,35+47*i,v,i===0?18:15)).join('');
+ return {view:'0 0 504 209',svg,text:`${k}x ${raw} ${r}. `+(k===0?(yes(0,r)?'Условие верно для всех x.':'Решений нет.'):`Знак сохранился при вычитании. Для x=${x} обе формы ${yes(k*x,r)?'верны':'неверны'}.`)};
+});
+M.factorCombo7=h=>miniModel(h,[['fcg','Общий множитель g',3,1,12],['fcb1','Основа второго квадрата b',3,1,12],['fcx','Пробное x',4,-16,16],['fct','Посмотреть форму',0,0,2,['Исходная','Общий множитель','Оба шага']]],(g,b,x,k)=>{
+ const v=g*(x*x-b*b),forms=[`${g}x² − ${g*b*b}`,`${g}(x² − ${b*b})`,`${g}(x − ${b})(x + ${b})`];
+ return {view:'0 0 505 160',svg:R(20,17,465,71,['#d0edfc','#d2f3e2','#ffedbd'][k])+T(252,62,forms[k],26)+T(252,117,`Подстановка x = ${x}: ${g} · (${x-b}) · (${x+b}) = ${v}`,16),text:`${forms[k]}. При x = ${x} получаем ${v}.`};
+});
+M.rightProperties7=h=>miniModel(h,[['rph','Гипотенуза, см',10,1,30],['rpa','Угол при конце гипотенузы',0,0,2,['30°','45°','60°']]],(c,i)=>{
+ const a=[30,45,60][i],u=Math.round(Math.sin(a*Math.PI/180)*100000)/100000;
+ const X=50,Y=170,leg=140*Math.cos(a*Math.PI/180),ver=140*Math.sin(a*Math.PI/180);
+ const A=[X+leg,Y],B=[X,Y-ver],mid=[X+leg/2,Y-ver/2];
+ const cat=a===30?dec(c/2):a===45?`${c}√2/2`:`${c}√3/2`;
+ return {view:'0 0 505 211',svg:`<polygon points="${X},${Y} ${A.join(',')} ${B.join(',')}" fill="#e4f4ff" stroke="#294c68"/>`+L(X,Y,...mid,'#05795d',4)+C(...mid,5,'#05795d')+R(X,Y-10,10,10,'white')+T(A[0],193,a+'°')+T(345,65,`Медиана: ${dec(c/2)} см`,19)+T(345,111,`Катет напротив ${a}°: ${cat} см`,15),text:`Медиана к гипотенузе: ${dec(c/2)} см. Противолежащий катет: ${cat} см. `+(u===.5?'При 30° они равны.':'Медиана остаётся половиной гипотенузы, а катет меняется.')};
+});
+M.logs11=h=>miniModel(h,[['lgb','Числитель основания',2,0,12],['lgd','Знаменатель основания',1,1,12],['lgx','Аргумент x',4,-20,50],['lgy','Аргумент y',8,-20,50]],(p,d,x,y)=>{
+ if(p===0||p===d)throw Error('Основание должно быть больше нуля и не равно 1.');
+ if(x<=0||y<=0)throw Error(x*y>0?'Произведение положительное, но logₐ x и logₐ y не определены: каждый аргумент должен быть положительным.':'Аргументы x и y должны быть строго положительными.');
+ const a=p/d,f=z=>Math.log(z)/Math.log(a),s=f(x*y),X=n=>245+n*(205/Math.max(1,Math.abs(f(x)),Math.abs(f(y)),Math.abs(s)));
+ const rows=[[f(x),'logₐ x'],[f(y),'logₐ y'],[s,'logₐ(xy)']], approx=rows.some(([v])=>Math.abs(v-Number(v.toFixed(4)))>1e-10);
+ return {view:'0 0 510 186',svg:rows.map(([v,label],i)=>{const yy=35+i*48;return L(35,yy,455,yy,'#c5dae5')+L(245,yy,X(v),yy,['#4779c2','#ad631e','#00856c'][i],5)+C(X(v),yy,5,'#135b7e')+T(256,yy+22,label+': '+dec(v),14)}).join('')+T(256,179,'Шкала условная: длина отражает значение',13),text:`Основание: ${q(p,d)}. logₐ(xy) = logₐ x + logₐ y: ${dec(s)} ${approx?'≈':'='} ${dec(f(x))} + (${dec(f(y))})${approx?' (числа округлены).':'.'}`};
+});
+M.planeSphere11=h=>miniModel(h,[['psR','Радиус R, см',5,1,30],['psZ','Высота плоскости z, см',-3,-40,40]],(r,z)=>{
+ const scale=80/Math.max(r,Math.abs(z),1),x=153,y=105,h0=Math.abs(z),ly=y-z*scale;
+ const k=r*r-z*z,rad=k>=0?Math.sqrt(k)*scale:0;
+ const svg=C(x,y,r*scale,'#226180','#ceeefa')+C(x,y,4,'#21536c')+L(42,ly,278,ly,'#924318',3)+(k>=0?L(x-rad,ly,x+rad,ly,'#007554',5)+C(x+rad,ly,4,'#007554'):'')+T(355,70,`Расстояние: ${h0} см`)+T(355,107,`Радиус сферы: ${r} см`)+T(355,145,'Показано осевое сечение');
+ return {view:'0 0 500 215',svg,text:k>0?`Пересечение — окружность. Радиус ${Number.isInteger(Math.sqrt(k))?Math.sqrt(k):'√'+k} см.`:k===0?'Касание. Пересечение — одна точка.':'Общих точек нет.'};
+});
+})();
+globalThis.SERIES_MODELS.animateObjects6=host=>{
+ const colours=['#008373','#ef9e43','#527dcf','#a452a6'];
+ const start=()=>[{type:'Круг',a:{x:20,y:54,size:32,angle:0},b:{x:80,y:54,size:54,angle:90}},{type:'Треугольник',a:{x:77,y:25,size:31,angle:0},b:{x:40,y:29,size:36,angle:65}}];
+ let shapes=start(),pick=0,end=false,position=0,raf=0,last=0,reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ host.innerHTML=`<div class="row"><button type="button" id="anCircle">Добавить круг</button><button type="button" id="anRect">Добавить квадрат</button><button type="button" id="anTri">Добавить треугольник</button><button type="button" id="anErase">Удалить выбранную</button></div>
+ <div class="row"><label>Фигура <select id="anPick"></select></label><fieldset class="model-choices"><legend>Редактировать кадр</legend><div><label><input type="radio" name="anFrame" value="start" checked> Начальный</label><label><input type="radio" name="anFrame" value="end"> Конечный</label></div></fieldset></div>
+ <div class="frac-form" id="anFields"></div>
+ <div class="svgframe"><svg viewBox="0 0 480 255" id="anCanvas" role="img" aria-label="Предпросмотр плавного перехода между двумя положениями фигур"></svg></div>
+ <label style="display:block">Временная шкала: <output id="anTime"></output><input id="anScrub" type="range" min="0" max="1000" step="1" value="0" style="display:block;width:100%;min-height:48px"></label>
+ <div class="row"><label>Длительность, с <input id="anDuration" type="number" min="1" max="20" value="4" step="1"></label><button type="button" id="anPlay">Воспроизвести</button><button type="button" id="anPause" disabled>Пауза</button><button type="button" id="anRewind">К началу</button><button type="button" id="anReset">Сбросить редактор</button></div>
+ <p id="modelOut" class="clue status" role="status"></p>`;
+ const g=id=>host.querySelector('#'+id);
+ const cfg=[['x','Горизонталь, %',10,90],['y','Высота от верха, %',20,80],['size','Размер',12,70],['angle','Поворот, °',-360,360]];
+ g('anFields').innerHTML=cfg.map(([k,label,min,max])=>`<label>${label}<input id="an-${k}" type="number" min="${min}" max="${max}" step="1"></label>`).join('');
+ const seconds=()=>{const n=g('anDuration').valueAsNumber;return Number.isInteger(n)&&n>=1&&n<=20?n:null};
+ const pos=s=>Object.fromEntries(cfg.map(([k])=>[k,s.a[k]+(s.b[k]-s.a[k])*position]));
+ function fill(){g('anPick').innerHTML=shapes.map((s,i)=>`<option value="${i}">${i+1}. ${s.type}</option>`).join('');g('anPick').value=pick;for(const [k] of cfg){const f=g('an-'+k);f.value=shapes[pick][end?'b':'a'][k];f.removeAttribute('aria-invalid');}}
+ function motion(){
+  g('anScrub').value=Math.round(position*1000);g('anTime').textContent=(position*(seconds()||4)).toLocaleString('ru',{maximumFractionDigits:2})+' с';
+  g('anCanvas').innerHTML='<rect x="0" y="0" width="480" height="255" fill="#eef7fd"/>'+shapes.map((s,i)=>{
+   const a=pos(s),x=a.x*4.8,y=a.y*2.55,n=a.size/2,co=colours[i],stroke=i===pick?'#142f48':'#526c81';
+   const o=s.type==='Круг'?`<circle cx="0" cy="0" r="${n}"/>`:s.type==='Квадрат'?`<rect x="${-n}" y="${-n}" width="${2*n}" height="${2*n}"/>`:`<polygon points="0,${-n} ${n},${n} ${-n},${n}"/>`;
+   return `<g transform="translate(${x} ${y}) rotate(${a.angle})" fill="${co}" stroke="${stroke}" stroke-width="${i===pick?3:1.5}">${o}<line x1="0" y1="0" x2="${n-4}" y2="0" stroke="#fff" stroke-width="2"/></g>`;
+  }).join('');
+ }
+ function status(t){g('modelOut').textContent=t;}
+ function snapshot(){const a=pos(shapes[pick]);status(`Фигура ${pick+1}: x=${Number(a.x.toFixed(1))}%, y=${Number(a.y.toFixed(1))}%, размер ${Number(a.size.toFixed(1))}, угол ${Number(a.angle.toFixed(1))}°.`);}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;g('anPlay').disabled=false;g('anPause').disabled=true;}
+ function set(v){position=v;motion();snapshot();}
+ function step(ts){
+  if(!host.isConnected || !g('anScrub'))return;
+  if(host.closest('.stage')?.hidden){stop();return;}
+  if(!last)last=ts;
+  position=Math.min(1,position+(ts-last)/(1000*seconds()));last=ts;motion();
+  if(position<1){raf=requestAnimationFrame(step);}else{stop();snapshot();}
+ }
+ g('anPlay').onclick=()=>{if(!seconds()){status('Длительность должна быть целым числом от 1 до 20 секунд.');return;}if(position>=1)position=0;last=0;g('anPlay').disabled=true;g('anPause').disabled=false;status('Воспроизведение. Нажми паузу, чтобы остановиться на текущем кадре.');raf=requestAnimationFrame(step);};
+ g('anPause').onclick=()=>{stop();snapshot();};g('anRewind').onclick=()=>{stop();set(0);};
+ g('anReset').onclick=()=>{stop();shapes=start();pick=0;end=false;host.querySelector('[name=anFrame][value=start]').checked=true;g('anDuration').value=4;fill();set(0);};
+ g('anScrub').oninput=()=>{stop();set(Number(g('anScrub').value)/1000);};
+ g('anPick').onchange=()=>{pick=Number(g('anPick').value);fill();motion();snapshot();};
+ g('anDuration').oninput=()=>{stop();motion();if(!seconds())status('Укажи от 1 до 20 секунд.');else snapshot();};
+ host.querySelectorAll('[name=anFrame]').forEach(a=>a.onchange=()=>{stop();end=a.value==='end';fill();set(end?1:0);});
+ for(const [k,label,min,max] of cfg)g('an-'+k).oninput=e=>{
+  const n=e.target.valueAsNumber;stop();if(!Number.isInteger(n)||n<min||n>max){e.target.setAttribute('aria-invalid','true');status(label+': введи целое число от '+min+' до '+max+'.');return;}
+  e.target.removeAttribute('aria-invalid');shapes[pick][end?'b':'a'][k]=n;set(end?1:0);
+ };
+ function add(type){stop();if(shapes.length===4){status('Не больше четырёх фигур одновременно.');return;}shapes.push({type,a:{x:25,y:35,size:30,angle:0},b:{x:72,y:60,size:45,angle:45}});pick=shapes.length-1;fill();set(end?1:0);}
+ g('anCircle').onclick=()=>add('Круг');g('anRect').onclick=()=>add('Квадрат');g('anTri').onclick=()=>add('Треугольник');
+ g('anErase').onclick=()=>{stop();if(shapes.length===1){status('Оставь хотя бы одну фигуру.');return;}shapes.splice(pick,1);pick=Math.max(0,pick-1);fill();motion();snapshot();};
+ fill();set(0);if(reduced)status('Автозапуска нет. Для просмотра без движения используй бегунок.');
+};
