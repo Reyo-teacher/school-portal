@@ -583,7 +583,7 @@ globalThis.SERIES_MODELS.input6=function(host){
 
 globalThis.SERIES_MODELS.work5=host=>miniModel(host,[['workA','Первый, часов на весь стенд',4,2,12],['workB','Второй, часов на весь стенд',6,2,12],['workT','Работали вместе, часов',2,0,8]],(a,b,t)=>{
  const g=(a,b)=>b?g(b,a%b):a, frac=(n,d)=>d/g(n,d)===1?String(n/d):n/g(n,d)+'/'+(d/g(n,d));
- const qa=t/a,qb=t/b,w1=420*Math.min(1,qa),w2=420*Math.max(0,Math.min(1-qa,qb));
+ const elapsed=Math.min(t,a*b/(a+b)),qa=elapsed/a,qb=elapsed/b,w1=420*Math.min(1,qa),w2=420*Math.max(0,Math.min(1-qa,qb));
  const svg='<text x="20" y="28">Один целый стенд</text><rect x="20" y="44" width="420" height="52" rx="7" fill="#e8eff4" stroke="#334c5d"/><rect x="20" y="45" width="'+w1+'" height="50" fill="#87c9ea"/><rect x="'+(20+w1)+'" y="45" width="'+w2+'" height="50" fill="#f7ba6d"/><text x="20" y="122">Синий — первый; оранжевый — второй.</text>';
  return {view:'0 0 468 145',svg,label:'Полоска выполненной работы, не больше одного стенда.',text:'За час: '+frac(a+b,a*b)+' стенда. Вместе закончат за '+frac(a*b,a+b)+' ч. '+(t*(a+b)>=a*b?'К указанному сроку стенд готов.':'Выполнено '+frac(t*(a+b),a*b)+' стенда; осталось '+frac(a*b-t*(a+b),a*b)+'.')};
 });
