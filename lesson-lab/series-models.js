@@ -1316,3 +1316,50 @@ M.filePaths6=h=>miniModel(h,[['fpF','Исходный объект',0,0,2,['сх
  return V(R(181,19,150,42,'#dcebf6')+T(255,46,'Проект')+ds.map((x,i)=>L(255,61,86+i*170,94)+R(13+i*170,94,145,46,d===i?'#c3eed5':'#eef3f8')+T(85+i*170,123,x,14)).join('')+T(254,184,`Путь: Проект / ${ds[d]} / ${name}`,14),txt);
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,n=16)=>`<text x="${x}" y="${y}" font-size="${n}" text-anchor="middle" fill="#173a54">${safe(s)}</text>`;
+const R=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}" stroke="#486d86" stroke-width="1.6"/>`;
+const L=(x,y,a,b,s='#456980',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${s}" stroke-width="${w}"/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#436574" stroke-width="1.5"/>`;
+const V=(svg,text)=>({view:'0 0 510 235',svg,text});
+const fmt=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:3,useGrouping:false});
+M.compareFraction5=h=>miniModel(h,[['cfi','Первая целая часть',0,0,3],['cfn','Первый числитель',2,0,12],['cfd','Первый знаменатель',3,1,12],['cfj','Вторая целая часть',0,0,3],['cfm','Второй числитель',3,0,12],['cfe','Второй знаменатель',5,1,12]],(i,a,b,j,c,d)=>{
+ const p=i*b+a,q=j*d+c,common=b*d/Number(gcd(BigInt(b),BigInt(d))),an=p*common/b,bn=q*common/d,max=Math.max(1,Math.ceil(p/b),Math.ceil(q/d)),w=440/max,X=z=>35+z*w;
+ if(a>=b||c>=d)throw Error('Для этой модели введи правильную дробную часть: числитель меньше знаменателя. Смешанные числа задаются отдельным полем.');
+ const base=(y,n,col)=>R(35,y,440,30,'white')+(n>0?R(35,y,w*n/common,30,col):'')+Array.from({length:max+1},(_,j)=>L(X(j),y-2,X(j),y+31,'#315873',1.5)).join('')+(max*common<=60?Array.from({length:max*common-1},(_,j)=>L(X((j+1)/common),y+4,X((j+1)/common),y+25,'#9ab5c6',.6)).join(''):'');
+ return V(base(54,an,'#bfe9f9')+base(132,bn,'#bfe9d7')+T(250,35,`Первая: ${an}/${common}`)+T(250,116,`Вторая: ${bn}/${common}`)+T(254,211,`Единый знаменатель: ${common}`),`${an}/${common} ${an===bn?'=':an>bn?'>':'<'} ${bn}/${common}. Числители сравниваем после приведения.`);
+});
+M.trueEquality6=h=>miniModel(h,[['teA','Число слева',12,-20,20],['teB','Число справа',12,-20,20],['teOp','Преобразование',0,0,3,['Прибавить','Вычесть','Умножить','Разделить']],['teK','Одно и то же число',5,-10,10],['teOne','Применить',0,0,1,['К обеим сторонам','Только к левой']]],(a,b,op,k,one)=>{
+ if(op===3&&k===0)throw Error('На ноль делить нельзя: результат не определён.');
+ const make=[x=>x+k,x=>x-k,x=>x*k,x=>x/k][op],u=make(a),v=one?b:make(b),X=x=>255+192*x/Math.max(1,Math.abs(u),Math.abs(v));
+ return V(L(40,118,470,118)+T(255,162,'0')+C(X(u),99,9,'#b9eafa')+C(X(v),133,9,'#d0eed9')+T(254,36,`Было: ${a} ${a===b?'=':'≠'} ${b}`)+T(255,215,`Стало: ${fmt(u)} ${u===v?'=':'≠'} ${fmt(v)}`),`Стало: ${fmt(u)} ${u===v?'=':'≠'} ${fmt(v)}.`+(op===2&&k===0&&!one?' Обратный вывод об исходных числах невозможен.':''));
+});
+M.formulaPrep6=h=>miniModel(h,[['fpt','Сколько в коробке',8,1,12],['fps','Отдельный запас',12,0,30],['fpn','Количество коробок n',5,0,8],['fpm','Твоя формула',0,0,2,['Вместимость × n + запас','Вместимость × (n + запас)','Запас × n + вместимость']]],(t,s,n,m)=>{
+ const expected=t*n+s,val=[expected,t*(n+s),s*n+t][m];
+ const boxes=Array.from({length:n},(_,j)=>R(19+59*j,46,54,40,'#c1ecd7')+T(46+59*j,72,t,16)).join('');
+ return V(boxes+R(150,109,210,45,'#ffe3ae')+T(256,138,`Отдельный запас: ${s}`)+T(256,202,`Всего по рисунку: ${expected}`),`Модель: N = ${t}n + ${s}. ${m===0?'Формула подходит.':`Предложенная формула даёт ${val}; даже если числа совпадут, единицы или роли величин перепутаны.`} При n=${n}: ${expected}.`);
+});
+M.rawFrequency7=h=>{
+ h.innerHTML='<p>Записывай только вымышленные значения 1, 2, 3.</p><div class="row">'+[1,2,3].map(x=>`<button type="button" data-rf="${x}">Добавить ${x}</button>`).join('')+'<button type="button" id="rfUndo">Отменить последнее</button><button type="button" id="rfClear">Очистить</button></div><p id="rfSeq"></p><table style="width:100%;text-align:center"><thead><tr><th>Значение</th><th>Частота</th><th aria-label="Относительная частота">Доля</th></tr></thead><tbody id="rfRows"></tbody></table><p id="modelOut" class="clue status" role="status"></p>';
+ const g=x=>h.querySelector('#'+x);let vals=[];
+ function update(){const n=vals.length,c=[1,2,3].map(x=>vals.filter(y=>y===x).length);g('rfSeq').textContent='Ряд: '+(n?vals.join(', '):'пуст');g('rfRows').innerHTML=c.map((x,i)=>`<tr><th scope="row">${i+1}</th><td>${x}</td><td>${n?ratText(rat(BigInt(x),BigInt(n))):'—'}</td></tr>`).join('');g('modelOut').textContent=n?`Всего ${n}; частоты: ${c.join(', ')}. Сумма относительных частот: 1.`:'Пустая выборка: относительные частоты не определены.';}
+ h.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{if(vals.length===24){g('modelOut').textContent='Достигнут предел 24 наблюдений в учебной модели.';return}vals.push(+b.dataset.rf);update()});g('rfUndo').onclick=()=>{vals.pop();update()};g('rfClear').onclick=()=>{vals=[];update()};update();
+};
+M.powerDerivative11=h=>miniModel(h,[['pdN','Числитель показателя',1,-8,8],['pdD','Знаменатель показателя',2,1,6],['pdX','Точка x',4,0,10]],(a,b,x)=>{
+ if(x<=0)throw Error('В модели общего вещественного показателя используется только x>0. Для отдельных показателей область проверяется отдельно.');
+ const p=a/b,Rat=rat(BigInt(a),BigInt(b)),lower=rat(BigInt(a-b),BigInt(b)),f=x**p,d=p*x**(p-1);
+ const yMax=Math.max(1,Math.min(40,Math.max(f*2,2))),X=z=>38+42*z,Y=y=>160-y*78/yMax;
+ const graph=Array.from({length:401},(_,i)=>{const z=.05+10*i/400;return X(z)+','+Y(z**p)}).join(' ');
+ const eq=Number.isInteger(d)||[.25,-.25].includes(d)?'=':'≈';
+ return V('<defs><clipPath id="powerDclip"><rect x="32" y="14" width="450" height="184"/></clipPath></defs>'+L(32,160,480,160)+L(38,17,38,199)+`<g clip-path="url(#powerDclip)"><polyline points="${graph}" fill="none" stroke="#216e95" stroke-width="3"/>`+L(X(x-2),Y(f-d*2),X(x+2),Y(f+d*2),'#a75726',3)+C(X(x),Y(f),4,'#a75726')+'</g>'+T(255,221,'График и касательная на x>0'),`p=${ratText(Rat)}. f′(x) = ${ratText(Rat)}·x^(${ratText(lower)}). При x=${x}: f′ ${eq} ${fmt(d)}.`);
+});
+M.lineAnglePair11=h=>miniModel(h,[['laX','u: x',1,-6,6],['laY','u: y',1,-6,6],['laZ','u: z',0,-6,6],['lbX','v: x',1,-6,6],['lbY','v: y',0,-6,6],['lbZ','v: z',0,-6,6]],(a,b,c,d,e,f)=>{
+ const U=a*a+b*b+c*c,W=d*d+e*e+f*f;if(!U||!W)throw Error('Нулевой вектор не задаёт направляющую прямой.');
+ const prod=a*d+b*e+c*f,g=Math.abs(prod)/Math.sqrt(U*W);
+ const angle=prod*prod===U*W?0:prod===0?90:Math.acos(Math.max(0,Math.min(1,g)))*180/Math.PI;
+ const bars=[a,b,c,d,e,f].map((u,i)=>{const pt=45+82*i;return L(pt,108,pt,108-u*9,i<3?'#176b96':'#a6592b',8)+T(pt,200,['uₓ','uᵧ','u𝓏','vₓ','vᵧ','v𝓏'][i])});
+ return V(L(20,108,490,108)+bars.join('')+T(255,225,'Знаковые компоненты векторов; угол вычислен в 3D'),`u·v = ${prod}; |u·v| = ${Math.abs(prod)}; нормы √${U} и √${W}. Угол между прямыми ${Math.abs(angle-Math.round(angle))<1e-10?'=':'≈'} ${fmt(angle)}°.`);
+});
+})();
