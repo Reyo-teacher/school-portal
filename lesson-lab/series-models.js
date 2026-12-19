@@ -1102,3 +1102,76 @@ M.solidCross11=h=>miniModel(h,[['cxT','Тело',0,0,2,['Цилиндр','Кон
  return {view:'0 0 520 236',svg:shape+line(40,sideY,264,sideY,'#a85222',2)+(inside?line(x-k*s,sideY,x+k*s,sideY,'#075b46',5):'')+text(151,221,'Вид сбоку')+(!inside?text(377,117,'∅',29):circle(377,110,k?Math.max(k*s,1):3,k?'#c6e9d7':'#276382'))+text(377,221,'В плоскости сечения'),text:`Полная высота: ${hp} см. ${info}`};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const t=(x,y,v,n=16)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${n}" fill="#17374f">${v}</text>`;
+const l=(x,y,a,b,s='#55738a',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${s}" stroke-width="${w}"/>`;
+const c=(x,y,r,f,s='#346583')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="#4a6c85" stroke-width="2"/>`;
+const n=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:3,useGrouping:false});
+const frac=(a,b)=>ratText(rat(BigInt(a),BigInt(b)));
+M.vennOps5=h=>{
+ h.innerHTML='<div class="row" aria-label="Режим диаграммы"><label>Действие <select id="veMode"><option value="u">Объединение ∪</option><option value="i">Пересечение ∩</option></select></label><button type="button" id="veReset">Исходные корзины</button></div><fieldset class="model-choices"><legend>Принадлежность каждой карточки</legend><div>'+[1,2,3,4,5,6].map(x=>`<label style="min-height:44px">${x}<select aria-label="Карточка ${x}" data-ve><option value="0">Нигде</option><option value="1">Только A</option><option value="2">Только B</option><option value="3">В A и B</option></select></label>`).join('')+'</div></fieldset><div class="svgframe"><svg viewBox="0 0 506 218" role="img" id="veSvg" aria-label="Диаграмма двух множеств"></svg></div><p id="modelOut" class="clue status" role="status"></p>';
+ const controls=[...h.querySelectorAll('[data-ve]')], g=k=>h.querySelector('#'+k), initial=[1,3,2,3,0,0];
+ function update(){
+  const union=g('veMode').value==='u', sets=[[],[],[],[]];controls.forEach((e,i)=>sets[+e.value].push(i+1));
+  const result=(union?[...sets[1],...sets[2],...sets[3]]:sets[3]).slice().sort((a,b)=>a-b);
+  const chips=(a,x,on)=>a.map((e,i)=>c(x+(i%2)*26,69+Math.floor(i/2)*35,11,on?'#ffdd88':'white')+t(x+(i%2)*26,74+Math.floor(i/2)*35,e,13)).join('');
+  g('veSvg').innerHTML=c(200,111,94,'#c5eaf9')+c(305,111,94,'#e7ddfa')+'<defs><clipPath id="veL"><circle cx="200" cy="111" r="94"/></clipPath></defs><circle cx="305" cy="111" r="94" clip-path="url(#veL)" fill="#b8e9d1"/>'+t(147,49,'A')+t(361,49,'B')+chips(sets[1],147,union)+chips(sets[2],331,union)+chips(sets[3],240,true)+t(251,214,sets[0].length?'Вне обоих: '+sets[0].join(', '):'Все карточки распределены',14);
+  g('modelOut').textContent=(union?'A ∪ B':'A ∩ B')+' = '+(result.length?'{'+result.join(', ')+'}':'∅')+'. Элементов: '+result.length+'.';
+ }
+ controls.forEach(e=>e.onchange=update);g('veMode').onchange=update;g('veReset').onclick=()=>{controls.forEach((e,i)=>e.value=initial[i]);g('veMode').value='u';update()};g('veReset').click();
+};
+M.lineRelation6=h=>miniModel(h,[['lrt','Угол второй прямой, °',0,0,179],['lrd','Сдвиг второй прямой по вертикали',3,-6,6]],(a,d)=>{
+ const X=249,Y=106,D=Y-11*d,ang=a*Math.PI/180,dx=500*Math.cos(ang),dy=500*Math.sin(ang);
+ const s=a===0?(d?'Разные параллельные прямые.':'Прямые совпадают.'):(a===90?'Прямые перпендикулярны: угол 90°.':'Прямые пересекаются, но не под прямым углом.');
+ return {view:'0 0 500 220',svg:'<defs><clipPath id="lrClip"><rect x="16" y="16" width="468" height="178"/></clipPath></defs>'+Array.from({length:9},(_,i)=>l(20,24+21*i,480,24+21*i,'#e0ecf1',1)).join('')+l(20,Y,480,Y,'#1b6c99',5)+`<g clip-path="url(#lrClip)">${l(X-dx,D+dy,X+dx,D-dy,'#a9521d',a===0&&!d?2:4)}</g>`+(a===90?`<path d="M249 94h12v12" stroke="#173d59" stroke-width="2" fill="none"/>`:'')+t(251,213,'Синяя: первая · Оранжевая: вторая',14),text:s+(a>0&&Math.abs(Math.tan(ang))<Math.abs(11*d)/230?' Точка пересечения за границами рисунка.':'')};
+});
+M.budgetIneq7=h=>miniModel(h,[['bib','Бюджет, ₸',1900,0,15000],['bif','Разовая настройка, ₸',250,0,5000],['bip','Цена комплекта, ₸',300,1,5000],['bix','Пробный тираж',5,0,30]],(B,F,P,x)=>{
+ const sum=F+P*x,cap=B<F?-1:Math.floor((B-F)/P), X=q=>32+438*q/Math.max(B,sum,1),w=q=>Math.max(0,X(q)-32);
+ return {view:'0 0 505 222',svg:t(251,27,`Бюджет: ${B} ₸`)+(B?r(32,42,w(B),31,'#e5edf7'):'')+(F?r(32,105,w(F),32,'#ffd897'):'')+(P*x?r(X(F),105,w(P*x),32,sum<=B?'#b9eed5':'#ffd4cc'):'')+l(X(B),37,X(B),163,'#286081',2)+t(251,190,`Настройка ${F} + ${x} × ${P} = ${sum} ₸`,16),text:`${F}+${P}x ≤ ${B}. Пробный тираж ${x} ${sum<=B?'подходит':'не подходит'}. `+(cap<0?'Нет решения: настройка дороже бюджета.':`Максимум ${cap}. ${F+cap*P} ≤ ${B}; ${F+(cap+1)*P} > ${B}.`)};
+});
+M.transversalProof7=h=>miniModel(h,[['trA','Исходный внутренний угол, °',68,12,168],['trM','Какую пару проверить?',0,0,2,['Соответственные','Внутренние односторонние','Обе пары']]],(a,m)=>{
+ const rad=a*Math.PI/180, cot=Math.cos(rad)/Math.sin(rad), xa=250-42*cot,xb=250+42*cot, top=64,bot=148, pt=(x,f='white')=>c(x,bot,5,f);
+ return {view:'0 0 500 235',svg:l(22,top,480,top,'#266e9a',4)+l(22,bot,480,bot,'#266e9a',4)+l(250-76*cot,30,250+76*cot,182,'#985222',3)+c(xa,top,5,'#96521a')+pt(xb,'#96521a')+t(xa+26,top+29,a+'°',15)+(m!==1?t(xb+28,bot+29,a+'° (С)',15):'')+(m!==0?t(xb+31,bot-12,(180-a)+'° (О)',15):'')+t(253,218,'С — соответственный · О — внутренний односторонний',13),text:(m===0?`Соответственный: ${a}°.`:m===1?`Внутренний односторонний: ${180-a}°.`:`Соответственный: ${a}°. Внутренний односторонний: ${180-a}°.`)+(a===90?' Секущая перпендикулярна обеим параллельным.':'')};
+});
+M.logDerivative11=h=>miniModel(h,[['lda','Основание',2,0,3,['1/2','1 (проверка)','2','e']],['ldm','Коэффициент m',2,-6,6],['ldb','Свободный член b',-4,-12,12],['ldx','Пробный x',3,-8,8]],(i,m,b,x)=>{
+ const a=[.5,1,2,Math.E][i],btxt=['1/2','1','2','e'][i],g=m*x+b;
+ if(i===1)throw Error('Основание 1 недопустимо: a>0 и a≠1.');
+ const domain=m?(m>0?'x > ':'x < ')+frac(-b,m):b>0?'ℝ':'∅',valid=g>0,L=Math.log(a),v=valid?Math.log(g)/L:null,k=valid?m/(g*L):null;
+ const X=z=>247+24*z,Y=y=>105-19*y;
+ const coords=Array.from({length:361},(_,i)=>-9+i/20).filter(z=>m*z+b>0).map(z=>X(z)+','+Y(Math.log(m*z+b)/L)).join(' ');
+ return {view:'0 0 504 226',svg:l(32,105,476,105)+l(247,14,247,194)+'<defs><clipPath id="ldclip"><rect x="28" y="10" width="448" height="187"/></clipPath></defs>'+ (m&&Math.abs(-b/m)<9?l(X(-b/m),15,X(-b/m),194,'#9a6161',2):'')+`<g clip-path="url(#ldclip)"><polyline fill="none" stroke="#16758d" stroke-width="3" points="${coords}"/>`+(valid?l(X(x-2),Y(v-2*k),X(x+2),Y(v+2*k),'#aa551a',3)+c(X(x),Y(v),4,'#aa551a'):'')+'</g>'+t(251,219,'Синий график · оранжевая касательная',14),text:`Основание ${btxt}. Область: ${domain}. При x=${x} аргумент ${g}. `+(valid?`f′(${x}) ${i===3||m===0?'= '+frac(m,g):'≈ '+n(k)}.`:'Функция и её производная здесь не определены.')};
+});
+M.volumeLaws11=h=>miniModel(h,[['vwa','Длина блока, см',5,1,10],['vwb','Ширина, см',3,1,10],['vwh','Высота, см',2,1,10],['vwc','Длина первой части (до масштабирования), см',2,0,10],['vws','Масштаб',1,0,3,['1/2','1','2','3']],['vwg','Положение частей',1,0,1,['Соединены','Раздвинуты']]],(a,b,h,d,k,sep)=>{
+ if(d>a)throw Error('Разрез не может быть дальше длины блока.');
+ const [p,q]=[[1,2],[1,1],[2,1],[3,1]][k],vol=x=>frac(x*b*h*p**3,q**3),s=Math.min(27,260/a,114/h),dy=4*b;
+ function block(x,w,col){return w? `<path d="M${x} ${144-h*s}l${dy} ${-dy}h${w*s}l${-dy} ${dy}Z M${x+w*s} ${144-h*s}l${dy} ${-dy}v${h*s}l${-dy} ${dy}Z" fill="${col}" stroke="#49738a" stroke-width="2"/>`+r(x,144-h*s,w*s,h*s,col):''}
+ const gap=sep&&d&&d<a?35:0;
+ return {view:'0 -70 500 300',svg:block(54,d,'#c1f0dc')+block(54+d*s+gap,a-d,'#d0e8fa')+t(246,180,`Масштаб ×${frac(p,q)} · схема разреза, не в масштабе`,15)+t(246,209,`Объём частей: ${vol(d)} и ${vol(a-d)} см³`,16),text:`Сумма: ${vol(d)} + ${vol(a-d)} = ${vol(a)} см³. Множитель объёма ${frac(p**3,q**3)}.`+(gap?' Раздвинули части без изменения их объёмов.':'')};
+});
+M.penText6=h=>{
+ const buttons='<div class="row">'+[['pAdd','Добавить узел'],['pUndo','Отменить узел'],['pClose','Замкнуть путь'],['pClear','Начать заново']].map(([i,v])=>`<button type="button" id="${i}">${v}</button>`).join('')+'</div>';
+ h.innerHTML='<div class="frac-form"><label>Столбец (1–8)<input type="number" min="1" max="8" value="2" id="pX"></label><label>Строка (1–6)<input type="number" min="1" max="6" value="2" id="pY"></label></div>'+buttons+'<div class="frac-form"><label>Заливка<select id="pFill"><option value="#f8d992">Жёлтая</option><option value="#143b60">Тёмно-синяя</option><option value="none">Без заливки</option></select></label><label>Контур<select id="pStroke"><option value="#193853">Тёмный</option><option value="#f4a644">Оранжевый</option></select></label><label>Подпись (до 12 символов)<input id="pLabel" maxlength="12" autocomplete="off" placeholder="Например, Вход"></label><label>Цвет подписи<select id="pInk"><option value="#14293d">Тёмный</option><option value="#ffffff">Белый</option></select></label></div><div class="svgframe"><svg viewBox="0 0 490 286" id="pCanvas" role="img" aria-label="Знак на векторной сетке"></svg></div><button type="button" id="pCheck">Проверить знак</button><p id="modelOut" role="status" class="clue status"></p>';
+ const g=k=>h.querySelector('#'+k);let p=[],closed=false;
+ const X=x=>49+53*(x-1),Y=y=>31+41*(y-1), out=g('modelOut');
+ const area=()=>p.length>2&&p.some(([x,y])=>(p[1][0]-p[0][0])*(y-p[0][1])!==(p[1][1]-p[0][1])*(x-p[0][0]));
+ function draw(){
+  const line=p.map(([x,y],i)=>(i?'L':'M')+X(x)+' '+Y(y)).join(' ')+(closed?' Z':'');
+  g('pCanvas').innerHTML=Array.from({length:8},(_,i)=>l(X(i+1),Y(1),X(i+1),Y(6),'#dae5ee',1)).join('')+Array.from({length:6},(_,i)=>l(X(1),Y(i+1),X(8),Y(i+1),'#dae5ee',1)).join('')+`<path d="${line}" fill="${closed?g('pFill').value:'none'}" stroke="${g('pStroke').value}" stroke-width="4"/>`+p.map(([x,y])=>c(X(x),Y(y),5,'#f2ad62')).join('');
+  const s=document.createElementNS('http://www.w3.org/2000/svg','text'),has=closed&&p.length;
+  s.setAttribute('x',has?p.reduce((v,[x])=>v+X(x),0)/p.length:242);s.setAttribute('y',has?5+p.reduce((v,[,y])=>v+Y(y),0)/p.length:269);s.setAttribute('text-anchor','middle');s.setAttribute('fill',g('pInk').value);s.setAttribute('font-size','18');s.setAttribute('font-weight','bold');s.textContent=g('pLabel').value.trim();g('pCanvas').append(s);
+ }
+ const orient=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ const on=(a,b,c)=>orient(a,b,c)===0&&c.every((v,i)=>v>=Math.min(a[i],b[i])&&v<=Math.max(a[i],b[i]));
+ const cross=(a,b,c,d)=>on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b)||(Math.sign(orient(a,b,c))*Math.sign(orient(a,b,d))<0&&Math.sign(orient(c,d,a))*Math.sign(orient(c,d,b))<0);
+ const simple=()=>!p.some((a,i)=>p.some((c,j)=>j>i+1&&!(i===0&&j===p.length-1)&&cross(a,p[i+1],c,p[(j+1)%p.length])));
+ g('pAdd').onclick=()=>{const x=g('pX').valueAsNumber,y=g('pY').valueAsNumber;if(closed||!Number.isInteger(x)||!Number.isInteger(y)||x<1||x>8||y<1||y>6||p.some(v=>v[0]===x&&v[1]===y)||p.length>=8){out.textContent='Выбери новую точку внутри сетки (до 8 узлов); чтобы изменить замкнутый путь, отмени последний узел.';return}p.push([x,y]);draw();out.textContent='Узлов: '+p.length+'.';};
+ g('pUndo').onclick=()=>{closed=false;p.pop();draw();out.textContent='Узлов: '+p.length+'.';};
+ g('pClose').onclick=()=>{if(!area()||!simple()){out.textContent='Нужно не меньше трёх узлов не на одной линии и без пересечения рёбер.';return}closed=true;draw();out.textContent='Контур замкнут.';};
+ g('pClear').onclick=()=>{closed=false;p=[];g('pLabel').value='';g('pX').value=2;g('pY').value=2;g('pFill').selectedIndex=0;g('pStroke').selectedIndex=0;g('pInk').selectedIndex=0;draw();out.textContent='Редактор очищен.';};
+ ['pFill','pStroke','pLabel','pInk'].forEach(k=>g(k).oninput=()=>{draw();out.textContent='Знак изменён. Проверь его снова.';});
+ g('pCheck').onclick=()=>{const fill=g('pFill').value, ink=g('pInk').value;const fails=[!closed?'замкни контур':'',fill==='none'?'выбери заливку':'',!g('pLabel').value.trim()?'добавь подпись':'',(fill==='#143b60')!==(ink==='#ffffff')?'повысь контраст подписи':''].filter(Boolean);out.textContent=fails.length?'Пока не всё: '+fails.join('; ')+'.':'Знак готов: замкнутый контур, заливка, контрастная подпись. Проверь положение текста на рисунке.';};draw();
+};
+})();
