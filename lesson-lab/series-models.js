@@ -1049,3 +1049,56 @@ M.ballSphereSection11=h=>miniModel(h,[['bsR','Радиус R, см',5,1,18],['bs
  return {view:'0 0 524 224',svg:left+right,text:info};
 });
 })();
+
+(()=>{
+const M=globalThis.SERIES_MODELS;
+const text=(x,y,v,n=16)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#16374e" font-size="${n}">${v}</text>`;
+const line=(x,y,a,b,s='#57718a',w=2)=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${s}" stroke-width="${w}"/>`;
+const circle=(x,y,r,f,s='#2a6584')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+const rect=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${f}" stroke="#476884" stroke-width="2"/>`;
+const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3,useGrouping:false});
+const ratS=(n,d)=>ratText(rat(BigInt(n),BigInt(d)));
+M.subset5=h=>{
+ h.innerHTML='<p>Отметь, в какое множество входит каждое число.</p><table style="width:100%;text-align:center"><thead><tr><th>Число</th><th>A</th><th>B</th></tr></thead><tbody>'+[1,2,3,4,5].map(n=>`<tr><th scope="row">${n}</th>${['A','B'].map(k=>`<td><label style="min-height:44px;display:grid;place-items:center"><input type="checkbox" aria-label="${n} входит в ${k}" data-set="${k}" value="${n}"></label></td>`).join('')}</tr>`).join('')+'</tbody></table><div class="row"><button id="sbCheck" type="button">Проверить включение</button><button id="sbReset" type="button">Снять отметки</button></div><p id="modelOut" class="clue status" role="status"></p>';
+ const get=s=>[...h.querySelectorAll('[data-set='+s+']:checked')].map(n=>+n.value);
+ const out=h.querySelector('#modelOut'),setStr=a=>a.length?'{'+a.join(', ')+'}':'∅';
+ function update(){const a=get('A'),b=get('B'),w=a.find(x=>!b.includes(x)),v=b.find(x=>!a.includes(x));out.textContent=`A=${setStr(a)}, B=${setStr(b)}. `+(w!==undefined?`A не подмножество B: число ${w} есть в A, но его нет в B.`:v===undefined?'Множества равны: каждое является подмножеством другого.':`A ⊆ B строго: число ${v} есть в B, но его нет в A.`);const shared=a.filter(x=>b.includes(x));out.textContent+=shared.length?' Общие элементы: '+shared.join(', ')+'.':' Общих элементов нет.';}
+ h.querySelectorAll('[data-set]').forEach(x=>x.onchange=()=>{out.textContent='Отметки изменились. Сверь каждую строку, затем проверь включение.'});
+ h.querySelector('#sbCheck').onclick=update;h.querySelector('#sbReset').onclick=()=>{h.querySelectorAll('[data-set]').forEach(x=>x.checked=false);update()};update();
+};
+M.projectDefense6=h=>miniModel(h,[['pdClaim','Тезис проекта',0,0,2,['12 мая проверили 18 карточек','Число карточек выросло','Два независимых замера дали 18']],['pdRecord','Журнал «12 мая: проверили 18»',1,0,1,['Не показывать','Приложить']],['pdCopy','Заметка, перепечатавшая журнал',1,0,1,['Не показывать','Приложить']],['pdSame','Независимый замер 12 мая: 18',0,0,1,['Не показывать','Приложить']],['pdLater','Сопоставимый замер 19 мая: 21',0,0,1,['Не показывать','Приложить']]],(cl,j,p,m,k)=>{
+ const sources=[['Журнал: 18',j],['Пересказ: 18',p],['2-й замер: 18',m],['19 мая: 21',k]], count=(j||p?1:0)+m;
+ const ok=cl===0?j||m:cl===1?(j||m)&&k:j&&m;
+ return {view:'0 0 530 202',svg:sources.map(([label,on],i)=>rect(12+i*129,38,117,49,on?'#dcf6e7':'#edf0f3')+text(70+i*129,68,on?label:'Не приложено',13)).join('')+(j&&p?line(70,94,199,94,'#a75028',3)+text(136,117,'Один первичный источник',12):'')+text(267,155,`Независимых источников о 12 мая: ${count}`),text:(ok?'Тезис подкреплён приложенными материалами.':cl===1?'Для динамики нужны проверяемые сопоставимые замеры за две даты.':cl===2?'Пересказ не заменяет второй независимый измерительный протокол.':'Для этого вывода приложи первичное измерение за 12 мая.')+` Свидетельств с первичной основой за 12 мая: ${count}.`};
+});
+M.absOutside6=h=>miniModel(h,[['aboA','Радиус a',2,-8,8],['aboC','Условие',0,0,1,['Строго больше','Больше или равно']],['aboX','Пробная точка x',-2,-12,12]],(a,s,x)=>{
+ const X=x=>262+17*x, left=35,right=490,y=87,clr='#125e4b',valid=s?Math.abs(x)>=a:Math.abs(x)>a;
+ const full=a<0||a===0&&s,rr=full?'ℝ':a===0?'(−∞; 0) ∪ (0; +∞)':`(−∞; −${a}${s?']':')'} ∪ ${s?'[':'('}${a}; +∞)`;
+ const dot=k=>circle(X(k),y,5,s?clr:'white',clr);
+ return {view:'0 0 524 167',svg:line(left,y,right,y)+ (full?line(left,y,right,y,clr,5):line(left,y,X(-a),y,clr,5)+line(X(a),y,right,y,clr,5)+dot(-a)+dot(a))+text(X(0),114,0)+(a>0?text(X(-a),114,-a)+text(X(a),114,a):'')+line(X(x),41,X(x),74,'#9b511c',4)+text(X(x),30,`x=${x}`),text:`Решение: ${rr}. |${x}|=${Math.abs(x)}; точка ${valid?'подходит':'не подходит'}.`};
+});
+M.meetEquation7=h=>miniModel(h,[['meD','Длина маршрута, км',45,1,120],['meA','Скорость первого, км/ч',12,0,30],['meB','Скорость второго, км/ч',6,0,30],['meT','Время кадра в десятых часа',10,0,30]],(d,a,b,s)=>{
+ const v=a+b, below=v===0||s*v<=10*d, t=v>0?Math.min(s/10,d/v):s/10, x=40+425*a*t/d, y=465-425*b*t/d;
+ const txt=v?`t встречи = ${ratS(d,v)} ч, первый проедет ${ratS(a*d,v)} км.`:'Встречи нет: оба стоят в разных пунктах.';
+ return {view:'0 0 505 180',svg:line(40,92,465,92)+line(40,92,x,92,'#126087',6)+line(y,92,465,92,'#a55523',6)+circle(x,83,7,'#126087')+circle(y,101,7,'#a55523')+text(46,129,'A')+text(459,129,'B')+text(251,45,`До встречи ещё ${fmt(Math.max(d-v*t,0))} км`)+text(251,162,`Уравнение встречи: ${a}t + ${b}t = ${d}`),text:(below?`Кадр: t=${fmt(t)} ч. `:'Кадр остановлен в точке встречи. ')+txt};
+});
+M.perpParallel7=h=>miniModel(h,[['ppA','Угол прямой a, °',90,20,159],['ppB','Угол прямой b, °',90,20,159],['ppD','Сдвиг основания b',4,-6,6]],(a,b,d)=>{
+ const Y=116,x=220,X=x+28*d, same=a===b;
+ const make=(u,x,s,w)=>{const k=Math.PI*u/180,dx=300*Math.cos(k),dy=300*Math.sin(k);return line(x-dx,Y+dy,x+dx,Y-dy,s,w)};
+ return {view:'0 0 500 225',svg:'<defs><clipPath id="ppClip"><rect x="22" y="19" width="455" height="175"/></clipPath></defs>'+line(24,Y,475,Y)+text(469,Y+21,'l')+`<g clip-path="url(#ppClip)">${make(a,x,'#146184',5)}${make(b,X,'#a95119',same&&!d?2:4)}</g>`+text(250,211,`a: ${a}° · b: ${b}° · сдвиг ${d}`),text:same?(d?'Прямые параллельны: одинаковые направления, разные основания.':'Прямые совпадают: направление и точка одинаковы.'):'Прямые пересекаются: их направления различаются. Точка пересечения может быть за пределами рисунка.'};
+});
+M.expAntideriv11=h=>miniModel(h,[['eab','Основание',0,0,2,['2','3','e']],['eam','Множитель перед aˣ',0,0,2,['1','ln a','1 / ln a']],['eac','Вертикальный сдвиг C',0,-6,6]],(i,j,C)=>{
+ const a=[2,3,Math.E][i],lbl=['2','3','e'][i], log=Math.log(a),k=[1,log,1/log][j],same=i===2||j===2;
+ const X=x=>255+77*x, ymin=Math.min(-1,C-1), ymax=Math.max(3,k*a**2+C,log*k*a**2),Y=y=>191-(y-ymin)*159/(ymax-ymin);
+ const graph=(f,col)=>`<polyline points="${Array.from({length:101},(_,i)=>{const x=-2+i/25;return X(x)+','+Y(f(x));}).join(' ')}" stroke="${col}" stroke-width="3" fill="none"/>`;
+ return {view:'0 0 509 228',svg:line(58,Y(0),450,Y(0))+line(255,23,255,193)+graph(x=>k*a**x+C,'#176685')+graph(x=>k*log*a**x,'#a65221')+circle(255,Y(k+C),4,'#176685')+text(255,218,'Синий F(x) · оранжевый F′(x)',14),text:`Для a=${lbl}: F(0) ${Number.isInteger(k+C)?'=':'≈'} ${fmt(k+C)}. `+(same?'Производная F′(x) совпадает с aˣ.':'Производная F′(x) не совпадает с aˣ: множитель перед aˣ получился '+fmt(k*log)+'.')+' Сдвиг C меняет F(0), но не производную.'};
+});
+M.solidCross11=h=>miniModel(h,[['cxT','Тело',0,0,2,['Цилиндр','Конус','Шар']],['cxR','Радиус R, см',6,1,15],['cxH','Высота цилиндра или конуса H, см',12,2,30],['cxZ','Высота сечения z от нижней точки, см',6,-5,35]],(typ,R,H,z)=>{
+ const hp=typ===2?2*R:H,inside=z>=0&&z<=hp,x=152,Y=178,s=Math.min(126/hp,80/R),top=Y-hp*s,rr=typ===2?R*R-(z-R)**2:null;
+ const k=!inside?0:typ===0?R:typ===1?R*(H-z)/H:Math.sqrt(rr);
+ const shape=typ===0?rect(x-R*s,top,2*R*s,hp*s,'#d9ecf9'):typ===1?`<polygon points="${x},${top} ${x-R*s},${Y} ${x+R*s},${Y}" fill="#d9ecf9" stroke="#276382" stroke-width="2"/>`:circle(x,Y-R*s,R*s,'#d9ecf9');
+ const sideY=Math.max(16,Math.min(202,Y-z*s));
+ const info=!inside?'Сечения нет: плоскость вне тела.':k===0?'Точка: плоскость касается тела на границе.':`Круг. Радиус: ${typ===1?ratS(R*(H-z),H):typ===2&&!Number.isInteger(k)?'√'+rr:k} см.`;
+ return {view:'0 0 520 236',svg:shape+line(40,sideY,264,sideY,'#a85222',2)+(inside?line(x-k*s,sideY,x+k*s,sideY,'#075b46',5):'')+text(151,221,'Вид сбоку')+(!inside?text(377,117,'∅',29):circle(377,110,k?Math.max(k*s,1):3,k?'#c6e9d7':'#276382'))+text(377,221,'В плоскости сечения'),text:`Полная высота: ${hp} см. ${info}`};
+});
+})();
