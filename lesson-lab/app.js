@@ -44,7 +44,7 @@ function searchIndex(rows,lessons){
  }));
  const labs=Object.entries({...labMeta,...extra}).filter(([k])=>Object.hasOwn(lessons,k)).map(([k,[s,g,q,refs]])=>{
   const d=lessons[k],pair=d.legacy?originals.find(r=>r.u===d.legacy):null;
-  return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,nums:pair?[pair.n]:refs,refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
+  return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,nums:pair?[pair.n]:refs,ktpNums:(d.ktpNumbers||[]).filter(n=>Number.isSafeInteger(n)&&n>0),refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
  });
  return {all:[...labs,...originals],byId:new Map([...labs,...originals].map(r=>[r.id,r]))};
 }
@@ -55,7 +55,7 @@ function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new S
  for(const m of [typedGrade,typedQuarter])if(m)input=input.replace(m[0],' ');
  const words=input.replace(/[№,;]+/g,' ').split(/\s+/).filter(Boolean);
  const hasWord=(r,w)=>{
-  if(/^\d+$/.test(w))return r.nums.includes(+w);
+  if(/^\d+$/.test(w))return r.nums.includes(+w)||(r.ktpNums||[]).includes(+w);
   if(/^\d+(?:\.\d+)+$/.test(w))return (r.o?.match(/\d+(?:\.\d+)+/g)||[]).includes(w);
   if(/^сло(?:и|ев|ями|ям|е|я)$/.test(w))return /(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/.test(norm(r.t));
   const hay=norm([r.t,r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
@@ -115,7 +115,7 @@ if(typeof document!=='undefined'){
   const {legacy,offline,groups}=findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,only,favorites});
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
   $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
-   const r=group[0],label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(r.n?' · № '+r.n:r.refs?.length?' · КТП: № '+r.refs.join(', '):'');
+   const r=group[0],label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(r.n?' · № '+r.n:(r.ktpNums?.length||r.refs?.length)?' · КТП: № '+(r.ktpNums?.length?r.ktpNums:r.refs).join(', '):'');
    return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3><p class="muted">'+safe(label)+'</p><p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
     const name=v.offline?'Открыть автономный урок':group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
     const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
@@ -271,7 +271,7 @@ if(typeof document!=='undefined'){
    '<p>'+mathText(d.home)+'</p><details><summary>Резервное задание</summary><p>'+mathText(d.reserve)+'</p></details>'
   ];
   lesson.innerHTML='<header class="hero"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>'+safe(d.goal)+'</p></header><nav class="row" aria-label="Режим урока"><button id="board" type="button" aria-pressed="false">На доску</button><button id="print" type="button">Печать А4</button><button id="resetLesson" type="button">Сбросить урок</button><button id="pickToday" type="button">Выбрать на сегодня</button><a class="button" href="'+safe(urlFor(d.legacy))+'">Прежний урок</a><a class="button" href="?" data-catalog>К поиску</a></nav><p id="chosen" class="status" role="status"></p><div class="steps"><div class="stepper row"><div class="row" aria-label="Управление этапом"><button id="prevStep" type="button">← Назад</button><button id="nextStep" type="button">Дальше →</button><span id="stepPosition" role="status"></span></div><div class="row" aria-label="Таймер этапа"><span class="time" id="clock"></span><button id="timeToggle" type="button">Старт</button><button id="resetTimer" type="button">Сброс таймера</button><span id="clockchange" role="status"></span></div></div><label for="stepChoice">Этап занятия</label><select id="stepChoice">'+plan.map(([x,m],i)=>'<option value="'+i+'">'+(i+1)+'. '+x+' · '+m+' мин</option>').join('')+'</select></div>'+chunks.map((h,i)=>'<section class="stage" id="stage'+i+'" tabindex="-1" '+(i?'hidden':'')+'><p class="kicker">'+safe(d.label)+'</p><h2>'+plan[i][0]+'</h2>'+h+'</section>').join('');
-  pack.innerHTML=paper(k,d);lesson.querySelector('[data-catalog]').href=catalogURL();boardView(false);
+  addLessonShortcuts(d);pack.innerHTML=paper(k,d);lesson.querySelector('[data-catalog]').href=catalogURL();boardView(false);
   $('prevStep').onclick=()=>showStep(step-1);$('nextStep').onclick=()=>showStep(step+1);$('stepChoice').onchange=e=>showStep(Number(e.target.value));
   $('board').onclick=()=>boardView(!board);$('print').onclick=()=>window.print();$('resetLesson').onclick=()=>{const wasBoard=board;displayLesson(k);boardView(wasBoard);showStep(0);};
   $('pickToday').onclick=()=>report($('chosen'),put('today',{t:d.title,lab:k})?'Выбран на сегодня в этом браузере.':'Браузер запретил локальное сохранение.');
@@ -298,7 +298,7 @@ if(typeof document!=='undefined'){
   ];
   lesson.innerHTML='<header class="hero"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1>'+p(d.goal)+'</header><nav class="row" aria-label="Режим урока"><button id="board" aria-pressed="false" type="button">На доску</button><button id="print" type="button">Печать А4</button><button id="resetLesson" type="button">Сбросить урок</button><button id="pickToday" type="button">Выбрать на сегодня</button><a class="button" href="?" data-catalog>К поиску</a></nav><p id="chosen" class="status" role="status"></p><div class="steps"><div class="stepper row"><div class="row"><button id="prevStep" type="button">← Назад</button><button id="nextStep" type="button">Дальше →</button><span id="stepPosition" role="status"></span></div><div class="row"><span id="clock" class="time"></span><button id="timeToggle" type="button">Старт</button><button id="resetTimer" type="button">Сброс таймера</button><span id="clockchange" role="status"></span></div></div><label for="stepChoice">Этап занятия</label><select id="stepChoice">'+plan.map(([x,m],i)=>'<option value="'+i+'">'+(i+1)+'. '+x+' · '+m+' мин</option>').join('')+'</select></div>'+chunks.map((h,i)=>'<section class="stage" id="stage'+i+'" tabindex="-1" '+(i?'hidden':'')+'><p class="kicker">'+safe(d.label)+'</p><h2>'+plan[i][0]+'</h2>'+h+'</section>').join('');
   const line='<div class="answerlines"></div>', short='<div class="answerlines smallline"></div>';
-  function printPack(){const cut=d.cut==='emblem'?'<article class="sheet"><h2>Детали для вырезания</h2><p>Вырежи по внешним контурам. Можешь использовать не все детали, добавить свои и раскрасить.</p><svg viewBox="0 0 600 325" role="img" aria-label="Шесть простых вырезных фигур"><g fill="white" stroke="#20354a" stroke-width="3"><circle cx="87" cy="76" r="48"/><rect x="175" y="30" width="152" height="95" rx="8"/><polygon points="433,26 501,126 365,126"/><polygon points="87,173 149,233 87,293 25,233"/><circle cx="254" cy="235" r="42"/><rect x="365" y="183" width="143" height="98" rx="20"/></g></svg><h2>Моя эмблема</h2><div style="height:80mm;border:1px dashed"></div><p>Порядок снизу вверх: __________________________________</p></article>':'';pack.innerHTML='<article class="sheet"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>Имя _______________________   Дата ___________</p><h2>Разминка</h2>'+p(d.warm)+short+'<h2>Исследование на бумаге</h2>'+p(d.paper||d.inquiry)+line+'<h2>Разбор</h2>'+p(d.example)+line+'<h2>Найди ошибку</h2>'+p(d.mistake)+line+'</article><article class="sheet"><h2>Практика · База → Связь → Вызов</h2><ol>'+taskset.map(([l,id,prompt])=>'<li><b>'+safe(id)+'</b> '+mathText(prompt)+' ____</li>').join('')+'</ol>'+line+'<h2>Выходной билет</h2>'+p(d.ticket[0])+line+'<h2>Домашнее задание</h2>'+p(d.home)+'</article>'+cut}printPack();
+  function printPack(){const cut=d.cut==='emblem'?'<article class="sheet"><h2>Детали для вырезания</h2><p>Вырежи по внешним контурам. Можешь использовать не все детали, добавить свои и раскрасить.</p><svg viewBox="0 0 600 325" role="img" aria-label="Шесть простых вырезных фигур"><g fill="white" stroke="#20354a" stroke-width="3"><circle cx="87" cy="76" r="48"/><rect x="175" y="30" width="152" height="95" rx="8"/><polygon points="433,26 501,126 365,126"/><polygon points="87,173 149,233 87,293 25,233"/><circle cx="254" cy="235" r="42"/><rect x="365" y="183" width="143" height="98" rx="20"/></g></svg><h2>Моя эмблема</h2><div style="height:80mm;border:1px dashed"></div><p>Порядок снизу вверх: __________________________________</p></article>':'';pack.innerHTML='<article class="sheet"><p class="kicker">'+safe(d.label)+'</p><h1>'+safe(d.title)+'</h1><p>Имя _______________________   Дата ___________</p><h2>Разминка</h2>'+p(d.warm)+short+'<h2>Исследование на бумаге</h2>'+p(d.paper||d.inquiry)+line+'<h2>Разбор</h2>'+p(d.example)+line+'<h2>Найди ошибку</h2>'+p(d.mistake)+line+'</article><article class="sheet"><h2>Практика · База → Связь → Вызов</h2><ol>'+taskset.map(([l,id,prompt])=>'<li><b>'+safe(id)+'</b> '+mathText(prompt)+' ____</li>').join('')+'</ol>'+line+'<h2>Выходной билет</h2>'+p(d.ticket[0])+line+'<h2>Домашнее задание</h2>'+p(d.home)+'</article>'+cut}printPack();addLessonShortcuts(d);
   lesson.querySelector('[data-catalog]').href=catalogURL();boardView(false);$('prevStep').onclick=()=>showStep(step-1);$('nextStep').onclick=()=>showStep(step+1);$('stepChoice').onchange=e=>showStep(Number(e.target.value));
   $('board').onclick=()=>boardView(!board);$('print').onclick=()=>window.print();
   $('resetLesson').onclick=()=>{const b=board;displayLesson(k);boardView(b);showStep(0)};
@@ -311,6 +311,15 @@ if(typeof document!=='undefined'){
   }));}wireAnswers();
   if(d.alt)$('taskVariant').onchange=e=>{taskset=e.target.value==='alt'?d.alt:d.tasks;$('seriesTaskList').innerHTML=taskset.map(studentTask).join('');$('taskLevel').onchange({target:$('taskLevel')});wireAnswers();printPack()};
   globalThis.SERIES_MODELS[d.model]($('seriesModel'),d);initTimer();showStep(0,false);
+ }
+ function addLessonShortcuts(d){
+  const nav=lesson.querySelector('nav[aria-label="Режим урока"]');
+  const jump=document.createElement('button'); jump.type='button'; jump.textContent='К практике';
+  jump.onclick=()=>showStep(3);nav.insertBefore(jump,nav.firstChild);
+  if (/ · 5 класс · /.test(d.label)){
+   const a=document.createElement('a');a.className='button';a.href=urlFor('grade-5-luo/');
+   a.textContent='Адаптированный курс (онлайн)';nav.appendChild(a);
+  }
  }
  function route(k){
   const target=k?lessonURL(k):catalogURL();

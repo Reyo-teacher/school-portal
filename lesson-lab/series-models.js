@@ -360,3 +360,46 @@ globalThis.SERIES_MODELS.input6=function(host){
  function update(){const s=e('inRaw').value;e('inText').textContent='text + text: '+JSON.stringify(s+s);e('inNum').textContent=/^[+-]?[0-9]+$/.test(s.trim())?'int(text) + 1: '+(BigInt(s.trim())+1n):'ValueError: в учебной модели нужна целочисленная запись.'}
  e('inRun').onclick=update;e('inRaw').onkeydown=h=>{if(h.key==='Enter')update()};e('inRaw').oninput=()=>{e('inText').textContent='Ввод изменился.';e('inNum').textContent=''};update();
 };
+
+globalThis.SERIES_MODELS.work5=host=>miniModel(host,[['workA','Первый, часов на весь стенд',4,2,12],['workB','Второй, часов на весь стенд',6,2,12],['workT','Работали вместе, часов',2,0,8]],(a,b,t)=>{
+ const g=(a,b)=>b?g(b,a%b):a, frac=(n,d)=>d/g(n,d)===1?String(n/d):n/g(n,d)+'/'+(d/g(n,d));
+ const qa=t/a,qb=t/b,w1=420*Math.min(1,qa),w2=420*Math.max(0,Math.min(1-qa,qb));
+ const svg='<text x="20" y="28">Один целый стенд</text><rect x="20" y="44" width="420" height="52" rx="7" fill="#e8eff4" stroke="#334c5d"/><rect x="20" y="45" width="'+w1+'" height="50" fill="#87c9ea"/><rect x="'+(20+w1)+'" y="45" width="'+w2+'" height="50" fill="#f7ba6d"/><text x="20" y="122">Синий — первый; оранжевый — второй.</text>';
+ return {view:'0 0 468 145',svg,label:'Полоска выполненной работы, не больше одного стенда.',text:'За час: '+frac(a+b,a*b)+' стенда. Вместе закончат за '+frac(a*b,a+b)+' ч. '+(t*(a+b)>=a*b?'К указанному сроку стенд готов.':'Выполнено '+frac(t*(a+b),a*b)+' стенда; осталось '+frac(a*b-t*(a+b),a*b)+'.')};
+});
+globalThis.SERIES_MODELS.expand6=host=>miniModel(host,[['expK','Внешний множитель k',-3,-5,5],['expB','Число b в x + b',-4,-5,5],['expX','Значение x',2,-8,8]],(k,b,x)=>{
+ const svg='<rect x="160" y="6" width="134" height="50" rx="7" fill="#c6e8f1"/><text x="227" y="37" text-anchor="middle">'+k+'(x + ('+b+'))</text><path d="M215 56L105 90 M240 56L350 90" stroke="#36566a" stroke-width="2"/><rect x="20" y="90" width="175" height="40" rx="8" fill="#ace5d5"/><rect x="262" y="90" width="175" height="40" rx="8" fill="#ffe0a8"/><text x="105" y="116" text-anchor="middle">'+k+' × x</text><text x="349" y="116" text-anchor="middle">'+k+' × ('+b+')</text>';
+ return {view:'0 0 460 145',svg,label:'Множитель действует на два слагаемых.',text:'Коэффициент при x: '+k+'; свободный член: '+k*b+'. При x='+x+' обе записи равны '+k*(x+b)+'.'};
+});
+globalThis.SERIES_MODELS.escapes6=host=>{
+ const samples=[
+  {code:String.raw`print("Кот\nДом")`,value:'Кот\nДом',why:'\\n — один перевод строки, а не две видимые буквы.'},
+  {code:String.raw`print("A\\nB")`,value:'A\\nB',why:'\\\\ записывает одну видимую обратную косую черту; следующее n — обычная буква.'},
+  {code:String.raw`print("Он сказал: \"Да\"")`,value:'Он сказал: "Да"',why:'Обратная косая перед кавычкой делает её частью строки, а не её концом.'},
+ ];
+ host.innerHTML='<p>Пошаговый показ трёх готовых строк. Это не среда запуска произвольного Python.</p><label>Сценарий <select id="escapeExample"><option value="0">Перенос строки</option><option value="1">Видимая косая черта</option><option value="2">Кавычки в тексте</option></select></label><pre id="escapeCode"></pre><p><button type="button" id="escapeRun">Показать вывод</button></p><pre id="escapeOutput" aria-live="polite"></pre><p id="escapeWhy" class="clue"></p>';
+ const $=s=>host.querySelector('#'+s);
+ const choose=()=>{const c=samples[+$('escapeExample').value];$('escapeCode').textContent=c.code;$('escapeOutput').textContent='';$('escapeWhy').textContent='Сначала предскажи, что появится на экране.';};
+ $('escapeExample').onchange=choose;$('escapeRun').onclick=()=>{const c=samples[+$('escapeExample').value];$('escapeOutput').textContent=c.value;$('escapeWhy').textContent=c.why;};choose();
+};
+globalThis.SERIES_MODELS.sumSquare7=host=>miniModel(host,[['sqA','Сторона a',4,1,9],['sqB','Сторона b',2,1,9]],(a,b)=>{
+ const u=170/(a+b),x=a*u,y=b*u;
+ const boxes=[[12,10,x,x,'#a4dcf1',a*a],[12+x,10,y,x,'#f8cd80',a*b],[12,10+x,x,y,'#f8cd80',a*b],[12+x,10+x,y,y,'#9ddbc4',b*b]];
+ const svg=boxes.map(([x,y,w,h,c,t])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" stroke="#33505e"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" font-size="13">'+t+'</text>').join('')+'<text x="205" y="56">Два прямоугольника</text><text x="205" y="82">площади a·b</text>';
+ return {view:'0 0 380 195',svg,label:'Квадрат разделён на два квадрата и два прямоугольника.',text:'('+a+'+'+b+')² = '+a*a+' + '+(2*a*b)+' + '+b*b+' = '+(a+b)**2+'.'};
+});
+globalThis.SERIES_MODELS.parallel7=host=>miniModel(host,[['parA','Первый соответствующий угол, °',65,35,145],['parB','Второй соответствующий угол, °',75,35,145]],(a,b)=>{
+ const at=(ang,y,c)=>{const r=ang*Math.PI/180,dx=Math.sin(r)*120,dy=Math.cos(r)*120;return '<path d="M'+(180-dx)+' '+(y+dy)+' L'+(180+dx)+' '+(y-dy)+'" stroke="'+c+'" stroke-width="4"/><circle cx="180" cy="'+y+'" r="5" fill="'+c+'"/><text x="205" y="'+(y-13)+'">'+ang+'°</text>'};
+ return {view:'0 0 360 330',svg:'<line x1="180" x2="180" y1="16" y2="314" stroke="#465e6e" stroke-width="3"/>'+at(a,93,'#08746c')+at(b,230,'#986021'),label:'Две прямые пересечены вертикальной секущей.',text:a===b?'Углы равны: по признаку прямые параллельны.':'Углы различаются на '+Math.abs(a-b)+'°: прямые не параллельны.'};
+});
+globalThis.SERIES_MODELS.conj11=host=>miniModel(host,[['cjR','Re z',-3,-8,8],['cjI','Im z',4,-8,8]],(x,y)=>{
+ const px=230+21*x, py=202-21*y, qy=202+21*y;
+ const dot=(p,c)=>'<circle cx="'+px+'" cy="'+p+'" r="6" fill="'+c+'"/>';
+ const svg='<path d="M30 202H430 M230 20V384" fill="none" stroke="#415e73" stroke-width="2"/><text x="431" y="207">Re</text><text x="235" y="24">Im</text><path d="M'+px+' '+py+'V'+qy+'" stroke="#557a92" stroke-dasharray="4 4"/>'+dot(py,'#126b8f')+dot(qy,y?'#a94712':'#126b8f');
+ return {view:'0 0 465 399',svg,label:'Точки сопряжены симметрично относительно действительной оси.',text:'z: ('+x+'; '+y+'), сопряжённое: ('+x+'; '+(-y)+'). Произведение: '+(x*x+y*y)+'.'+(!y?' Точки совпали.':'')};
+});
+globalThis.SERIES_MODELS.cylSection11=host=>miniModel(host,[['csR','Радиус r',3,1,10],['csH','Высота h',8,1,20]],(r,h)=>{
+ const k=Math.min(250/(2*r),145/h),w=2*r*k,b=h*k,d2=4*r*r+h*h,d=Math.sqrt(d2);
+ const svg='<g transform="translate(28,28)"><rect width="'+w+'" height="'+b+'" fill="#cceaf5" stroke="#2a4e65" stroke-width="2"/><path d="M0 '+b+'L'+w+' 0" stroke="#9b4427" stroke-width="3"/><text x="'+(w/2)+'" y="'+(b+23)+'" text-anchor="middle">2r = '+2*r+'</text><text x="'+(w+12)+'" y="'+(b/2+4)+'">h = '+h+'</text></g>';
+ return {view:'0 0 360 215',svg,label:'Осевое сечение цилиндра с диагональю.',text:'Катеты: '+2*r+' и '+h+'. Диагональ = '+(Number.isInteger(d)?d:'√'+d2+' ≈ '+new Intl.NumberFormat('ru',{maximumFractionDigits:2}).format(d))+'.'};
+});
