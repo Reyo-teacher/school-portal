@@ -1013,7 +1013,7 @@ globalThis.SERIES_MODELS.infographic6=host=>{
   const s=shapes[active], ordered=[...shapes].sort((a,b)=>a.x-b.x),gaps=ordered.slice(1).map((z,i)=>z.x-ordered[i].x-ordered[i].w);
   const aligned=shapes.every(z=>z.y===shapes[0].y),equal=gaps.every(z=>z>=0&&z===gaps[0]);
   status.textContent=(note?note+' ':'')+`Фигура ${name(active)}: столбец ${s.x+1}, строка ${s.y+1}. `+
-   (aligned?'Верхние края выровнены. ':'Верхние края не выровнены. ')+(equal?'Интервалы равны ('+gaps[0]+'). ':'Интервалы не равны. ')+(op==='0'?'':`Результат: ${n} клеток сетки.`);
+   (aligned?'Верхние края выровнены. ':'Верхние края не выровнены. ')+(equal?'Интервалы равны ('+gaps[0]+'). ':'Интервалы не равны. ')+(op==='0'?'':`Клеток, чьи центры попали в результат: ${n}.${op==='i'&&n===0?' Небольшое перекрытие может не захватить ни одного центра.':''}`);
  }
  function move(x,y){const s=shapes[active];s.x=clamp(Math.round(x),0,W-s.w);s.y=clamp(Math.round(y),0,H-s.h);render();}
  function add(kind){if(shapes.length>=5){render('На поле помещается максимум пять фигур.');return;}shapes.push({x:18,y:8,w:4,h:4,kind});active=shapes.length-1;selectOptions();render();}
