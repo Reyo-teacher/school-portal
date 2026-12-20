@@ -3485,3 +3485,98 @@ M.chartRead82=h=>{
  e('rdCase').onchange=reset;e('rdCheck').onclick=check;e('rdAns').oninput=()=>say('Ответ изменён. Снова прочитай данные.');e('rdAns').onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>id=>h.querySelector('#'+id),S=(id,n,a)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+a.map(s=>'<option>'+safe(s)+'</option>').join('')+'</select></label>',F=(i,n)=>'<label>'+safe(n)+'<input id="'+i+'" inputmode="text" maxlength="22"></label>';
+const A=(e,i,x)=>eq(parse(e(i).value),parse(x));
+function say(e,s,v){const p=e('modelOut');p.textContent=s;if(v===undefined)delete p.dataset.ok;else p.dataset.ok=v;}
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#25445b" font-size="15">${safe(t)}</text>`;
+const opts=['2 × 3','2 × 4','3 × 4'];
+M.netCube83=h=>{
+ const e=E(h);h.innerHTML=S('ncMode','Часть урока',['Куб: создай развёртку','Параллелепипед 2×3×4: построй прямоугольники'])+'<div id="ncTask"></div><div id="ncPlot"></div><p class="status" id="modelOut" role="status"></p>';
+ const key=(x,y)=>x+','+y,neg=a=>a.map(x=>-x),pts=new Set(),nb=[[1,0],[-1,0],[0,1],[0,-1]];
+ const color=['#6bb4af','#e9ad64','#84abd4','#b195ce','#e4aaa2','#aad397'];
+ const sample=['2,0','1,1','2,1','3,1','2,2','2,3'];
+ const grid=()=>Array.from({length:25},(_,j)=>key(j%5,Math.floor(j/5))).map(s=>{const [x,y]=s.split(',').map(Number);return '<button type="button" class="ncCell" data-s="'+s+'" aria-label="Строка '+(y+1)+', столбец '+(x+1)+'" aria-pressed="false" style="padding:0;min-width:0;width:100%;aspect-ratio:1"></button>';}).join('');
+ function cubeReset(){
+  pts.clear();e('ncPlot').replaceChildren();
+  e('ncTask').innerHTML='<p>Отметь шесть клеток, из которых можно сложить куб. Соединение идёт по стороне, не по углу.</p><div id="ncGrid" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:305px;gap:2px">'+grid()+'</div><div class="row"><button id="ncVerify" type="button">Проверить складывание</button><button id="ncSample" type="button">Показать образец, не засчитывая</button></div>';
+  const button=s=>e('ncGrid').querySelector('[data-s="'+s+'"]'),draw=()=>e('ncGrid').querySelectorAll('button').forEach(b=>{const w=pts.has(b.dataset.s);b.setAttribute('aria-pressed',String(w));b.style.background=w?'#087b72':'white';b.style.color=w?'white':'';b.textContent=w?'✓':'';});
+  e('ncGrid').onclick=ev=>{const b=ev.target.closest('button[data-s]');if(!b)return;const s=b.dataset.s;if(pts.has(s))pts.delete(s);else if(pts.size<6)pts.add(s);else{say(e,'Уже шесть квадратов. Сними один, прежде чем поставить другой.',false);return;}draw();e('ncPlot').replaceChildren();say(e,'Выбрано '+pts.size+' из 6 квадратов.');};
+  function test(){
+   if(pts.size!==6){say(e,'Нужно ровно шесть квадратов — по одной грани куба.',false);return;}
+   const first=[...pts][0],map=new Map([[first,[[1,0,0],[0,1,0],[0,0,1]]]]),q=[first];
+   while(q.length){
+    const a=q.shift(),[x,y]=a.split(',').map(Number),[u,v,n]=map.get(a),d=[[neg(n),v,u],[n,v,neg(u)],[u,neg(n),v],[u,n,neg(v)]];
+    for(const [i,[dx,dy]] of nb.entries()){
+     const b=key(x+dx,y+dy);if(!pts.has(b))continue;
+     if(!map.has(b)){map.set(b,d[i]);q.push(b);}
+     else if(String(map.get(b))!==String(d[i])){say(e,'Есть замкнутый обход: часть квадратов не согнётся в согласованные грани.',false);return;}
+    }
+   }
+   if(map.size!==6){say(e,'Все квадраты должны быть соединены сторонами, а не углами.',false);return;}
+   const norm=[...map.values()].map(x=>String(x[2]));
+   if(new Set(norm).size!==6){say(e,'Два квадрата при сгибании окажутся на одной грани. Переставь один из выступов.',false);return;}
+   [...map.keys()].forEach((p,i)=>button(p).style.background=color[i]);
+   e('ncPlot').innerHTML='<p>Шесть цветов обозначают шесть разных граней после поворотов на 90°.</p>';
+   say(e,'Верно: получилась развёртка куба. Все шесть граней различны и не перекрываются.',true);
+  }
+  e('ncVerify').onclick=test;e('ncSample').onclick=()=>{pts.clear();for(const s of sample)pts.add(s);draw();e('ncPlot').replaceChildren();say(e,'Это один образец. Сделай свою развёртку или объясни, где будут противоположные грани.');};
+  draw();say(e,'Сначала предскажи, какие квадраты могут перекрыться после сгиба.');
+ }
+ function rectReset(){
+  e('ncPlot').replaceChildren();e('ncTask').innerHTML='<p>Заданы длины рёбер 2, 3 и 4. Выбери размеры трёх пар противоположных граней: потом по ним построится плоская развёртка.</p><div class="frac-form">'+S('nrF','Передняя и задняя: ширина 4, высота 3',opts)+S('nrS','Левая и правая: глубина 2, высота 3',opts)+S('nrT','Верхняя и нижняя: глубина 2, ширина 4',opts)+'</div><button id="nrMake" type="button">Построить и проверить рёбра</button>';
+  for(const k of ['nrF','nrS','nrT'])e(k).oninput=()=>{e('ncPlot').replaceChildren();say(e,'Размеры изменены. Перепроверь четыре боковые грани и две крайние.');};
+  e('nrMake').onclick=()=>{
+   if([e('nrF').value,e('nrS').value,e('nrT').value].join(';')!==['3 × 4','2 × 3','2 × 4'].join(';')){say(e,'Каждую грань задают два её ребра. Смежные грани должны совпадать по линии сгиба.',false);return;}
+   const xy=[[18,78,2,3],[66,78,4,3],[162,78,2,3],[210,78,4,3],[66,30,4,2],[66,150,4,2]];
+   e('ncPlot').innerHTML=`<div class="svgframe"><svg viewBox="0 0 340 222" role="img" aria-label="Развёртка прямоугольного параллелепипеда 2 на 3 на 4.">`+xy.map((a,i)=>`<rect x="${a[0]}" y="${a[1]}" width="${24*a[2]}" height="${24*a[3]}" fill="${color[i]}" fill-opacity=".7" stroke="#234862" stroke-width="1.4"/>`+T(a[0]+12*a[2],a[1]+12*a[3]+5,a[2]+'×'+a[3])).join('')+'</svg></div>';
+   say(e,'Верно: шесть прямоугольников, противоположные попарно равны; общие рёбра совпадают.',true);
+  };
+  say(e,'Длины 2, 3, 4 — не площади. Попарно собери разные грани.');
+ }
+ function change(){if(!e('ncMode').value)e('ncMode').selectedIndex=1;(e('ncMode').selectedIndex===1?cubeReset:rectReset)();}
+ e('ncMode').onchange=change;change();
+};
+M.cutFold83=h=>{
+ const e=E(h),C=[
+  {n:156,w:6,h:3,axis:'Вертикаль',num:3,p:['А','Б','В'],fold:'Б',why:'Пополам по ширине: две части 3×3. Точка в столбце 2 отражается в столбец 5.'},
+  {n:157,w:4,h:6,axis:'Горизонталь',num:3,p:['А','Б','В'],fold:'В',why:'Пополам по высоте: две части 4×3. Строка 1 отображается в строку 6.'},
+  {n:158,w:8,h:4,axis:'Вертикаль',num:4,p:['А','Б','В'],fold:'А',why:'Два квадрата 4×4. Столбец 1 отображается в столбец 8.'}
+ ];
+ h.innerHTML=S('cfCase','Номер печатного КТП',C.map(z=>'№'+z.n))+'<p id="cfText"></p><div id="cfPic"></div><div id="cfInputs" class="frac-form"></div><button id="cfCheck" type="button">Проверить разрез и сгиб</button><p class="status" id="modelOut" role="status"></p>';
+ const cur=()=>C[Math.max(0,e('cfCase').selectedIndex-1)];
+ function draw(c,show){
+  const x0=30,y0=36,d=29,w=d*c.w,h=d*c.h,vs=c.n===156?[[1,0],[3,0],[4,0],[5,0]]:c.n===157?[[0,0],[0,3],[0,4],[0,5]]:[[0,1],[7,1],[6,1],[4,1]];
+  const look=j=>[x0+(vs[j][0]+.5)*d,y0+(vs[j][1]+.5)*d];
+  const dots=vs.map(([x,y],j)=>{const [a,b]=look(j);return`<circle cx="${a}" cy="${b}" r="8" fill="${j===0||show&&c.p[j-1]===c.fold?'#087b71':'#9c632a'}"/>`+ (j===0?'':`<text x="${a}" y="${b+4}" text-anchor="middle" fill="white" font-size="11">${c.p[j-1]}</text>`);}).join('');
+  const grid=Array.from({length:c.w+1},(_,i)=>`<path d="M${x0+i*d} ${y0}v${h}" stroke="#a3b8c3"/>`).join('')+Array.from({length:c.h+1},(_,i)=>`<path d="M${x0} ${y0+i*d}h${w}" stroke="#a3b8c3"/>`).join('');
+  const line=c.axis==='Вертикаль'?`<path d="M${x0+c.num*d} ${y0}v${h}" stroke="#20658d" stroke-width="3" stroke-dasharray="7 4"/>`:`<path d="M${x0} ${y0+c.num*d}h${w}" stroke="#20658d" stroke-width="3" stroke-dasharray="7 4"/>`;
+  const desc=c.n===156?'Зелёная точка в первом ряду, столбец 2; А, Б, В там же в столбцах 4,5,6.':c.n===157?'Зелёная точка в первом столбце, строка 1; А, Б, В там же в строках 4,5,6.':'Зелёная точка во втором ряду, столбец 1; А, Б, В там же в столбцах 8,7,5.';
+  e('cfPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 345 245" role="img" aria-label="${desc}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#ebf7f9" stroke="#21475f"/>${grid}${show?line:''}${dots}</svg></div>`;
+ }
+ function reset(){if(!e('cfCase').value)e('cfCase').selectedIndex=1;const c=cur();e('cfText').textContent=`Раздели ${c.w}×${c.h} на ${c.n===157?'два прямоугольника 4×3':'два одинаковых квадрата'}. Затем мысленно согни по линии: какая буква совпадёт с зелёной точкой?`;
+ e('cfInputs').innerHTML=S('cfAxis','Направление линии',['Вертикаль','Горизонталь'])+F('cfLine','Линия после какого столбца (слева) или ряда (сверху)?')+S('cfPoint','Точка после сгиба',c.p);
+ draw(c,false);say(e,'Предскажи шаг разрезания и результат сгибания.');
+ for(const k of ['cfAxis','cfLine','cfPoint'])e(k).oninput=()=>{draw(c,false);say(e,'Ответ изменился. Перепроверь место разреза и отражение точки.');};
+ }
+ function check(){const c=cur();try{if(e('cfAxis').value!==c.axis||!A(e,'cfLine',c.num)){say(e,'Чтобы получить заданные одинаковые части, сравни размеры и найди подходящую середину.',false);return;}
+  if(e('cfPoint').value!==c.fold){say(e,'Отсчитай одинаковое расстояние до линии с обеих сторон и не смещай точку вдоль линии сгиба.',false);return;}draw(c,true);say(e,'Верно. '+c.why,true);
+ }catch(x){say(e,x.message,false);}}
+ e('cfCase').onchange=reset;e('cfCheck').onclick=check;reset();
+};
+})();
+;(()=>{
+globalThis.SERIES_MODELS.percentAngle83=h=>{
+ const e=k=>h.querySelector('#'+k),C=[[162,6400,25,75],[163,9000,12,125]];
+ h.innerHTML='<label>Номер печатного КТП<select id="raCase"><option>№162</option><option>№163</option></select></label><p id="raQ"></p><label>Часть, ₸ <input id="raMoney" inputmode="text"></label><label>Поворот луча по шкале <input id="raRay" type="range" min="0" max="180" step="1" value="20"></label><div id="raPlot"></div><button id="raCheck" type="button">Проверить оба действия</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>C[e('raCase').selectedIndex],X=(t,r)=>245+r*Math.cos(t*Math.PI/180),Y=(t,r)=>165-r*Math.sin(t*Math.PI/180);
+ function say(s,ok){const x=e('modelOut');x.textContent=s;if(ok===undefined)delete x.dataset.ok;else x.dataset.ok=ok;}
+ function draw(){const t=e('raRay').valueAsNumber;e('raRay').setAttribute('aria-valuetext','Поворот '+t+' градусов от нуля справа');
+  const tick=Array.from({length:37},(_,i)=>i*5).map(a=>`<path d="M${X(a,125)} ${Y(a,125)}L${X(a,117)} ${Y(a,117)}" stroke="#365d77"/>`+(a%15===0?`<text x="${X(a,102)}" y="${Y(a,102)+4}" font-size="12" text-anchor="middle">${a}</text>`:'')).join('');
+  e('raPlot').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 205" role="img" aria-label="Транспортир и поворот ${t} градусов."><path d="M120 165A125 125 0 0 1 370 165 M115 165H379" stroke="#315570" stroke-width="2" fill="none"/>${tick}<path d="M245 165L${X(t,131)} ${Y(t,131)}" stroke="#ab542c" stroke-width="3"/><circle cx="245" cy="165" r="4" fill="#224861"/></svg></div>`;
+ }
+ function reset(){const [,n,p,a]=get();e('raQ').textContent=`1. Найди ${p}% от ${n} ₸. 2. Построй угол ${a}° от луча вправо.`;e('raMoney').value='';e('raRay').value='20';draw();say('Оба действия проверяются независимо. Сначала предскажи величину части и направление луча.');}
+ function check(){const [,n,p,a]=get();try{const k=n*p/100;if(!eq(parse(e('raMoney').value),parse(k))){say('База — вся сумма. Умножь её на процент, делённый на 100.',false);return;}if(e('raRay').valueAsNumber!==a){say('Часть вычислена верно. Совмести нулевой штрих с правым лучом и доведи второй луч до отметки.',false);return;}say(`Верно: ${k} ₸ и угол ${a}°. Оба действия выполнены.`,true);}catch(x){say(x.message,false);}}
+ e('raCase').onchange=reset;e('raMoney').oninput=()=>say('Сумма изменена. Перепроверь оба действия.');e('raRay').oninput=()=>{draw();say('Луч повернулся. Перепроверь угол.');};e('raCheck').onclick=check;reset();
+};
+})();
