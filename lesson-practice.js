@@ -174,3 +174,17 @@
   root.LessonPractice=api;
   if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
+
+;(()=>{
+ if(!/\/lesson-5-\d{3}\.html$/.test(location.pathname)||!document.referrer)return;
+ const back=new URL(document.referrer);
+ const root=new URL('lesson-lab/',location.href);
+ if(back.origin!==root.origin||![root.pathname,root.pathname+'index.html'].includes(back.pathname))return;
+ const nav=document.querySelector('nav[aria-label="Навигация по урокам"]');
+ if(!nav)return;
+ const params=new URLSearchParams();
+ for(const k of ['subject','grade','quarter','q','fav'])if(back.searchParams.has(k))params.set(k,back.searchParams.get(k));
+ root.search=params.toString();root.hash='find';
+ const a=document.createElement('a');a.href=root.href;a.textContent='← К результатам поиска';a.dataset.labReturn='true';
+ nav.append(document.createTextNode(' '),a);
+})();

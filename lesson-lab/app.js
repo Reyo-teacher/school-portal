@@ -184,6 +184,9 @@ if(typeof document!=='undefined'){
   if(Array.from($('quickPick').options).some(o=>o.value===previous))$('quickPick').value=previous;
   $('quickGo').disabled=!offline;
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
+  const wantedSubject=$('subject').value,wantedGrade=$('grade').value;
+  const hasGrade=all.some(r=>(!wantedGrade||+wantedGrade===r.g)&&(!wantedSubject||wantedSubject===r.sid||(wantedSubject==='math'&&isMath(r.sid))));
+  const noResults=hasGrade?'Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.':'В этом классе для выбранного предмета материалы пока не опубликованы. Выберите другой класс или сбросьте фильтры.';
   $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
    const r=group[0], refs=[...new Set([...(r.ktpNums||[]),...(r.refs||[]),...(r.n?[r.n]:[])])].sort((a,b)=>a-b);
    const input=$('query').value.trim(), exact=input.match(/(?:^|\s)№\s*(\d+)(?![\d.])/u)||input.match(/^(\d+)$/);
@@ -197,7 +200,7 @@ if(typeof document!=='undefined'){
     const star=favorites.has(v.id);
     return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span>'+(!v.offline&&group.length>1?'<p class="muted">'+safe(v.t)+'</p>':'')+'<div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
    }).join('')+relatedPractice(group,byId,exactLabIds).map(v=>'<aside class="result-actions" aria-label="Тематическая рекомендация"><span class="availability available">Дополнительная практика · без номера КТП</span><p class="muted">'+safe(v.t)+'</p><a class="button" data-open="'+safe(v.lab)+'" data-open-stage="practice" id="related-'+safe(r.id)+'-'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab,'practice'))+'">Ещё практика по этой теме</a> <a class="button" data-open="'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab))+'">Начать урок с начала</a><p class="muted">Не входит в точные результаты поиска.</p></aside>').join('')+'</div></article>';
-  }).join(''):'<p class="muted">Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.</p>';
+  }).join(''):'<p class="muted">'+safe(noResults)+'</p>';
   $('more').hidden=groups.length<=limit;
   document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open,a.dataset.openStage));
  }
