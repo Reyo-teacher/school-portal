@@ -1764,3 +1764,74 @@ M.radicalSystem11=h=>miniModel(h,[['rsA','a в √(x+y)=a',3,-8,8],['rsB','b в 
  return T(svg,(g===Number(correct)?'Прогноз верен. ':'Прогноз не совпал. ')+`Подстановка: √${u} = ${Math.abs(a)} и √${v} = ${Math.abs(b)}. `+(correct?`Одна пара: (${xf}; ${yf}).`:'Отрицательная правая часть не может равняться квадратному корню: решений нет.'),g===Number(correct));
 },'rsP');
 })();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const tx=(x,y,s,z=19)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="#16374e">${e(s)}</text>`;
+const line=(a,b,c,d,s='#31586d',w=2)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${s}" stroke-width="${w}"/>`;
+const dot=(x,y,r=5,c='#057a6a')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const r=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${c}"/>`;
+const V=(svg,text,ok=true)=>({svg,text,ok,view:'0 0 540 245'});
+const f=(a,b=1)=>ratText(rat(BigInt(a),BigInt(b))).replace('-','−');
+M.compareGraphs7=h=>miniModel(h,[['cgK','Множитель k для k/x',2,-6,6],['cgA','Множитель a для ax² и ax³',2,-6,6],['cgX','Проверяемое x',0,-4,4],['cgM','Что рисовать?',0,0,3,['Все три графика','Только k/x','Только ax²','Только ax³']]],(k,a,x,mode)=>{
+ if(!k||!a)throw Error('Задай ненулевые коэффициенты k и a, чтобы не заменить графики вырожденными случаями.');
+ const X=t=>172+34*t,Y=t=>120-9*t, cs=['#007c68','#b55318','#335bb0'];
+ const curves=[p=>k/p,p=>a*p*p,p=>a*p*p*p];
+ const clip='<clipPath id="cgClip"><rect x="36" y="30" width="272" height="180"/></clipPath>';
+ const axes=line(36,120,308,120)+line(172,30,172,210)+tx(313,116,'x',13)+tx(178,35,'y',13)+[-4,-2,0,2,4].map(t=>line(X(t),117,X(t),123)+tx(X(t),230,t,13)).join('');
+ function path(j,l,h){return `<polyline fill="none" stroke="${cs[j]}" stroke-width="2.5" points="${Array.from({length:101},(_,i)=>{const t=l+(h-l)*i/100;return X(t)+','+Y(curves[j](t))}).join(' ')}"/>`}
+ const visible=j=>!mode||mode===j+1;
+ const plots=(visible(0)?path(0,-4,-0.01)+path(0,0.01,4):'')+(visible(1)?path(1,-4,4):'')+(visible(2)?path(2,-4,4):'');
+ const marker=curves.map((fn,i)=>visible(i)&&(i||x!==0)?dot(X(x),Y(fn(x)),5,cs[i]):'').join('');
+ const a1=x===0?'не определено':f(k,x);
+ const l2=`ax² = ${a*x*x}`,l3=`ax³ = ${a*x*x*x}`;
+ const info=visible(0)?`k/x при x=${x}: ${a1}. Ветви: ${k>0?'I и III':'II и IV'}.`:`При x=${x}: ${mode===2?l2:l3}. При x=0 значение равно 0.`;
+ return V(clip+axes+`<g clip-path="url(#cgClip)">${plots+marker}</g>`+r(322,40,207,161,'#e8f5f1')+tx(424,70,'x = '+x,21)+tx(424,105,'k/x: '+a1,15)+tx(424,140,l2,17)+tx(424,173,l3,17),info);
+});
+M.triangleProofData7=h=>miniModel(h,[['tgData','Набор данных',0,0,3,['Сторона и прилежащие углы','Три стороны','Три угла','Две стороны и неприлежащий угол']],['tgGuess','Достаточно данных?',null,0,1]],(kind,guess)=>{
+ const title=['Одна точка пересечения двух лучей','Две зеркальные точки пересечения окружностей','Те же углы, разные длины','Две точки на одном луче'][kind], yes=kind<2;
+ const A=[155,175],B=[380,175],C=[242,75],Cr=[242,275];
+ const L=(p,q,c,w)=>line(...p,...q,c,w);
+ let svg=tx(270,25,title,18)+L(A,B,'#213e58',3)+tx(148,199,'A',16)+tx(391,198,'B',16);
+ let info='';
+ if(kind===0){
+  svg+=L(A,[266,47],'#007a66',3)+L(B,[212,53],'#ac5229',3)+dot(...C)+tx(251,62,'C',15);
+  info='Совместили сторону AB. Лучи, заданные прилежащими углами, однозначно задают C. Это второй признак.';
+ }else if(kind===1){
+  // Coordinate corners chosen so equal construction radii meet at C and its reflection.
+  const a=[200,121],b=[340,121],c=[260,55],d=[260,187],ra=Math.hypot(60,66),rb=Math.hypot(80,66);
+  svg=tx(270,23,title,18)+`<g fill="none" stroke-dasharray="4 4"><circle cx="200" cy="121" r="${ra}" stroke="#168070"/><circle cx="340" cy="121" r="${rb}" stroke="#b34f2c"/></g>`+L(a,b)+L(a,c)+L(b,c)+L(a,d)+L(b,d)+dot(...c)+dot(...d)+tx(191,121,'A',15)+tx(350,121,'B',15)+tx(278,53,'C',15)+tx(279,186,'C′',15);
+  info='Две точки пересечения зеркальны относительно AB. Отражение сохраняет длины: треугольники равны. Это третий признак.';
+ }else if(kind===2){
+  const tri=(x,y,s)=>`<polygon points="${x},${y} ${x+s},${y} ${x+.35*s},${y-.58*s}" fill="#cfece9" stroke="#007a66" stroke-width="3"/>`;
+  svg=tx(270,30,title,18)+tri(77,178,112)+tri(258,178,210)+tx(133,211,'меньше')+tx(363,211,'больше');
+  info='Треугольники подобны, но при разных длинах соответствующих сторон не равны.';
+ }else{
+  const A0=[70,179],B0=[274,179],rad=136,ang=Math.PI/6,d=204*Math.cos(ang),h=Math.sqrt(rad*rad-(204*Math.sin(ang))**2);
+  const P=[A0[0]+(d-h)*Math.cos(ang),A0[1]-(d-h)*Math.sin(ang)],Q=[A0[0]+(d+h)*Math.cos(ang),A0[1]-(d+h)*Math.sin(ang)];
+  svg=tx(270,27,title,18)+`<defs><clipPath id="tgClip"><rect x="10" y="42" width="510" height="187"/></clipPath></defs><circle cx="${B0[0]}" cy="${B0[1]}" r="${rad}" fill="none" stroke="#aa5e34" stroke-dasharray="5 4" clip-path="url(#tgClip)"/>`+L(A0,B0)+L(A0,[370,6],'#007868',2)+L(P,B0)+L(Q,B0)+dot(...P)+dot(...Q)+tx(61,204,'A',16)+tx(284,204,'B',16)+tx(P[0]-13,P[1]-8,'C₁',15)+tx(Q[0]+12,Q[1]-8,'C₂',15);
+  info='При AB=6, ∠A=30° и BC=4 луч пересекает окружность дважды; AC₁ и AC₂ различны. Этот набор данных не гарантирует равенство.';
+ }
+ return V(svg,guess===null?'Введи прогноз: 1 — достаточно, 0 — недостаточно.':(Boolean(guess)===yes?'Прогноз верен. ':'Прогноз не совпал. ')+info,guess===null||Boolean(guess)===yes);
+},'tgGuess');
+M.powerIntegralStep11=h=>miniModel(h,[['piN','Числитель показателя p',-1,-6,6],['piD','Знаменатель показателя p',1,1,6],['piX','Точка x>0',2,1,6],['piGuess','Выбери правило: 1 — степенная формула, 0 — логарифм',null,0,1]],(n,d,x,g)=>{
+ const log=n===-d,j=n+d,k=f(d,j||d),pp=f(n,d),P=f(j,d),value=x**(n/d),F=log?Math.log(x):d/j*x**(j/d);
+ const val=v=>v.toLocaleString('ru-RU',{maximumFractionDigits:4});
+ const eq0=log?'F(x) = ln x + C':`F(x) = (${k})·x^(${P}) + C`;
+ const head=tx(270,40,`p = ${pp}; p+1 = ${P}`,25)+r(35,63,470,88,log?'#ffeee5':'#e1f2eb');
+ if(g===null)return V(head+tx(270,111,'Какую формулу выбрать?',24),'Если p+1=0, делить на p+1 нельзя.');
+ const ck=g===Number(!log);
+ const reason=log?'p+1=0: степенная формула неприменима. На x>0 производная ln x равна 1/x.':'При дифференцировании множитель p+1 сокращается, показатель становится p.';
+ return V(head+tx(270,100,eq0,22)+tx(270,133,`F′(x) = x^(${pp})`,20)+tx(270,190,`При x=${x}, C=0: F ≈ ${val(F)}; F′ ≈ ${val(value)}`,17),(ck?'Прогноз верен. ':'Прогноз не совпал. ')+reason,ck);
+},'piGuess');
+M.linePlanePositions11=h=>miniModel(h,[['lpH','Высота плоскости h',2,-5,5],['lpZ','Высота начальной точки z₀',0,-6,6],['lpS','Вертикальная компонента v_z',1,-5,5]],(h,z,s)=>{
+ const d=z-h, X=t=>258+22*t,Y=y=>123-13*y;
+ const plane=line(40,Y(h),497,Y(h),'#2d80a2',5)+tx(460,Y(h)-9,'z = '+h,14);
+ const clip='<clipPath id="lpClip"><rect x="38" y="29" width="462" height="175"/></clipPath>';
+ const g=clip+plane+`<g clip-path="url(#lpClip)">${line(X(-12),Y(z-12*s),X(12),Y(z+12*s),'#a44f25',3)}${dot(X(0),Y(z),5,'#a44f25')}${s?dot(X(-d/s),Y(h),6):''}</g>`;
+ const formula=`${s}·t + (${d}) = 0`;
+ let out=s?`Одна общая точка: t = ${f(-d,s)}, P = (${f(-d,s)}; 0; ${h}).`:d?'Нет общих точек: прямая параллельна плоскости и не лежит в ней.':'Прямая лежит в плоскости: подходит любое t.';
+ return V(g+tx(270,24,'x = t, y = 0, z = '+z+' + ('+s+')·t',20)+tx(270,225,formula,21),out);
+});
+})();
