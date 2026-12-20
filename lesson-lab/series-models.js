@@ -1922,3 +1922,127 @@ M.cubeSlice19=h=>miniModel(h,[['csL','Длина ребра L',4,2,8],['csC','У
  return V(top+box.join('')+S,(p===ans?'Прогноз верен. ':'Сверь положения на основании. ')+txt,p===ans);
 },'csP');
 })();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,z=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" fill="#173047">${String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')}</text>`;
+const L=(x,y,u,v,s='#344e62',w=2)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${s}" stroke-width="${w}"/>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/>`;
+const C=(x,y,c='#007665')=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+const V=(svg,text,ok)=>({svg,text,ok,view:'0 0 540 245'});
+const frac=(n,d=1)=>ratText(rat(BigInt(n),BigInt(d))).replace('-', '−');
+const dec=(n,d=1)=>String(n/d).replace('-', '−').replace('.',',');
+const REL=['меньше','равно','больше'];
+const rel=(a,b)=>Math.sign(a-b)+1;
+const precision=['Единицы','Десятые','Сотые'];
+const power=i=>10**i;
+M.decimalProduct57=h=>miniModel(h,[['dmpA','Первый множитель: число долей',24,0,99],['dmpDA','Разряд этих долей',1,0,2,precision],['dmpB','Второй множитель: число долей',3,0,99],['dmpDB','Разряд этих долей',1,0,2,precision],['dmpP','Прогноз: 0 меньше, 1 равно, 2 больше',null,0,2]],(a,da,b,db,p)=>{
+ const A=power(da),B=power(db),s=dec(a,A)+' × '+dec(b,B),q=rel(a*b,a*B);
+ const head=T(270,35,s,28)+T(270,71,'Сравни произведение с первым множителем',18);
+ if(p===null)return V(head,'Сделай прогноз. Второй множитель меньше, равен или больше 1?');
+ const prod=dec(a*b,A*B),max=Math.max(a/A,a*b/(A*B),1e-8),w=n=>310*n/max;
+ return V(head+T(92,120,dec(a,A))+R(141,100,w(a/A),24,'#8acbbc')+
+ T(92,173,prod)+R(141,153,w(a*b/(A*B)),24,'#f4c077')+
+ T(270,227,`${a} × ${b} = ${a*b}; делим на ${A*B}`,21),
+ (p===q?'Прогноз верен. ':'Проверь второй множитель и не забудь, что первый может быть нулём. ')+
+ `Произведение ${REL[q]} первого множителя: ${prod}. Запятая: ${da} + ${db} разрядов после запятой до удаления конечных нулей.`,p===q);
+},'dmpP');
+M.rationalTactics57=h=>miniModel(h,[['rtMode','Приём',0,0,2,['Сгруппировать удобную пару','Сочетать множители','Вынести общий множитель']],['rtA','a — число четвертей',-5,-36,36],['rtB','b — целое',4,-12,12],['rtC','c — число четвертей',5,-36,36],['rtP','Прогноз: числитель ответа в шестнадцатых',null,-20000,20000]],(m,a,b,c,p)=>{
+ const A=frac(a,4),B=frac(b),C1=frac(c,4),D=frac(a+c,4),s=[`(${A}) + (${B}) + (${C1})`,`(${A}) × (${B}) × (${C1})`,`(${B}) × (${A}) + (${B}) × (${C1})`][m];
+ const head=T(270,43,s,23);
+ const q=[4*(a+4*b+c),a*b*c,4*b*(a+c)][m], grouped=[`[(${A}) + (${C1})] + (${B})`,`[(${A}) × (${B})] × (${C1})`,`(${B}) × [(${A}) + (${C1})]`][m];
+ if(p===null)return V(head+T(270,121,'Какую пару можно обработать первой?',22),'Запиши результат в шестнадцатых. Например, 2 — это 32/16, прогноз 32.');
+ return V(head+R(20,76,500,43,'#caeee6')+T(270,104,grouped,20)+T(270,167,`Итог: ${q}/16 = ${frac(q,16)}`,23),
+ (p===q?'Прогноз верен. ':'Сохрани знак и скобки. ')+[ 'Сложение: перестановка и группировка слагаемых.', 'Умножение: удобно сначала сократить целый множитель со знаменателем.', 'Общий множитель относится к обоим слагаемым.'][m],p===q);
+},'rtP');
+function chart(points,{bound=8,lines=[],choice=null,step=2}={}){
+ const X=x=>270+x*(352/(bound*2)),Y=y=>120-y*(176/(bound*2));let s='';
+ for(let j=-bound;j<=bound;j+=step){s+=L(X(j),32,X(j),208,'#d3e2eb',1)+L(94,Y(j),446,Y(j),'#d3e2eb',1);if(j)s+=T(X(j),224,j,13)+T(81,Y(j)+4,j,13)}
+ s+=L(92,120,453,120)+L(270,211,270,26)+T(463,124,'x',16)+T(284,25,'y',16)+T(280,135,0,12);
+ for(const [k,b,c] of lines){
+  let l=-bound,r=bound;if(k){const z=[(-bound-b)/k,(bound-b)/k].sort((a,b)=>a-b);l=Math.max(l,z[0]);r=Math.min(r,z[1]);}
+  if(l<=r&&Math.abs(k*l+b)<=bound+1e-6)s+=L(X(l),Y(k*l+b),X(r),Y(k*r+b),c,3);
+ }
+ for(const [a,b] of points)if(Math.abs(a)<=bound&&Math.abs(b)<=bound)s+=C(X(a),Y(b),choice||'#007665');
+ return s;
+}
+M.functionRule57=h=>miniModel(h,[['fcSet','Набор точек',0,0,2,['По одной стрелке','Один вход с двумя стрелками','Разные входы с одним результатом']],['fcX','Выбери вход',2,-4,4],['fcP','Прогноз: 0 не функция, 1 функция',null,0,1]],(j,x,p)=>{
+ const sets=[[[-4,0],[-2,2],[2,4],[4,6]],[[-4,2],[2,0],[2,4],[4,6]],[[-4,2],[-2,2],[2,4],[4,4]]],points=sets[j],is=j===1?0:1, ys=[...new Set(points.map(v=>v[1]))].sort((a,b)=>a-b);
+ const head=chart(points)+T(270,241,'Подписанное деление = 2 единицы',15);
+ if(p===null)return V(head,'Запиши пары из графика в таблицу. Для каждого x посчитай стрелки к y. Потом проверь прогноз.');
+ const xs=[...new Set(points.map(v=>v[0]))].sort((a,b)=>a-b);
+ const out=points.filter(v=>v[0]===x).map(v=>v[1]);
+ return V(head,(p===is?'Прогноз верен. ':'Проверь: каждому входу нужен ровно один выход. ')+
+ `Для x=${x}: ${out.length?out.join(' и '):'нет точки'}. ${is?`D={${xs.join(', ')}}, E={${ys.join(', ')}}.`:'Вход 2 имеет два выхода, это не функция.'}`,p===is);
+},'fcP');
+M.lineGraph57=h=>miniModel(h,[['lgK','Наклон k',2,-4,4],['lgB','Сдвиг b',-2,-8,8],['lgX','Проверяемое x',3,-4,4],['lgP','Прогноз: значение y',null,-24,24]],(k,b,x,p)=>{
+ const q=k*x+b,head=T(270,28,`y = ${k}·x + (${b})`,21);
+ if(p===null)return V(head+T(270,125,`Где окажется точка с x = ${x}?`,22),'Выбери две опорные точки. Вычисли прогноз для заданного x.');
+ const n=Math.max(8,Math.abs(q)+Math.abs(q)%2),y0=b,tip=!k?(b?'Ось Ox не пересекается.':'График совпадает с осью Ox.'):`При y=0: x=${frac(-b,k)}.`;
+ return V(chart([[0,b],[x,q]],{bound:n,lines:[[k,b,'#007665']],step:n>12?4:2})+T(270,241,'Отмечены (0; b) и проверяемая точка.',15),(p===q?'Прогноз верен. ':'Не перепутай наклон k и высоту b. ')+`(${x}; ${q}), ось Oy: (0; ${y0}). ${tip} ${k===0?'k=0':k>0?'k > 0':'k < 0'}.`,p===q);
+},'lgP');
+M.lineSystems57=h=>miniModel(h,[['lsK','k₁',2,-4,4],['lsB','b₁',-2,-8,8],['lsJ','k₂',-1,-4,4],['lsE','b₂',4,-8,8],['lsP','Прогноз: 0 точек, 1 точка, 2 — совпали',null,0,2]],(k,b,j,e,p)=>{
+ const mode=k!==j?1:b===e?2:0,dx=k-j,nx=e-b,ny=k*nx+b*dx,x=mode===1?nx/dx:null,y=mode===1?ny/dx:null;
+ const view=chart([],{bound:8,lines:[[k,b,'#007665'],[j,e,'#9d4100']]})+T(270,242,`y=${k}x+(${b})  /  y=${j}x+(${e})`,17);
+ if(p===null)return V(T(270,65,`y=${k}x+(${b})  /  y=${j}x+(${e})`,20)+T(270,167,'Сравни k и b у двух прямых',20),'Предскажи число общих точек, затем проверь графиком.');
+ const n=Math.max(8,2*Math.ceil(Math.max(Math.abs(x||0),Math.abs(y||0))/2));
+ const msg=mode===0?'Наклоны равны, сдвиги различны: параллельны, решений нет.':mode===2?'Обе формулы одинаковы: прямые совпадают, решений бесконечно много.':`Общая точка (${frac(nx,dx)}; ${frac(ny,dx)}). Подставь координаты в обе формулы.`;
+ const updated= mode===1?chart([[x,y]],{bound:n,lines:[[k,b,'#007665'],[j,e,'#9d4100']],step:n>12?Math.ceil(n/6):2})+T(270,243,'Решение системы — общая точка.',16):view;
+ return V(updated,(p===mode?'Прогноз верен. ':'Проверь сначала наклоны. ')+msg,p===mode);
+},'lsP');
+})();
+
+;(()=>{
+const labels='ABCDEFGH'.split(''),corners=[[0,0,0],[4,0,0],[4,4,0],[0,4,0],[0,0,4],[4,0,4],[4,4,4],[0,4,4]];
+const edge=['AB','BC','CD','AD','EF','FG','GH','EH','AE','BF','CG','DH'];
+const cases=[
+ {level:2,given:['AB','AD','AE'],cycle:['AB','AD','AE']},
+ {level:6,given:['BC','DH','EF'],cycle:['BC','CD','DH','EH','EF','BF']},
+ {level:10,given:['CG','FG','GH'],cycle:['CG','GH','FG']}];
+const fetchPoint=(e,n)=>{
+ const [A,B]=e.split('').map(x=>corners[labels.indexOf(x)]), sum=p=>p.reduce((a,b)=>a+b,0);
+ if((sum(A)-n)*(sum(B)-n)>=0)return null;
+ const t=(n-sum(A))/(sum(B)-sum(A));return A.map((x,j)=>x+t*(B[j]-x));
+};
+const two=([x,y,z])=>[166+44*x+25*y,238-16*y-40*z];
+const line=(a,b,c,w,d='')=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" ${d}/>`;
+const circle=(p,r,c)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}"/>`;
+const text=(p,s,z=17)=>`<text x="${p[0]}" y="${p[1]}" font-size="${z}" font-weight="600" fill="#173047">${s}</text>`;
+globalThis.SERIES_MODELS.cubeGiven57=host=>{
+ host.innerHTML='<label for="cgivenCase">Три заданные точки</label><select id="cgivenCase"><option>Три ребра около A</option><option>Три несоседние точки</option><option>Три ребра около G</option></select><p id="cgivenWhat"></p><div class="svgframe"><svg id="cgivenSvg" viewBox="128 3 340 271" role="img" aria-label="Куб и отмеченные точки сечения"></svg></div><label for="cgivenEdge">Ребро следующей точки</label><select id="cgivenEdge"></select><p class="row"><button class="primary" id="cgivenAdd" type="button">Добавить отрезок</button><button id="cgivenUndo" type="button">Шаг назад</button><button id="cgivenReset" type="button">Сначала</button></p><p class="clue status" id="cgivenOut" role="status"></p>';
+ const $=s=>host.querySelector('#cgiven'+s);
+ let c,path=[],closed=false;
+ $('Edge').innerHTML=edge.map(e=>`<option>${e}</option>`).join('');
+ const fixed=()=>edge.map(e=>{const [a,b]=e.split('').map(x=>two(corners[labels.indexOf(x)]));return line(a,b,'#748b9b',2,e==='AD'||e==='DH'||e==='CD'?'stroke-dasharray="6 4"':'')}).join('')+
+ corners.map((p,j)=>{const [x,y]=two(p);return text([x+(j===0||j===4?-18:5),y+(j<4?14:-7)],labels[j],18)}).join('');
+ const draw=()=>{
+   const point=e=>two(fetchPoint(e,c.level));
+   const known=[...new Set([...c.given,...path])];
+   const poly=closed?`<polygon points="${path.slice(0,-1).map(e=>point(e).join(',')).join(' ')}" fill="#79d9bc" opacity=".38"/>`:'';
+   $('Svg').innerHTML=poly+fixed()+path.slice(1).map((e,j)=>line(point(path[j]),point(e),'#007866',4)).join('')+
+   known.map(e=>{const [x,y]=point(e);return circle([x,y],5,c.given.includes(e)?'#a64b0b':'#007866')+text([x+8,y-7],e)}).join('');
+   $('Undo').disabled=path.length<2;$('Add').disabled=closed;
+   $('What').textContent=`Даны середины рёбер ${c.given.join(', ')}. Начни с ${path[0]}. Переходи к следующему ребру сечения по общей грани куба и вернись в начало.`;
+ };
+ function reset(){
+  c=cases[$('Case').selectedIndex];path=[c.cycle[0]];closed=false;delete $('Out').dataset.ok;$('Out').textContent='Найди первую соседнюю вершину. На общей грани след сечения — прямой отрезок.';draw();
+ }
+ function add(){
+  const e=$('Edge').value,last=path.at(-1),i=c.cycle.indexOf(last),N=c.cycle.length;
+  const options=[c.cycle[(i+1)%N],c.cycle[(i+N-1)%N]];
+  const legal=options.filter(k=>!path.includes(k)||(k===path[0]&&path.length===N));
+  if(!legal.includes(e)){
+   $('Out').dataset.ok=false;
+   $('Out').textContent=e===last?'Ты уже в этой точке. Выбери другое ребро.':!fetchPoint(e,c.level)?`Плоскость не пересекает ребро ${e}. Продли след на текущей грани и посмотри, где он выходит.`:
+    options.includes(e)?'Не возвращайся по уже построенной стороне, пока не обойдёшь весь контур.':'Точки пересечения есть, но это не соседние вершины: отрезок прошёл бы внутри куба. Ищи общую грань.';
+   return;
+  }
+  path.push(e);closed=e===path[0];$('Out').dataset.ok=true;
+  $('Out').textContent=closed?`Сечение построено. Это ${N===3?'треугольник':'шестиугольник'}. Каждая сторона лежит на грани куба.`:`Построена сторона ${last} → ${e}. Продолжи от ${e}.`;
+  draw();
+ }
+ $('Case').onchange=reset;$('Reset').onclick=reset;$('Add').onclick=add;
+ $('Undo').onclick=()=>{path.pop();closed=false;delete $('Out').dataset.ok;$('Out').textContent='Последний отрезок убран.';draw();$('Edge').focus()};
+ reset();
+};
+})();
