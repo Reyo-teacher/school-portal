@@ -2343,24 +2343,25 @@ M.expressionChain64=host=>{
   {story:'Купили два набора, в каждом по (x + 5) наклеек. Потом подарили 8 наклеек из всей покупки. Сколько осталось?',menu:['2x + 5 − 8','2(x + 5 − 8)','2(x + 5) − 8'],c:2,d:2,x:3,short:'2x + 2',why:'Двойка относится к двум частям каждого набора. Восемь вычитают из общего числа один раз.',full:'2·(3 + 5) − 8'}
  ];
  host.innerHTML='<label>Условие<select id="chainCase"><option>Наборы канцтоваров</option><option>Фишки в коробках</option><option>Наклейки</option></select></label><p id="chainStory"></p><div id="chainS1"><h3>1. Составь выражение</h3><label>Выражение по условию<select id="chainChoice"></select></label><button type="button" id="chainCheck1">Проверить выражение</button></div><div id="chainS2" hidden><h3>2. Преобразуй до ax + b</h3><div class="frac-form"><label>Коэффициент a<input type="number" id="chainA" step="1"></label><label>Постоянное слагаемое b<input type="number" id="chainB" step="1"></label></div><button type="button" id="chainCheck2">Проверить преобразование</button></div><div id="chainS3" hidden><h3 id="chainX"></h3><div class="frac-form"><label>Значение исходного выражения<input type="number" id="chainRaw"></label><label>Значение упрощённого выражения<input type="number" id="chainSimple"></label></div><button type="button" id="chainCheck3">Проверить оба значения</button></div><p class="clue status" id="modelOut" role="status"></p>';
- const $=id=>host.querySelector('#'+id),report=(s,b)=>{const o=$('modelOut');o.textContent=s;o.dataset.ok=b};
+ const $=id=>host.querySelector('#'+id),report=(s,b)=>{const o=$('modelOut');o.textContent=s;if(b===undefined)delete o.dataset.ok;else o.dataset.ok=b};
  let e,j;
  const reset=()=>{
   j=$('chainCase').selectedIndex;e=examples[j];$('chainStory').textContent=e.story;$('chainChoice').innerHTML='<option value="">Выбери</option>'+e.menu.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
-  $('chainS2').hidden=$('chainS3').hidden=true;clear();$('modelOut').textContent='Назови переменную и отличи повторяющиеся части от разовых.';
+  $('chainS2').hidden=$('chainS3').hidden=true;clear();report('Назови переменную и отличи повторяющиеся части от разовых.');
  };
  function clear(){for(const id of ['chainA','chainB','chainRaw','chainSimple'])$(id).value='';}
  $('chainCase').onchange=reset;
- $('chainChoice').onchange=()=>{$('chainS2').hidden=$('chainS3').hidden=true;clear();$('modelOut').textContent='Проверь выбранное выражение.'};
+ $('chainChoice').onchange=()=>{$('chainS2').hidden=$('chainS3').hidden=true;clear();report('Выражение изменилось. Проверь первый шаг заново.')};
  $('chainCheck1').onclick=()=>{
   if($('chainChoice').value===''||+$('chainChoice').value!==j){report('Пока не совпало. '+e.why,false);return;}
   $('chainS2').hidden=false;report('Выражение верно. Раскрой скобки и собери постоянные слагаемые.',true);$('chainA').focus();
  };
- for(const id of ['chainA','chainB'])$(id).addEventListener('input',()=>{$('chainS3').hidden=true;$('chainRaw').value=$('chainSimple').value=''});
+ for(const id of ['chainA','chainB'])$(id).addEventListener('input',()=>{$('chainS3').hidden=true;$('chainRaw').value=$('chainSimple').value='';report('Коэффициенты изменились. Перепроверь преобразование на шаге 2.')});
  $('chainCheck2').onclick=()=>{
   if($('chainA').valueAsNumber!==e.c||$('chainB').valueAsNumber!==e.d){report('Проверь, что множитель умножает каждое слагаемое в скобках. Затем учти разовое слагаемое с его знаком.',false);return;}
   $('chainS3').hidden=false;$('chainX').textContent=`3. Подставь x = ${e.x} в обе записи`;report(`Верно: ${e.short}. Теперь сверь значения обеих записей.`,true);$('chainRaw').focus();
  };
+ for(const id of ['chainRaw','chainSimple'])$(id).addEventListener('input',()=>report('Значение изменилось. Перепроверь оба результата подстановки на шаге 3.'));
  $('chainCheck3').onclick=()=>{
   const a=$('chainRaw').valueAsNumber,b=$('chainSimple').valueAsNumber,n=e.x*e.c+e.d;
   if(a!==n||b!==n){report(a===b?'Одинаковое, но неверное значение не подтверждает решение. Сначала вычисли скобки в исходной записи.':'Пока ответы различаются. Подставь одно и то же x в обе записи, затем проверь порядок действий.',false);return;}
@@ -2371,13 +2372,13 @@ M.expressionChain64=host=>{
 };
 M.rawFrequency7=host=>{
  const names=[1,2,3],entries=names.map(i=>`<tr><th scope="row">${i}</th><td><label>Сколько раз<input id="fqC${i}" type="number" min="0" max="24" step="1" aria-label="Абсолютная частота для ${i}"></label></td><td><label>Доля<input id="fqP${i}" inputmode="text" aria-label="Относительная частота для ${i}"></label></td></tr>`).join('');
- host.innerHTML='<p>Доставай бумажные жетоны с числами 1, 2 или 3 и записывай их по одному. Не вводи имена и другие сведения об учениках.</p><div class="row">'+names.map(i=>`<button type="button" data-fq="${i}">Записать жетон ${i}</button>`).join('')+'<button type="button" id="fqUndo">Убрать последний</button><button type="button" id="fqReset">Начать сбор заново</button></div><p id="fqLog" aria-live="polite"></p><h3>Таблица по журналу</h3><table style="width:100%;table-layout:fixed;overflow-wrap:anywhere;font-size:.86em"><colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup><thead><tr><th scope="col">Значение</th><th scope="col">Абсолютная</th><th scope="col">Относительная</th></tr></thead><tbody>'+entries+'</tbody></table><button type="button" id="fqCheck">Проверить таблицу</button><p class="status clue" id="modelOut" role="status"></p>';
+ host.innerHTML='<p>Доставай бумажные жетоны с числами 1, 2 или 3 и записывай их по одному. Для раздатки собери восемь жетонов. Для тренировки можно проверить и короткий журнал. Не вводи имена и другие сведения об учениках.</p><div class="row">'+names.map(i=>`<button type="button" data-fq="${i}">Записать жетон ${i}</button>`).join('')+'<button type="button" id="fqUndo">Убрать последний</button><button type="button" id="fqReset">Начать сбор заново</button></div><p id="fqLog" aria-live="polite"></p><h3>Таблица по журналу</h3><table style="width:100%;table-layout:fixed;overflow-wrap:anywhere;font-size:.86em"><colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup><thead><tr><th scope="col">Значение</th><th scope="col">Абсолютная</th><th scope="col">Относительная</th></tr></thead><tbody>'+entries+'</tbody></table><button type="button" id="fqCheck">Проверить таблицу</button><p class="status clue" id="modelOut" role="status"></p>';
  const $=id=>host.querySelector('#'+id),vals=[];
- function msg(s,b){$('modelOut').textContent=s;$('modelOut').dataset.ok=b}
- function draw(m=''){ $('fqLog').textContent=vals.length?`Собрано ${vals.length}. Журнал по порядку: ${vals.join(', ')}.`:'Журнал пока пуст.';msg(m,false); }
+ function msg(s,b){$('modelOut').textContent=s;if(b===undefined)delete $('modelOut').dataset.ok;else $('modelOut').dataset.ok=b}
+ function draw(m=''){const n=vals.length; const size=n<=8?`Собрано ${n} из 8 для раздатки.`:`Собрано ${n}. Для раздатки нужно ровно 8.`; $('fqLog').textContent=size+(n?' Журнал по порядку: '+vals.join(', ')+'.':'');msg(m); }
  function empty(){names.forEach(i=>{ $('fqC'+i).value='';$('fqP'+i).value=''; });}
  host.querySelectorAll('[data-fq]').forEach(btn=>btn.onclick=()=>{if(vals.length>=24){msg('В учебном журнале не больше 24 наблюдений.',false);return;}vals.push(+btn.dataset.fq);empty();draw('Журнал обновлён. Подсчитай частоты заново.');});
- $('fqUndo').onclick=()=>{vals.pop();empty();draw();};$('fqReset').onclick=()=>{vals.length=0;empty();draw();};
+ $('fqUndo').onclick=()=>{if(vals.length){vals.pop();empty();draw('Последнее наблюдение убрано. Пересчитай частоты по журналу.');}};$('fqReset').onclick=()=>{vals.length=0;empty();draw();};
  function check(){
   const n=vals.length;if(!n){msg('Сначала собери наблюдения; у пустого списка относительная частота не определена.',false);return;}
   const c=names.map(i=>$('fqC'+i).valueAsNumber);
@@ -2388,9 +2389,9 @@ M.rawFrequency7=host=>{
   const sum=r.reduce((a,b)=>rat(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),[0n,1n]);
   if(!eq(sum,[1n,1n])){msg(`Доли в сумме дают ${ratText(sum)}, а должны 1. Знаменатель — число всех наблюдений (${n}).`,false);return;}
   for(const i of names)if(!eq(r[i-1],rat(BigInt(c[i-1]),BigInt(n)))){msg(`Проверь долю для ${i}: в числителе его частота, в знаменателе объём журнала.`,false);return;}
-  msg(`Таблица верна. Частоты: ${c.join(', ')}; доли: ${r.map(ratText).join(', ')}. Сумма частот ${n}; сумма долей 1.`,true);
+  msg(`${n===8?'Таблица верна. Раздатка: все 8 наблюдений учтены.':'Таблица совпадает с журналом. Для раздатки нужно ровно 8 наблюдений.'} Частоты: ${c.join(', ')}; доли: ${r.map(ratText).join(', ')}. Сумма частот ${n}; сумма долей 1.`,true);
  }
- $('fqCheck').onclick=check;host.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}});
+ $('fqCheck').onclick=check;host.querySelectorAll('input').forEach(i=>{i.oninput=()=>msg('Таблица изменена. Перепроверь частоты и доли.');i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}}});
  draw();
 };
 })();

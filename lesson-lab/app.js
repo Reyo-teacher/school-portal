@@ -228,7 +228,14 @@ if(typeof document!=='undefined'){
  function boardView(on){
   board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';
  }
- function wireCheck(form,check){form.onsubmit=e=>e.preventDefault();form.querySelector('button').onclick=check;form.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();check(e)}}}
+ function wireCheck(form,check){
+  form.onsubmit=e=>e.preventDefault();
+  const input=form.querySelector('input,select'),status=$(form.dataset.task+'-status');
+  const invalidate=()=>{if(status.textContent)report(status,'Ответ изменён. Проверь его снова.');};
+  input.addEventListener('input',invalidate);input.addEventListener('change',invalidate);
+  form.querySelector('button').onclick=check;
+  form.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches('input')){e.preventDefault();check(e)}};
+ }
  function choicesFor(id,a){
   const shift=id.charCodeAt(id.length-1)%a.length;
   return [...a.slice(shift),...a.slice(0,shift)];
@@ -277,6 +284,7 @@ if(typeof document!=='undefined'){
    }catch(e){clearModel();report($('fracstatus'),e.message,false)}
   }
   $('fractionForm').onsubmit=e=>e.preventDefault();$('showFrac').onclick=()=>render(false);$('fractionForm').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();render(e.target.id==='prediction')}};$('checkFrac').onclick=()=>render(true);clearModel();
+  $('prediction').addEventListener('input',()=>report($('fracstatus'),'Прогноз изменён. Нажми «Проверить прогноз».'));
   ['vn','vd','pn','pd'].forEach(id=>$(id).addEventListener('input',()=>{clearModel();report($('fracstatus'),'Условия изменились. Проверь новый прогноз или построй полоску.')}));
  }
  const robotHTML=`<p class="muted">Список читается сверху вниз, от переднего плана к заднему. Для управления подходят кнопки и клавиша Tab.</p>
