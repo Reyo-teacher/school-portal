@@ -5086,3 +5086,98 @@ M.rationalMoves99=h=>lesson(h,movements.map(([name,text,a,b,r,d])=>({
  done:'Старт '+a+', '+Math.abs(b)+' '+d.toLowerCase()+', итог '+r+'.'+(name.startsWith('№35')?' Расстояние между исходными числами 2.':'')
 })));
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="22"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Геометрический чертёж">${g}</svg></div>`;
+const L=(a,b,style='')=>`<path d="M${a}L${b}" stroke="#1d6278" stroke-width="2.4" fill="none" ${style}/>`;
+const P=(a,n)=>`<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="#087c70"/>`+T(a[0]-9,a[1]-9,n);
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const yes=['Да','Нет'];
+function lesson(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('plMode','Действие',rows.map(x=>x.name))+'<h3 id="plText"></h3><div id="plFig"></div><div class="frac-form" id="plFields"></div><button id="plCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function reset(){if(!e('plMode').value)e('plMode').selectedIndex=1;a=rows[e('plMode').selectedIndex-1];e('plText').textContent=a.text;
+  if(a.custom){custom(a,e);return;}
+  e('plFig').innerHTML=a.pic(false);e('plFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('pl'+i,l,o):F('pl'+i,l)).join('');
+  hook(e,'plFields',()=>{e('plFig').innerHTML=a.pic(false);stat(e,'Ответ изменён. Проверь снова.');},check);
+  e('plCheck').onclick=check;stat(e,'Прочитай рисунок и сформулируй ответ.');
+ }
+ function check(){for(const [j,[_,v,o,why]] of a.fields.entries()){
+  try{if(o?e('pl'+j).value!==v:!eqv(e,'pl'+j,v)){stat(e,why,false);return;}}
+  catch(err){stat(e,err.message,false);return;}}
+ e('plFig').innerHTML=a.pic(true);stat(e,'Верно. '+a.done,true);}
+ e('plMode').onchange=reset;reset();
+}
+const A=[92,116],B=[202,116],C=[312,116],D=[202,42],E0=[290,164];
+const base=()=>L([21,116],[423,116])+P(A,'A')+P(B,'B')+P(C,'C');
+M.planarAxioms100=h=>lesson(h,[
+ {name:'№1 · определения',text:'На рисунке есть A, B, C, D и E. Выдели нужные фигуры по определению.',fields:[
+ pick('Фигура с двумя концами A и B','Отрезок AB',['Луч AB','Отрезок AB','Прямая AB'],'У отрезка есть ровно два конца.'),
+ pick('Фигура из точки B вправо через C','Луч BC',['Луч BC','Отрезок BC','Угол CBD'],'Луч начинается в B и продолжается за C.'),
+ pick('Фигура из двух лучей BA и BD','Угол ABD',['Треугольник ABD','Угол ABD','Прямая AD'],'Угол состоит из двух лучей с общим началом B.'),
+ pick('Фигура из трёх отрезков AD, DC, CA','Треугольник ADC',['Треугольник ADC','Луч AD','Полуплоскость D'],'Три вершины не лежат на одной прямой.'),
+ pick('Часть плоскости по одну сторону прямой AC','Полуплоскость',['Угол','Полуплоскость','Луч'],'Граница полуплоскости — прямая.')],
+ pic:s=>box((s?'<path d="M20 12H425V116H20Z" fill="#e5f2ef"/>':'')+base()+L(A,D)+L(B,D)+L(C,D)+P(D,'D')+P(E0,'E')+T(378,100,'прямая AC'),198),
+ done:'Луч продолжается в одном направлении, отрезок ограничен концами, угол — два луча, полуплоскость ограничена прямой.'},
+ {name:'№2 · принадлежность и порядок',text:'По чертежу проверь, кто лежит между и кто на другой стороне. Прямая l проходит через A и C.',fields:[
+ f('Число прямых через A и C',1,'Через две различные точки проходит ровно одна прямая.'),
+ pick('Какая точка лежит между A и C?','B',['A','B','C','D'],'B лежит на той же прямой между концами.'),
+ pick('По разные стороны l','D и E',['A и B','D и E','B и C'],'D выше, E ниже, A,B,C на самой прямой.')],pic:()=>box(base()+P(D,'D')+P(E0,'E')+T(397,98,'l'),200),
+ done:'A, B и C принадлежат l; D и E лежат в разных полуплоскостях.'},
+ {name:'№3 · аксиома и теорема',text:'«Вертикальные углы равны». Разверни фразу в условие и заключение, затем отличи аксиому.',fields:[
+ pick('Условие теоремы','Углы вертикальные',['Углы вертикальные','Углы равны','Углы смежные'],'Известно положение углов, равенство надо доказать.'),
+ pick('Заключение','Углы равны',['Углы вертикальные','Углы равны','Углы дополнительные'],'Равенство здесь вывод.'),
+ pick('Что является аксиомой?','Через две разные точки проходит одна прямая',['Вертикальные углы равны','Через две разные точки проходит одна прямая','Любая пара углов равна'],'Аксиома принадлежности принимается без доказательства.')],
+ pic:s=>box(L([73,45],[370,155])+L([73,160],[367,38])+P([220,100],'O')+(s?T(177,100,'α')+T(265,100,'β'):'')+T(220,183,'Две пересекающиеся прямые'),199),
+ done:'Условие: углы вертикальные. Заключение: их меры равны.'}
+]);
+M.measureCongruence100=h=>lesson(h,[
+ {name:'№4 · длина и угол',text:'На луче от A отложены AB=3 см и AC=7 см. Луч OD делит угол AOC на 20° и 35°. Прочитай меры.',fields:[
+ f('BC, см',4,'B лежит между A и C, поэтому 7−3=4.'),
+ f('Мера всего угла, °',55,'20+35=55.'),
+ pick('Сколько точек на выбранном луче на расстоянии 7 см от A?','Одна',['Одна','Две','Бесконечно много'],'Луч задаёт одно направление; расстояние положительно.')],
+ pic:s=>box(L([42,63],[405,63])+P([65,63],'A')+P([170,63],'B')+P([310,63],'C')+T(216,89,s?'3 см + 4 см = 7 см':'AB=3 см; AC=7 см')+L([80,199],[194,199])+L([80,199],[189,159])+L([80,199],[145,106])+P([80,199],'O')+T(210,181,'20°')+T(157,143,'35°'),222),
+ done:'При откладывании существенны начальная точка и выбранная сторона. Меры соседних частей угла складываются.'},
+ {name:'№5 · совмещение треугольников',custom:true,text:'Измени положение второго треугольника. Выясни, когда сохраняются длины и соответствие вершин.'}
+],(a,e)=>{
+ const pts=[[0,0],[105,0],[36,-69]],O=[70,193],V=[278,133];
+ e('plFields').innerHTML=S('mvWay','Преобразование',['Перенос и поворот','Увеличение в 1,5 раза'])+N('mvA','Угол поворота, °',25,-60,60)+S('mvEqual','Равны ли?',yes)+S('mvMatch','Соответствие вершин',['A↔A′, B↔B′, C↔C′','A↔B′, B↔C′, C↔A′']);
+ e('mvWay').selectedIndex=1;
+ const draw=show=>{
+  const k=e('mvWay').selectedIndex===2?1.5:1,t=e('mvA').valueAsNumber*Math.PI/180;
+  if(!Number.isFinite(t)){e('plFig').replaceChildren();return;}
+  const X=pts.map(([x,y])=>[x+O[0],y+O[1]]),W=pts.map(([x,y])=>[V[0]+k*(x*Math.cos(t)-y*Math.sin(t)),V[1]+k*(x*Math.sin(t)+y*Math.cos(t))]);
+  const poly=(p,c)=>`<polygon points="${p.map(z=>z.join(',')).join(' ')}" fill="${c}" stroke="#286179" stroke-width="2"/>`;
+  e('plFig').innerHTML=box(poly(X,'#cdebe3')+poly(W,'#e9dff2')+X.map((p,i)=>P(p,'ABC'[i])).join('')+W.map((p,i)=>P(p,'ABC'[i]+'′')).join('')+(show?T(223,260,k===1?'Соответствующие длины сохранены':'Масштаб изменил длины'):''),
+  280);
+ };
+ function check(){
+  const k=e('mvWay').selectedIndex===2;if(!Number.isFinite(e('mvA').valueAsNumber)||Math.abs(e('mvA').valueAsNumber)>60){stat(e,'Угол поворота от −60° до 60°.',false);return;}
+  if(e('mvEqual').value!==yes[k?1:0]||e('mvMatch').selectedIndex!==1){stat(e,'Сравни соответствующие стороны A и A′, B и B′, C и C′. Поворот сохраняет длины, изменение масштаба нет.',false);return;}
+  draw(true);stat(e,'Верно. '+(k?'Увеличенная фигура не равна исходной.':'Движение даёт равный треугольник. В заданной полуплоскости выбирают соответствующее положение вершины.'),true);
+ }
+ for(const x of e('plFields').querySelectorAll('input,select'))x.oninput=()=>{draw(false);stat(e,'Положение изменено. Проверь снова.');};e('plCheck').onclick=check;draw(false);stat(e,'Предскажи, какие преобразования сохраняют размеры.');
+});
+M.parallelAxiom100=h=>{
+ const e=E(h),mode=['P вне l','P на l'];
+ h.innerHTML='<div id="pxFields" class="frac-form">'+S('pxCase','Положение точки',mode)+N('pxAngle','Угол направления кандидата, °',25,-60,60)+F('pxCount','Сколько других параллельных через P?')+S('pxStatus','Кандидат параллелен l?',yes)+'</div><div id="pxFig"></div><button id="pxCheck" type="button">Проверить положение</button><p id="modelOut" role="status" class="status"></p>';
+ e('pxCase').selectedIndex=1;
+ function draw(s=false){const ang=e('pxAngle').valueAsNumber;if(!Number.isFinite(ang)||Math.abs(ang)>60){e('pxFig').replaceChildren();return;}
+ const v=e('pxCase').value===mode[0],x=218,y=v?72:155,k=Math.tan(ang*Math.PI/180),x0=43,x1=400;
+ let g=L([28,155],[418,155])+T(413,174,'l')+`<defs><clipPath id="pxClip100"><rect x="28" y="20" width="391" height="160"/></clipPath></defs><g clip-path="url(#pxClip100)">`+L([x0,y+(x0-x)*k],[x1,y+(x1-x)*k],'stroke-dasharray="6 4"')+'</g>'+P([x,y],'P');
+ if(s&&v&&k){const i=x+(155-y)/k;if(i>=28&&i<=418)g+=P([i,155],'Пересечение');else g+=T(224,211,'Пересечение за пределами рисунка');}
+ if(!v)g+=T(224,211,'Кандидат проходит через точку самой l');
+ e('pxFig').innerHTML=box(g,233);
+ }
+ function check(){const v=e('pxCase').value===mode[0],a=e('pxAngle').valueAsNumber;if(!Number.isInteger(a)||Math.abs(a)>60){stat(e,'Выбери угол от −60° до 60°.',false);return;}
+ try{if(!eqv(e,'pxCount',v?1:0)||e('pxStatus').value!==yes[v&&a===0?0:1]){stat(e,v?'Через внешнюю точку есть одна параллельная прямая; её направление должно совпасть с l.':'Через P на l любая другая прямая уже пересекает l в P. Совпадение не считаем параллельностью.',false);return;}}
+ catch(err){stat(e,err.message,false);return;}
+ draw(true);stat(e,'Верно. '+(v&&a===0?'Найдено единственное параллельное направление.':v?'Кандидат не параллелен: направления различны.':'Кандидат имеет общую точку с l.'),true);
+ }
+ hook(e,'pxFields',()=>{draw(false);stat(e,'Положение или прогноз изменились.');},check);e('pxCheck').onclick=check;draw(false);stat(e,'Не путай нарисованные фрагменты с целыми прямыми.');
+};
+})();
