@@ -45,7 +45,7 @@
    list.querySelectorAll('section').forEach((t,i)=>{
     const input=t.querySelector('input'),out=t.querySelector('[role="status"]');
     const check=()=>{try{const ok=P().eq(P().parse(input.value),P().parse(current[v][i].key));out.dataset.ok=ok;out.textContent=ok?'Верно.':'Пока неверно. Проверь вычисления и единицы.'}catch(err){out.dataset.ok=false;out.textContent=err.message}};
-    t.querySelector('button').onclick=check;input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();check()}};
+    t.querySelector('button').onclick=check;input.oninput=()=>{if(out.textContent){delete out.dataset.ok;out.textContent='Ответ изменён. Проверь его снова.'}};input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();check()}};
    });
   }
   function make(){
