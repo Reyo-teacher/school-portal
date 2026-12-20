@@ -2611,3 +2611,78 @@ globalThis.SERIES_MODELS.modSystem69=h=>{
  reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const X=x=>230+27*x,Y=y=>165-27*y;
+const grid=Array.from({length:11},(_,i)=>i-5).map(i=>`<path d="M ${X(i)} ${Y(5)}V${Y(-5)} M ${X(-5)} ${Y(i)}H${X(5)}" stroke="${i?'#d2dfe6':'#33536c'}" stroke-width="${i?1:2}"/><text x="${X(i)}" y="${Y(0)+17}" text-anchor="middle" font-size="12">${i===0?'':i}</text><text x="${X(0)-12}" y="${Y(i)-3}" text-anchor="end" font-size="12">${i===0?'0':i}</text>`).join('')+'<text x="376" y="168" font-size="15">x</text><text x="235" y="26" font-size="15">y</text>';
+const say=(q,s,ok)=>{const el=q('modelOut');el.textContent=s;if(ok===undefined)delete el.dataset.ok;else el.dataset.ok=ok};
+const put=(p,n,c,dx=8,dy=-8)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="${c}" stroke="white" stroke-width="1.6"/><text x="${X(p[0])+dx}" y="${Y(p[1])+dy}" font-size="16" fill="${c}" font-weight="700">${n}</text>`;
+const seg=(a,b,c)=>`<path d="M ${X(a[0])} ${Y(a[1])} L ${X(b[0])} ${Y(b[1])}" stroke="${c}" stroke-width="3.5" fill="none"/>`;
+const nm=x=>String(x).replace('-','−');
+M.segmentRelations70=h=>{
+ const a=[
+ [[-4,-2],[1,-2],[-2,2],[4,2],'Параллельны',false],
+ [[-4,2],[4,-2],[-1,-2],[1,2],'Перпендикулярны',false],
+ [[-3,-2],[1,2],[-3,1],[3,1],'Ни то ни другое',false],
+ [[-3,-1],[3,2],[-4,1],[2,4],'Параллельны',true],
+ [[-4,0],[4,0],[1,-4],[1,4],'Перпендикулярны',true]
+ ];
+ const e=k=>h.querySelector('#'+k);
+ h.innerHTML='<label>Чертёж<select id="srCase">'+a.map((_,i)=>'<option>Чертёж '+(i+1)+'</option>').join('')+'</select></label><div class="svgframe"><svg id="srPlot" viewBox="0 0 460 318" role="img"></svg></div><label>Как расположены?<select id="srGuess"><option value="">Выбери</option><option>Параллельны</option><option>Перпендикулярны</option><option>Ни то ни другое</option></select></label><button id="srCheck" type="button">Проверить прогноз</button><p class="status" id="modelOut" role="status"></p>';
+ const current=()=>a[e('srCase').selectedIndex];
+ function draw(){
+  const [p,q,u,v,,line]=current();
+  function clip(p,q){
+   const dx=q[0]-p[0],dy=q[1]-p[1],ts=[];
+   for(const x of [-5,5])if(dx){const t=(x-p[0])/dx;if(Math.abs(p[1]+t*dy)<=5.00001)ts.push(t);}
+   for(const y of [-5,5])if(dy){const t=(y-p[1])/dy;if(Math.abs(p[0]+t*dx)<=5.00001)ts.push(t);}
+   return [Math.min(...ts),Math.max(...ts)].map(t=>[p[0]+t*dx,p[1]+t*dy]);
+  }
+  const A=line?clip(p,q):[p,q],B=line?clip(u,v):[u,v];
+  e('srPlot').innerHTML=grid+seg(...A,'#10695f')+seg(...B,'#91401f')+put(p,'A','#10695f')+put(q,'B','#10695f')+put(u,'C','#91401f',7,17)+put(v,'D','#91401f',7,17);
+  e('srPlot').setAttribute('aria-label',(line?'Две прямые через точки ':'Два отрезка с концами ')+[p,q,u,v].map((n,i)=>'ABCD'[i]+' ('+n.join('; ')+')').join(', ')+'.');
+ }
+ function reset(){e('srGuess').value='';draw();say(e,e('srCase').selectedIndex>=3?'Сравни две прямые. Точки помогают измерить направление.':'Сравни два отрезка. При пересечении проверь, образуется ли прямой угол.');}
+ function check(){
+  const [p,q,u,v,ans]=current(),g=e('srGuess').value,dx=q[0]-p[0],dy=q[1]-p[1],ex=v[0]-u[0],ey=v[1]-u[1];
+  const a=ans==='Параллельны'?'У обеих одинаковый наклон, между ними сохраняется расстояние.':ans==='Перпендикулярны'?'Поверни направление первой на четверть оборота: получишь направление второй, с возможным изменением длины или разворотом.':'Направления различаются, а при пересечении нет прямого угла.';
+  if(g===''){say(e,'Выбери одно описание.',false);return;}
+  const details=`Изменение по клеткам: AB (${dx}; ${dy}), CD (${ex}; ${ey}). ${a}`;
+  say(e,(g===ans?'Верно. ':'Проверь ещё раз. ')+details,g===ans);
+ }
+ e('srCase').onchange=reset;e('srGuess').oninput=()=>say(e,'Прогноз изменён. Проверь ещё раз.');e('srCheck').onclick=check;reset();
+};
+M.coordinatePoint70=h=>{
+ const build=[[3,-2],[-2,4],[0,-3],[4,0],[-3,-1]],read=[[-4,2],[2,-3],[1,4],[0,3],[-3,0]];
+ const e=k=>h.querySelector('#'+k);
+ h.innerHTML='<div class="frac-form"><label>Действие<select id="cpMode"><option>Построй по координатам</option><option>Прочитай координаты</option></select></label><label>Задание<select id="cpCase">'+build.map((_,i)=>'<option>Задание '+(i+1)+'</option>').join('')+'</select></label></div><h3 id="cpTask"></h3><div class="svgframe"><svg id="cpPlot" viewBox="0 0 460 318" role="img"></svg></div><div id="cpMove" role="group" aria-label="Передвинуть точку"><button id="cpL" type="button" aria-label="На клетку влево">←</button> <button id="cpR" type="button" aria-label="На клетку вправо">→</button> <button id="cpU" type="button" aria-label="На клетку вверх">↑</button> <button id="cpD" type="button" aria-label="На клетку вниз">↓</button></div><div id="cpWrite" class="frac-form"><label>x<input id="cpX" type="number" min="-5" max="5" step="1"></label><label>y<input id="cpY" type="number" min="-5" max="5" step="1"></label></div><button type="button" id="cpCheck">Проверить</button><p class="status" role="status" id="modelOut"></p>';
+ let point=[0,0];const drawing=()=>e('cpMode').selectedIndex===0;
+ const goal=()=> (drawing()?build:read)[e('cpCase').selectedIndex];
+ function draw(){
+  const p=drawing()?point:goal();
+  e('cpPlot').innerHTML=grid+put(p,'P','#087b71');
+  e('cpPlot').setAttribute('aria-label','Координатная плоскость; P: '+(drawing()?'текущий выбор ('+p.join('; ')+').':'смещение от нуля '+Math.abs(p[0])+' клеток '+(p[0]<0?'влево':p[0]?'вправо':'по горизонтали нет')+' и '+Math.abs(p[1])+' клеток '+(p[1]<0?'вниз':p[1]?'вверх':'по вертикали нет')+'.'));
+ }
+ function reset(){
+  point=[0,0];e('cpX').value=e('cpY').value='';e('cpWrite').hidden=drawing();e('cpMove').hidden=!drawing();
+  const [x,y]=goal();e('cpTask').textContent=drawing()?`Построй P(${nm(x)}; ${nm(y)}).`:'Запиши координаты отмеченной точки P.';
+  draw();say(e,'Сначала горизонталь x, потом вертикаль y.');
+ }
+ e('cpMode').onchange=e('cpCase').onchange=reset;
+ const move=(x,y)=>{if(!drawing())return;point=[Math.max(-5,Math.min(5,x)),Math.max(-5,Math.min(5,y))];draw();say(e,'Точка передвинута. Проверь её новое положение.');};
+ [['cpL',-1,0],['cpR',1,0],['cpU',0,1],['cpD',0,-1]].forEach(([k,dx,dy])=>e(k).onclick=()=>move(point[0]+dx,point[1]+dy));
+ e('cpPlot').onclick=event=>{
+  const svg=e('cpPlot'),m=svg.getScreenCTM();if(!drawing()||!m)return;
+  const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(m.inverse());
+  if(p.x>=X(-5)-16&&p.x<=X(5)+16&&p.y>=Y(5)-13&&p.y<=Y(-5)+13)move(Math.round((p.x-230)/27),Math.round((165-p.y)/27));
+ };
+ const check=()=>{
+  const [x,y]=goal(),[a,b]=drawing()?point:[e('cpX').valueAsNumber,e('cpY').valueAsNumber];
+  if(!Number.isInteger(a)||!Number.isInteger(b)||Math.abs(a)>5||Math.abs(b)>5){say(e,'Запиши каждую координату целым числом от −5 до 5.',false);return;}
+  if(a===x&&b===y){say(e,`Верно: P(${nm(x)}; ${nm(y)}). Первая координата x, вторая y.`,true);return;}
+  say(e,a===y&&b===x?'Похоже, координаты поменялись местами. Сначала прочитай горизонталь x, потом вертикаль y.':a===x?'Горизонталь выбрана верно. Проверь вертикаль y и её знак.':b===y?'Вертикаль выбрана верно. Проверь горизонталь x и её знак.':'Снова начни из нуля и отложи горизонтальный и вертикальный шаги отдельно.',false);
+ };
+ e('cpCheck').onclick=check;for(const id of ['cpX','cpY']){e(id).oninput=()=>say(e,'Ответ изменён. Перепроверь координаты.');e(id).onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}
+ reset();
+};
+})();
