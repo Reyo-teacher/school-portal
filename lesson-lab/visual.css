@@ -120,3 +120,33 @@ body.lv-reading #main>.nav{display:none}
  #lesson .lv-front-study .robot-work .svgframe{margin:.35rem 0;padding:.15rem}
  #lesson .lv-front-study p.muted{font-size:.82rem}
 }
+
+/* The sphere investigation stays first on the board. Other lessons keep their layout. */
+@media screen {
+ .board #lesson[data-sphere-board] .hero[data-lv-grade]{
+  display:block; padding:.56rem .95rem; margin:0 0 .35rem; min-height:0;
+ }
+ .board #lesson[data-sphere-board] .hero .lv-art,.board #lesson[data-sphere-board] .hero .lv-goal,
+ .board #lesson[data-sphere-board] #stage1>.kicker {display:none}
+ .board #lesson[data-sphere-board] .hero h1{font-size:clamp(22px,2.55vw,35px);margin:.08em 0 .12em;line-height:1.08}
+ .board #lesson[data-sphere-board] .steps{margin:.25rem 0;padding:.35rem .7rem}
+ .board #lesson[data-sphere-board] #stage1{padding:.55rem .85rem}
+ .board #lesson[data-sphere-board] #stage1>h2{font-size:1em;margin:0 0 .18em;line-height:1.2}
+ .board #lesson[data-sphere-board] #stage1>p{font-size:clamp(17px,1.7vw,23px);line-height:1.3;margin:0 0 .45em}
+ .board #lesson[data-sphere-board] #seriesModel{display:grid;min-width:0;gap:.3rem .8rem;align-items:start}
+ .board #lesson[data-sphere-board] #seriesModel #modelControls{font-size:clamp(16px,1.65vw,23px)}
+ .board #lesson[data-sphere-board] #seriesModel #modelControls .frac-form{margin:0}
+ .board #lesson[data-sphere-board] #seriesModel #modelControls input{min-height:44px;font-size:1.05em;max-width:100%}
+ .board #lesson[data-sphere-board] #seriesModel #modelRun{min-height:44px;font-size:.87em}
+ .board #lesson[data-sphere-board] #seriesModel .svgframe{margin:0;min-width:0}
+ .board #lesson[data-sphere-board] #seriesModel .svgframe svg{width:100%;height:auto;max-height:340px}
+ .board #lesson[data-sphere-board] #seriesModel #modelOut{font-size:clamp(17px,1.65vw,23px);margin:0}
+}
+@media screen and (min-width:850px){
+ .board #lesson[data-sphere-board] .steps{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+ .board #lesson[data-sphere-board] .steps #stepChoice{max-width:23ch}
+ .board #lesson[data-sphere-board] #seriesModel{grid-template-columns:minmax(220px,1fr) minmax(0,2.25fr)}
+ .board #lesson[data-sphere-board] #seriesModel #modelControls .frac-form{grid-template-columns:minmax(0,1fr)}
+ .board #lesson[data-sphere-board] #seriesModel .svgframe{grid-column:2;grid-row:1 / span 2}
+ .board #lesson[data-sphere-board] #seriesModel #modelOut{grid-column:1;grid-row:2;align-self:start}
+}

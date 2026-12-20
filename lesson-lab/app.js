@@ -192,6 +192,7 @@ if(typeof document!=='undefined'){
    catch{if(!panel.hidden&&field.value===value){field.focus();field.select();status.textContent='Автокопирование недоступно. Скопируйте выделенную ссылку вручную (Ctrl/Cmd+C или меню телефона).'}}
   };
  }
+ let sphereLayout=null;
  let favorites=new Set(get('favorites',[])), only=false, limit=20, current='', step=0, board=false, interval, seconds=0, timerEnd=0;
  document.querySelectorAll('[data-portal]').forEach(a=>a.href=urlFor('index.html'));
  function report(el,text,ok){el.textContent=text;if(ok===undefined)delete el.dataset.ok;else el.dataset.ok=ok}
@@ -343,10 +344,6 @@ if(typeof document!=='undefined'){
   compactControls();
   const n=lesson.querySelector('nav[aria-label="Режим урока"]')||hero;
   const model=globalThis.LessonMotion?.mount(k,n);
-  if(k==='planeSphere11'){
-   const full=$('seriesModel');
-   if(full){const hint=document.createElement('p');hint.className='muted';hint.textContent='В ролике плоскость поднимают выше центра: возьми z = 3, 4, 5 или 6. Здесь z — высота со знаком, а расстояние d = |z|. Сравни z = 4 и z = −4.';full.before(hint);}
-  }
   if(model){model.hidden=step>1;if(k==='pctGrid77')pctLink(model);button.remove();}
   else{
    const explore=$('stage1'); if(explore){
@@ -368,6 +365,21 @@ if(typeof document!=='undefined'){
    }
   }
   const clip=attachStudyVideo(k,model);if(clip)clip.hidden=step>1;
+  if(k==='planeSphere11'){
+   lesson.setAttribute('data-sphere-board','');
+   const scene=$('stage1'), steps=lesson.querySelector('.steps');
+   const sceneHome=document.createComment('sphere-scene'), stepsHome=document.createComment('sphere-steps');
+   scene.before(sceneHome);steps.before(stepsHome);
+   const sync=()=>{
+    if(board&&step===1){
+     if(scene.previousElementSibling!==n)n.after(scene,steps);
+    }else{
+     if(stepsHome.nextSibling!==steps)stepsHome.after(steps);
+     if(sceneHome.nextSibling!==scene)sceneHome.after(scene);
+    }
+   };
+   sphereLayout=sync;
+  }
  }
  function renderSearch(){
   stampCatalog();
@@ -377,6 +389,10 @@ if(typeof document!=='undefined'){
   if(Array.from($('quickPick').options).some(o=>o.value===previous))$('quickPick').value=previous;
   $('quickGo').disabled=!offline;
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
+  const pairs=groups.filter(gr=>gr.length>1).length;
+  $('countHelp').textContent=pairs?'Один и тот же урок в двух версиях — одна карточка. Прежняя версия считается в «Каталоге», автономная — в «Без сети». Пар в этой выдаче: '+pairs+'.':'';
+  $('countHelp').hidden=!pairs;
+
   const wantedSubject=$('subject').value,wantedGrade=$('grade').value;
   const hasGrade=all.some(r=>(!wantedGrade||+wantedGrade===r.g)&&(!wantedSubject||wantedSubject===r.sid||(wantedSubject==='math'&&isMath(r.sid))));
   const noResults=hasGrade?'Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.':'В этом классе для выбранного предмета материалы пока не опубликованы. Выберите другой класс или сбросьте фильтры.';
@@ -418,7 +434,7 @@ if(typeof document!=='undefined'){
   step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach(x=>x.hidden!==undefined&&(x.hidden=x.id!=='stage'+step));
   $('stepChoice').value=step;$('stepPosition').textContent='Этап '+(step+1)+' из 6';$('prevStep').disabled=step===0;$('nextStep').disabled=step===5;
   const link=$('stageLink');link.hidden=!shareStages.has(step);link.setAttribute('aria-expanded','false');$('stageSharePanel').hidden=true;$('stageShareURL').value='';
-  resetTimer();if(focus){const h=$('stage'+step);h.focus();h.scrollIntoView({block:'start'})}
+  resetTimer();sphereLayout?.();if(focus){const h=$('stage'+step);h.focus();h.scrollIntoView({block:'start'})}
  }
  function initTimer(){
   $('timeToggle').onclick=()=>{
@@ -430,7 +446,7 @@ if(typeof document!=='undefined'){
   $('resetTimer').onclick=resetTimer;
  }
  function boardView(on){
-  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';
+  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';sphereLayout?.();if(board&&step===1&&sphereLayout)window.scrollTo(0,0);
  }
  function wireCheck(form,check){
   form.onsubmit=e=>e.preventDefault();
@@ -553,7 +569,7 @@ if(typeof document!=='undefined'){
  function displayLesson(k){
   $('practiceTool').hidden=true;
   current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;document.body.classList.toggle('lv-reading',!!d);
-  delete lesson.dataset.lvOpenModel;
+  delete lesson.dataset.lvOpenModel;lesson.removeAttribute('data-sphere-board');sphereLayout=null;
   if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
   if(Object.hasOwn(series,k)){displaySeries(k,d);decorateLesson(k);return}
   const math=k==='math';
