@@ -2112,7 +2112,16 @@ function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new S
  const foundById=new Map(found.map(r=>[r.id,r])), paired=new Set(found.filter(r=>r.pair&&foundById.has(r.pair)).map(r=>r.pair));
  return {offline:found.filter(r=>r.offline).length,legacy:found.filter(r=>!r.offline).length,groups:found.filter(r=>!paired.has(r.id)).map(r=>r.pair&&foundById.has(r.pair)?[r,foundById.get(r.pair)]:[r])};
 }
-globalThis.PortalSearch={searchIndex,findLessons};
+// Editorial thematic links are deliberately separate from the lesson index and from number matching.
+const CATALOG_PRACTICE={
+ 'math:5:112':['fractionSteps5'],
+ 'math:5:113':['fractionSteps5']
+};
+function relatedPractice(group,byId,exactLabIds){
+ const keys=new Set(group.filter(r=>!r.offline).flatMap(r=>CATALOG_PRACTICE[r.sid+':'+r.g+':'+r.n]||[]));
+ return [...keys].map(k=>byId.get('lab-'+k)).filter(r=>r&&!exactLabIds.has(r.id));
+}
+globalThis.PortalSearch={searchIndex,findLessons,relatedPractice};
 if(typeof document!=='undefined'){
  const catalog=$('catalog'),lesson=$('lesson'),pack=$('printpack'), rows=globalThis.LAB_INDEX, lessons=globalThis.LAB_LESSONS;
  const series=globalThis.SERIES_LESSONS||{}; Object.assign(lessons,series);
@@ -2180,6 +2189,7 @@ if(typeof document!=='undefined'){
  function filtered(){return findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,only,favorites});}
  function renderSearch(){
   const {legacy,offline,groups}=filtered(), previous=$('quickPick').value;
+  const exactLabIds=new Set(groups.flat().filter(r=>r.offline).map(r=>r.id));
   $('quickPick').innerHTML='<option value="">Выберите урок</option>'+groups.flat().filter(r=>r.offline).map(r=>'<option value="'+r.lab+'">'+safe(lessons[r.lab].label+' · '+r.t)+'</option>').join('');
   if(Array.from($('quickPick').options).some(o=>o.value===previous))$('quickPick').value=previous;
   $('quickGo').disabled=!offline;
@@ -2196,7 +2206,7 @@ if(typeof document!=='undefined'){
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
     const star=favorites.has(v.id);
     return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span><div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
-   }).join('')+'</div></article>';
+   }).join('')+relatedPractice(group,byId,exactLabIds).map(v=>'<aside class="result-actions" aria-label="Тематическая рекомендация"><span class="availability available">Дополнительная практика · без номера КТП</span><p class="muted">'+safe(v.t)+'</p><a class="button" data-open="'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab))+'">Ещё практика по этой теме</a><p class="muted">Не входит в точные результаты поиска.</p></aside>').join('')+'</div></article>';
   }).join(''):'<p class="muted">Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.</p>';
   $('more').hidden=groups.length<=limit;
   document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open));
