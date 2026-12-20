@@ -202,6 +202,7 @@ if(typeof document!=='undefined'){
   const sp=paramsNow();
   for(const [id,param] of [['subject','subject'],['grade','grade'],['quarter','quarter']])$(id).value=Array.from($(id).options).some(o=>o.value===sp.get(param))?sp.get(param):'';
   $('query').value=sp.get('q')||'';
+  for(const key of ['video','motion'])$('media-'+key).setAttribute('aria-pressed',String(sp.get(key)==='1'));
   only=sp.get('fav')==='1';$('onlyfav').setAttribute('aria-pressed',only);
  }
  function savePrefs(){
@@ -209,6 +210,7 @@ if(typeof document!=='undefined'){
   for(const [id,param] of [['query','q'],['subject','subject'],['grade','grade'],['quarter','quarter']]){
    const value=$(id).value.trim();if(value)sp.set(param,value);else sp.delete(param);
   }
+  for(const key of ['video','motion']){if($('media-'+key).getAttribute('aria-pressed')==='true')sp.set(key,'1');else sp.delete(key)}
   if(only)sp.set('fav','1');else sp.delete('fav');
   liveSearch=sp;try{history.replaceState({...history.state,labScroll:0,labLimit:limit},'',navURL(sp,location.hash))}catch{}
  }
@@ -225,7 +227,7 @@ if(typeof document!=='undefined'){
   }
  }
  const activeTopic=()=>Object.hasOwn(topicLabels,liveSearch.get('topic'))?liveSearch.get('topic'):'';
- function filtered(){return findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,topic:activeTopic(),only,favorites});}
+ function filtered(){return matchingMedia(findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,topic:activeTopic(),only,favorites}));}
  function stampCatalog(){
   const g=$('grade').value,sub=$('subject').value,q=$('quarter').value,topic=activeTopic();
   const v=globalThis.LessonVisual;
@@ -265,6 +267,24 @@ if(typeof document!=='undefined'){
   math5review:{slug:'math5review',len:'25 с',title:'Порции и остаток: 7/8 л по 1/4 л',steps:['Перепиши размер порции в тех же долях: 1/4 л = 2/8 л.','В 7/8 л выдели по две восьмых подряд, пока хватает на полный стакан.','Три стакана полны, осталась 1/8 л. Проверь: 3 × 1/4 + 1/8 = 7/8.']},
   inputOutput25:{slug:'input-output-25',len:'23 с',title:'Как Python сохраняет ведущий ноль',steps:['Введите 07. input() сохраняет строку code = "07".','Для расчёта преобразуйте копию: int(code) × 12 = 7 × 12 = 84.','В f-строку подставьте исходный code для подписи и число total для цены: «Заказ 07: 84 ₸».']}
  };
+ const percentVideo={slug:'pct-grid-77',steps:['Возьми сетку из 100 клеток и закрась 25. Спрогнозируй, какая это часть целого.','Раздели сетку на четыре равных квадрата по 25 клеток. Закрашен один из четырёх: 25% = 25/100 = 0,25 = 1/4.','Проверь себя: закрась 30 клеток и объясни, почему 30% = 30/100 = 3/10.']};
+ const videoIn=k=>k==='pctGrid77'||k==='percent5'?percentVideo:publicVideos[k];
+ const motionIn=k=>Object.hasOwn(globalThis.LessonMotion?.versions||{},k);
+ const uniqueVideoCounts=new Map();
+ for(const r of all){const clip=videoIn(r.lab);if(clip)uniqueVideoCounts.set(clip.slug,(uniqueVideoCounts.get(clip.slug)||0)+1)}
+ const activeMedia=()=>['video','motion'].filter(key=>$('media-'+key).getAttribute('aria-pressed')==='true');
+ function matchingMedia(result){
+  const filter=activeMedia();if(!filter.length)return result;
+  const groups=result.groups.filter(group=>group.some(r=>filter.every(f=>f==='video'?!!videoIn(r.lab):motionIn(r.lab))));
+  const records=groups.flat();
+  return {groups,offline:records.filter(r=>r.offline).length,legacy:records.filter(r=>!r.offline).length};
+ }
+ function lessonMediaBadges(k){
+  const clip=videoIn(k), animated=motionIn(k);
+  if(!clip&&!animated)return '';
+  const shared=clip&&uniqueVideoCounts.get(clip.slug)>1;
+  return '<p class="media-badges">'+(clip?'<span>'+(OFFLINE?'Шаги вместо видео':'Видео')+(shared?' · общее':'')+'</span>':'')+(animated?'<span>Мини-исследование</span>':'')+'</p>';
+ }
  function attachStudyVideo(k,near){
   const v=publicVideos[k];if(!v||!near)return;
   const box=document.createElement('details');box.className='lm-video';
@@ -318,6 +338,8 @@ if(typeof document!=='undefined'){
   if(OFFLINE){
    const b=document.createElement('button');b.type='button';b.className='button';b.textContent='Тренировка процентов без сети →';
    b.onclick=()=>showStep(1);slot.append(b);
+   const guide=document.createElement('details');const title=document.createElement('summary');title.textContent='Шаги вместо видео';guide.append(title);
+   const list=document.createElement('ol');for(const step of percentVideo.steps){const li=document.createElement('li');li.textContent=step;list.append(li)}guide.append(list);slot.append(guide);
   }else{
    const a=document.createElement('a');a.className='button lv-action-link';a.href='./visual-media/pct-grid-77.html';
    a.target='_blank';a.rel='noopener';a.textContent='Видео и тренировка · 24 с';slot.append(a);
@@ -390,20 +412,23 @@ if(typeof document!=='undefined'){
   if(Array.from($('quickPick').options).some(o=>o.value===previous))$('quickPick').value=previous;
   $('quickGo').disabled=!offline;
   $('count').textContent='Каталог: '+legacy+' из '+rows.length+' · Без сети: '+offline+' из '+(all.length-rows.length)+' · Карточек: '+groups.length+(groups.length>limit?' (видно '+limit+')':'');
+  const mediaRecords=groups.flat(),clips=new Set(mediaRecords.map(r=>videoIn(r.lab)?.slug).filter(Boolean));
+  const videoLessons=mediaRecords.filter(r=>videoIn(r.lab)).length, minis=mediaRecords.filter(r=>motionIn(r.lab)).length;
+  $('mediaCount').textContent=(OFFLINE?'Роликов в этой выдаче (доступны шаги): ':'Уникальных роликов: ')+clips.size+' · Уроков с '+(OFFLINE?'шагами вместо видео':'видео')+': '+videoLessons+' · Авторских мини-исследований: '+minis+'.';
   const pairs=groups.filter(gr=>gr.length>1).length;
   $('countHelp').textContent=pairs?'Один и тот же урок в двух версиях — одна карточка. Прежняя версия считается в «Каталоге», автономная — в «Без сети». Пар в этой выдаче: '+pairs+'.':'';
   $('countHelp').hidden=!pairs;
 
   const wantedSubject=$('subject').value,wantedGrade=$('grade').value;
   const hasGrade=all.some(r=>(!wantedGrade||+wantedGrade===r.g)&&(!wantedSubject||wantedSubject===r.sid||(wantedSubject==='math'&&isMath(r.sid))));
-  const noResults=hasGrade?'Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.':'В этом классе для выбранного предмета материалы пока не опубликованы. Выберите другой класс или сбросьте фильтры.';
+  const noResults=hasGrade&&activeMedia().length?'Нет уроков с выбранным видом демонстрации при этих условиях. Отключите «'+activeMedia().map(k=>k==='video'?(OFFLINE?'Шаги вместо видео':'С видео'):'С анимацией').join('» или «')+'» или сбросьте фильтры.':hasGrade?'Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.':'В этом классе для выбранного предмета материалы пока не опубликованы. Выберите другой класс или сбросьте фильтры.';
   $('results').innerHTML=groups.length?groups.slice(0,limit).map(group=>{
    const r=group[0], refs=[...new Set([...(r.ktpNums||[]),...(r.refs||[]),...(r.n?[r.n]:[])])].sort((a,b)=>a-b);
    const input=$('query').value.trim(), exact=input.match(/(?:^|\s)№\s*(\d+)(?![\d.])/u)||input.match(/^(\d+)$/);
    const picked=exact&&refs.includes(+exact[1])?+exact[1]:null;
    const label=r.s+' · '+r.g+' класс · '+r.q+' четверть'+(refs.length?' · № '+(picked??refs.join(', ')):'');
    const shared= r.offline&&refs.length>1?' <p class="muted">Общий модуль для номеров: '+safe(refs.map(n=>'№ '+n).join(', '))+'</p>':'';
-   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3>'+(r.schoolTitles?.[0]&&norm(r.schoolTitles[0])!==norm(r.t)?'<p class="muted">Тема КТП: '+safe(r.schoolTitles[0])+'</p>':'')+'<p class="muted">'+safe(label)+'</p>'+shared+'<p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
+   return '<article class="result"><div class="result-main"><h3>'+safe(r.t)+'</h3>'+lessonMediaBadges(r.lab)+(r.schoolTitles?.[0]&&norm(r.schoolTitles[0])!==norm(r.t)?'<p class="muted">Тема КТП: '+safe(r.schoolTitles[0])+'</p>':'')+'<p class="muted">'+safe(label)+'</p>'+shared+'<p class="muted result-goal">'+safe(r.o||'Код цели не указан')+'</p>'+group.map(v=>{
     const name=v.offline?'Открыть автономный урок'+(refs.length===1?' № '+refs[0]:''):group.length===2?'Открыть прежний урок № '+v.n:'Открыть урок № '+v.n;
     const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
@@ -421,7 +446,12 @@ if(typeof document!=='undefined'){
  $('lvTopicGrid').onclick=e=>{const b=e.target.closest('[data-lv-topic]');if(!b)return;pickTopic(activeTopic()===b.dataset.lvTopic?'':b.dataset.lvTopic);$('lvTopicTitle').focus();};
  $('more').onclick=()=>{limit+=20;renderSearch()};
  $('onlyfav').onclick=()=>{only=!only;$('onlyfav').setAttribute('aria-pressed',only);refreshSearch()};
- $('clearFilters').onclick=()=>{liveSearch.delete('topic');['query','subject','grade','quarter'].forEach(id=>$(id).value='');$('onlyfav').setAttribute('aria-pressed','false');only=false;refreshSearch();$('query').focus()};
+ for(const key of ['video','motion'])$('media-'+key).onclick=e=>{
+  const b=e.currentTarget;b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));refreshSearch();
+ };
+ if(OFFLINE)$('media-video').textContent='Шаги вместо видео';
+ $('clearFilters').onclick=()=>{
+  for(const key of ['video','motion'])$('media-'+key).setAttribute('aria-pressed','false');liveSearch.delete('topic');['query','subject','grade','quarter'].forEach(id=>$(id).value='');$('onlyfav').setAttribute('aria-pressed','false');only=false;refreshSearch();$('query').focus()};
  function sensor(el){const m=Math.floor(seconds/60),s=seconds%60;el.textContent=m+':'+String(s).padStart(2,'0')}
  function stopTimer(){clearInterval(interval);interval=0}
  function pauseTimer(){seconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));stopTimer();sensor($('clock'))}
