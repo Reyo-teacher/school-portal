@@ -2395,3 +2395,54 @@ M.rawFrequency7=host=>{
  draw();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+function fractions(host,files,headings){
+ const sel=(id,label,opts)=>'<label>'+label+'<select id="'+id+'">'+opts.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></label>';
+ host.innerHTML=sel('flRow','Сценарий для занятия',headings)+ '<div id="flCases"></div><h3 id="flExpr"></h3><div class="frac-form"><label>Прогноз: общий знаменатель<input id="flD" inputmode="numeric"></label><label>Прогноз: значение<input id="flVal" placeholder="Дробь или смешанное число"></label></div><button id="flCheck" type="button">Проверить прогноз и расчёт</button><div id="flPic"></div><p class="status clue" id="modelOut" role="status"></p>';
+ const $=id=>host.querySelector('#'+id);
+ let t;
+ const say=(s,ok)=>{const p=$('modelOut');p.textContent=s;if(ok===undefined)delete p.dataset.ok;else p.dataset.ok=ok;};
+ function clear(){ $('flPic').replaceChildren();say('Поля изменились. Снова проверь общий знаменатель и ответ.'); }
+ function present(){
+  t=files[+$('flRow').value][+$('flCase').value];
+  $('flExpr').textContent=t.join(' ');$('flD').value=$('flVal').value='';$('flPic').replaceChildren();
+  say('Сначала предположи, на сколько одинаковых долей нужно разделить целую полоску.');
+ }
+ function scenario(){
+  $('flCases').innerHTML=sel('flCase','Действие',files[+$('flRow').value].map(t=>t.join(' ')));
+  $('flCase').onchange=present;present();
+ }
+ function check(){
+  const [la,op,lb]=t;
+  // Use written denominators for the common-denominator step, even with reducible fractions.
+  const written=s=>BigInt(s.match(/\/(\d+)$/)?.[1]||1);
+  const da=written(la),db=written(lb),l=da*db/gcd(da,db);
+  try {
+   if(!/^\d+$/.test($('flD').value.trim())||$('flD').value.trim().length>3)throw Error('Введи положительный общий знаменатель целым числом.');
+   const d=BigInt($('flD').value.trim());
+   if(!d||d%da||d%db){say('Этот знаменатель должен делиться на '+da+' и на '+db+'. Не складывай знаменатели.',false);return;}
+   if(d>60n){say('Такой знаменатель может быть общим, но для рисунка выбери не больше 60. Наименьший общий помогает уместить доли.',false);return;}
+   const a=parse(la),b=parse(lb),result=rat(a[0]*b[1]+(op==='+'?1n:-1n)*b[0]*a[1],a[1]*b[1]);
+   const prediction=parse($('flVal').value),ok=eq(prediction,result);
+   if(!ok){const hint=op==='−'&&la.includes(' ')?'Если долей в первой дробной части не хватает, разменяй одну целую на '+d+' долей.':op==='−'&&!la.includes('/')?'Представь каждую целую как '+d+'/'+d+'.':'После приведения складывай или вычитай только числа долей; при переносе '+d+' долей образуют целую.';
+    say('Знаменатель подходит, но прогноз значения не совпал. '+hint,false);return;}
+   const na=a[0]*d/a[1],nb=b[0]*d/b[1],nr=result[0]*d/result[1],scale=Number(d);
+   const whole=Math.ceil(Number([na,nb,nr].reduce((z,n)=>n>z?n:z,0n))/scale),total=Math.max(1,whole)*scale;
+   const w=440/total,y=[28,70,112], labels=['Первая','Вторая','Ответ'];
+   const colors=['#067c73','#975c31','#2b639c'];
+   const body=[na,nb,nr].map((n,i)=>{
+    const lines=Array.from({length:total+1},(_,j)=>`<path d="M${70+j*w} ${y[i]}v19" stroke="#244657" stroke-width="${j%scale===0?1.35:.3}"/>`).join('');
+    return `<text x="5" y="${y[i]+14}">${labels[i]}</text><rect x="70" y="${y[i]}" width="${w*Number(n)}" height="19" fill="${colors[i]}"/><rect x="70" y="${y[i]}" width="440" height="19" fill="none" stroke="#244657"/>`+lines;
+   }).join('');
+   $('flPic').innerHTML='<div class="svgframe"><svg viewBox="0 0 520 143" role="img" aria-label="Три одинаково размеченные полоски; усиленные линии отделяют целые.">'+body+'</svg></div>';
+   const rem=result[0]%result[1],wh=result[0]/result[1],mixed=wh>0n&&rem?' = '+wh+' '+rem+'/'+result[1]:'';
+   say(`Верно: ${na}/${d} ${op} ${nb}/${d} = ${nr}/${d} = ${ratText(result)}${mixed}. Толстая черта отделяет целую. Наименьший общий знаменатель: ${l}.`,true);
+  } catch(e){say(e.message,false);}
+ }
+ $('flRow').onchange=scenario;$('flCheck').onclick=check;for(const id of ['flD','flVal']){const p=$(id);p.oninput=clear;p.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}};}
+ scenario();
+}
+M.fractionAddSub66=host=>fractions(host,[[["3/8","+","2/8"],["7/9","−","2/9"],["1/2","+","1/3"],["3/4","−","1/6"]],[["2/7","+","4/7"],["8/11","−","5/11"],["1/2","+","1/8"],["5/6","−","1/3"]],[["3/10","+","1/10"],["9/14","−","3/14"],["2/3","+","1/6"],["7/8","−","1/4"]],[["4/9","+","2/9"],["5/6","−","2/6"],["3/5","+","1/2"],["7/10","−","1/4"]],[["3/7","+","2/7"],["8/13","−","3/13"],["2/5","+","1/10"],["5/8","−","1/6"]]],["Печатный КТП №46","Печатный КТП №47","Печатный КТП №48","Печатный КТП №49","Печатный КТП №50"]);
+M.mixedOperations66=host=>fractions(host,[[["3","−","3/4"],["1 3/4","+","2 1/2"],["3 1/4","−","1 3/4"]],[["4","−","5/6"],["2 2/3","+","1 5/6"],["4 1/3","−","2 5/6"]],[["2","−","3/8"],["1 1/2","+","3 3/8"],["5 1/8","−","2 3/4"]],[["5","−","2/3"],["3 2/3","+","1 5/6"],["4 1/6","−","2 2/3"]],[["4","−","7/10"],["2 3/5","+","1 7/10"],["5 1/2","−","3 4/5"]],[["3","−","5/12"],["2 3/4","+","1 5/6"],["5 1/3","−","2 3/4"]]],["Печатный КТП №51","Печатный КТП №52","Печатный КТП №53","Печатный КТП №54","Печатный КТП №55","Печатный КТП №56"]);
+})();
