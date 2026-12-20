@@ -3112,3 +3112,89 @@ M.pctPart77=h=>model(h,{"131":[["Блокнот стоит 3200 ₸. Скидк�
 M.pctWhole77=h=>model(h,{"132":[["10% цены пенала составили 450 ₸. Найди полную цену.",450,4500,10,"whole"],["Скидка 20% составила 960 ₸. Какова исходная цена кружки?",960,4800,20,"whole"]],"134":[["После скидки 25% за рюкзак заплатили 9000 ₸. Это 75% исходной цены. Какова исходная цена?",9000,12000,75,"whole"],["3600 ₸ составляют 45% бюджета на материалы. Найди весь бюджет.",3600,8000,45,"whole"]]},false);
 M.pctMoney77=h=>model(h,{"135":[["Тетради стоили 2500 ₸. Магазин снизил цену на 12%. Какова цена после скидки?",300,2500,12,"afterDiscount"],["Один и тот же набор в двух магазинах стоит 1800 ₸ и 2250 ₸. Какой процент составляет дешёвый набор от дорогого?",1800,2250,80,"ratio"]],"136":[["После скидки 15% за книгу заплатили 5100 ₸. Какова исходная цена?",5100,6000,85,"whole"],["Школьный набор стоил 7500 ₸. Его цена выросла на 8%. Сколько он стоит теперь?",600,7500,8,"afterRaise"]],"137":[["Конструктор подешевел с 10000 ₸ до 8200 ₸. На сколько процентов снизилась цена?",1800,10000,18,"ratio"],["Набор подорожал с 5000 ₸ до 5600 ₸. На сколько процентов выросла цена?",600,5000,12,"ratio"]],"138":[["Наушники стоили 8000 ₸, их цену снизили на 25%. Потом новую цену увеличили на 25%. Найди окончательную цену.",1500,6000,25,"afterDouble"],["Команда потратила 2400 ₸, что составляет 30% бюджета проекта. Сколько тенге у неё осталось?",2400,8000,30,"remainder"]]},false);
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,sel=(id,n,opts)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+opts.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',inp=(i,n)=>'<label>'+safe(n)+'<input id="'+i+'" inputmode="text" maxlength="44"></label>';
+const E=h=>k=>h.querySelector('#'+k),msg=(e,t,ok)=>{const o=e('modelOut');o.textContent=t;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const wire=(e,ids,action,dirty)=>ids.forEach(k=>{const i=e(k);i.oninput=dirty;i.onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing&&i.tagName==='INPUT'){z.preventDefault();action();}};});
+const cap=(x,y,s)=>`<text x="${x}" y="${y}" font-size="15" text-anchor="middle" fill="#22455c">${safe(s)}</text>`;
+const cases=[
+ {r:[7,2,5,2],q:'Как назвать число, которое встречается чаще других?',a:'Мода',why:'Мода — самое частое значение, а не номер места.'},
+ {r:[8,1,4,1,4],q:'Что показывает разницу между крайними значениями?',a:'Размах',why:'Размах равен максимуму минус минимум.'},
+ {r:[9,2,5,2,7],q:'Как назвать число на среднем месте после упорядочения?',a:'Медиана',why:'Медиана делит упорядоченный ряд; при чётной длине берут среднее двух центральных.'},
+ {r:[10,2,6,6],q:'Как назвать результат «сумма значений поделить на их число»?',a:'Среднее арифметическое',why:'Берём все значения и делим сумму на число наблюдений.'},
+ {r:[1,3,8,12],q:'Как называется среднее двух центральных значений в упорядоченном ряду чётной длины?',a:'Медиана',why:'Центральные значения — 3 и 8, их полусумма даёт медиану.'},
+ {r:[4,2,4,7,7],q:'Какая характеристика может иметь в этом ряду два значения?',a:'Мода',why:'Два значения встречаются одинаково часто, чаще остальных.'}
+];
+function stats(h,defs){
+ const e=E(h),opts=['Среднее арифметическое','Медиана','Мода','Размах'],cur=()=>cases[e('stCase').selectedIndex-1]||cases[0];
+ h.innerHTML=sel('stCase','Учебный набор',cases.map((_,i)=>'Набор '+(i+1)))+'<h3 id="stRow"></h3><div id="stViz"></div><div class="frac-form" id="stFields"></div><button id="stCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ function sorted(c){return [...c.r].sort((x,y)=>x-y);}
+ function arr(s){return s.trim().split(/[;,\s]+/).filter(Boolean).map(Number);}
+ function plot(c,proved){
+  const r=proved?sorted(c):c.r,k=r.length,W=430/k,top=Math.max(...r);
+  const n=r.map((x,j)=>`<rect x="${38+j*W}" y="${125-75*x/top}" width="${W*.56}" height="${75*x/top}" rx="4" fill="${proved&& (j===Math.floor(k/2)||j===Math.floor((k-1)/2))?'#e3a45d':'#5ab7a8'}"/>`+cap(38+j*W+W*.28,151,x)).join('');
+  e('stViz').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 169" role="img" aria-label="${proved?'Упорядоченный':'Исходный'} ряд: ${r.join(', ')}.">${n}</svg></div>`;
+ }
+ function check(){
+  const c=cur(),r=sorted(c),k=r.length;
+  if(defs){if(e('stName').value!==c.a){msg(e,'Проверь действие: все числа → среднее, центр ряда → медиана, повтор → мода, крайние → размах.',false);return;}
+   plot(c,true);msg(e,'Верно. '+c.why,true);return;}
+  try{
+   const a=arr(e('stSort').value);if(a.length!==k||a.some((x,i)=>x!==r[i])){msg(e,'Сначала запиши все значения по возрастанию, не теряя повторов.',false);return;}
+   const counts=r.map(x=>r.filter(y=>x===y).length),top=Math.max(...counts),m=[...new Set(r.filter((_,i)=>counts[i]===top))],given=e('stMode').value.trim();
+   const n=k%2?rat(BigInt(r[(k-1)/2]),1n):rat(BigInt(r[k/2-1]+r[k/2]),2n);
+   for(const [id,expected,tip] of [['stMean',rat(BigInt(r.reduce((a,b)=>a+b,0)),BigInt(k)),'Сложи все наблюдения и раздели на их количество.'],['stMed',n,'Возьми одно срединное значение или среднее двух центральных.'],['stSpan',rat(BigInt(r[k-1]-r[0]),1n),'Размах — максимум минус минимум.']])if(!eq(parse(e(id).value),expected)){msg(e,tip,false);return;}
+   const mode=arr(given).sort((a,b)=>a-b);
+   if(top===1?given.toLowerCase()!=='нет':mode.length!==m.length||mode.some((x,i)=>x!==m[i])){msg(e,top===1?'Ничто не повторяется: в этой задаче пишем «нет моды». В поле введи «нет».':'Посчитай повторы. Если несколько значений встречаются чаще остальных, укажи каждое через точку с запятой.',false);return;}
+   plot(c,true);msg(e,'Верно. Ряд упорядочен; проверены среднее, медиана, мода и размах.',true);
+  }catch(x){msg(e,x.message,false);}
+ }
+ function reset(){
+  if(!e('stCase').value)e('stCase').selectedIndex=1;
+  const c=cur();
+  e('stRow').textContent=defs?c.q:'Учебный сбор вторсырья, кг: '+c.r.join(', ');
+  const fields=defs?['stName']:['stSort','stMean','stMed','stMode','stSpan'];
+  e('stFields').innerHTML=defs?sel('stName','Какую характеристику ищем?',opts):inp('stSort','Упорядоченный ряд через ;')+inp('stMean','Среднее')+inp('stMed','Медиана')+inp('stMode','Мода: одно число, список через ; или «нет»')+inp('stSpan','Размах');
+  plot(c,false);msg(e,defs?'Сначала реши, какое действие выбираешь.':'Сохрани все наблюдения при сортировке.');
+  wire(e,fields,check,()=>{plot(c,false);msg(e,'Ответ изменился. Перепроверь.');});
+ }
+ e('stCase').onchange=reset;e('stCheck').onclick=check;reset();
+}
+M.statsMeaning78=h=>stats(h,true);M.statsValues78=h=>stats(h,false);
+M.averageSpeed78=h=>{
+ const e=E(h),C=[
+ {n:130,data:[60,30,60,60,0],label:'Два равных отрезка пути'},
+ {n:130,data:[48,24,72,72,0],label:'Два отрезка разной длины'},
+ {n:131,data:[60,60,60,30,.5],label:'Поездка с остановкой 30 минут (входит во время поездки)'},
+ {n:131,data:[90,45,60,60,.75],label:'Поездка с остановкой 45 минут (входит во время поездки)'}
+ ];
+ h.innerHTML=sel('spCase','Сценарий КТП',C.map(c=>'№'+c.n+' · '+c.label))+'<p id="spTask"></p><div class="frac-form">'+inp('spA','Время первого участка, ч')+inp('spB','Время второго участка, ч')+inp('spV','Средняя скорость всей поездки, км/ч')+'</div><div id="spGraphic"></div><button id="spCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const cur=()=>C[e('spCase').selectedIndex-1]||C[0];
+ function reset(){if(!e('spCase').value)e('spCase').selectedIndex=1;const [a,u,b,v,p]=cur().data;e('spTask').textContent=`Первый участок ${a} км при ${u} км/ч; второй ${b} км при ${v} км/ч.`+(p?` Между ними остановка ${p*60} минут, она входит в общее время поездки.`:' Без остановок.');for(const i of ['spA','spB','spV'])e(i).value='';e('spGraphic').replaceChildren();msg(e,'Предскажи результат, затем посчитай всё время и весь путь.');}
+ function check(){const [a,u,b,v,p]=cur().data;try{
+  const A=rat(BigInt(a),BigInt(u)),B=rat(BigInt(b),BigInt(v)),C=rat(BigInt(p*4),4n);
+  const T=rat(A[0]*B[1]*C[1]+A[1]*B[0]*C[1]+A[1]*B[1]*C[0],A[1]*B[1]*C[1]),V=rat(BigInt(a+b)*T[1],T[0]);
+  if(!eq(parse(e('spA').value),A)||!eq(parse(e('spB').value),B)){msg(e,'На каждом участке время = путь ÷ скорость. Не складывай скорости.',false);return;}
+  if(!eq(parse(e('spV').value),V)){msg(e,p?'Добавь время остановки в знаменатель. Для средней скорости делят весь путь на всё время поездки.':'Раздели весь путь на всё время. Обычное среднее двух скоростей не подходит автоматически.',false);return;}
+  let x=25;const total=Number(T[0])/Number(T[1]);
+  const bs=[A,B,C].map((v,j)=>{const n=Number(v[0])/Number(v[1]);if(!n)return'';const w=430*n/total,z=x;x+=w;return `<rect x="${z}" y="45" height="27" width="${w}" fill="${['#78bbd8','#5cbfae','#edbf7b'][j]}"/>`+cap(z+w/2,100,['Участок 1','Участок 2','Пауза'][j]);}).join('');
+  e('spGraphic').innerHTML='<div class="svgframe"><svg viewBox="0 0 480 120" role="img" aria-label="Полоска общего времени.">'+bs+'</svg></div>';
+  msg(e,`Верно: ${a+b} км за ${ratText(T)} ч → ${ratText(V)} км/ч.`,true);
+ }catch(x){msg(e,x.message,false);}}
+ e('spCase').onchange=reset;e('spCheck').onclick=check;wire(e,['spA','spB','spV'],check,()=>{e('spGraphic').replaceChildren();msg(e,'Ответ изменён. Повтори проверку.');});reset();
+};
+M.enumeration78=h=>{
+ const e=E(h),sets=[
+ {label:'№132 · все пары',l:['А','Б','В'],r:['1','2'],blocked:[],tip:'Для каждого выбранного перекрёстка выбери один выход.'},
+ {label:'№132 · один закрытый маршрут',l:['А','Б','В'],r:['1','2','3'],blocked:['Б2'],tip:'Маршрут Б2 закрыт.'},
+ {label:'№133 · два закрытых маршрута',l:['А','Б','В'],r:['1','2','3'],blocked:['А1','В3'],tip:'Маршруты А1 и В3 закрыты.'},
+ {label:'№133 · два маршрута одной ветви закрыты',l:['А','Б','В'],r:['1','2','3','4'],blocked:['Б2','Б3'],tip:'Маршруты Б2 и Б3 закрыты.'}
+ ];
+ h.innerHTML=sel('enCase','Учебный маршрут',sets.map(x=>x.label))+'<p id="enNote"></p><div class="frac-form" id="enGrid"></div><button id="enCheck" type="button">Проверить перебор</button><p class="status" id="modelOut" role="status"></p>';
+ const cur=()=>sets[e('enCase').selectedIndex-1]||sets[0];
+ function reset(){const c=cur();if(!e('enCase').value)e('enCase').selectedIndex=1;e('enNote').textContent=c.tip+' Отметь все разрешённые пары.';e('enGrid').innerHTML=c.l.map(l=>'<fieldset><legend>Ветвь '+l+'</legend>'+c.r.map(r=>'<label style="display:block;min-height:30px"><input type="checkbox" value="'+l+r+'"> '+l+r+'</label>').join('')+'</fieldset>').join('');msg(e,'Иди по одной ветви за раз, чтобы ничего не пропустить.');}
+ e('enGrid').onchange=()=>msg(e,'Перебор изменён. Проверь все ветви.');
+ e('enCheck').onclick=()=>{const c=cur(),picked=new Set([...e('enGrid').querySelectorAll('input:checked')].map(i=>i.value));const bad=c.blocked.find(x=>picked.has(x));if(bad){msg(e,bad+' закрыт. Исключи его, не вычёркивая всю ветвь.',false);return;}const miss=c.l.flatMap(l=>c.r.map(r=>l+r)).find(s=>!c.blocked.includes(s)&&!picked.has(s));if(miss){msg(e,'Проверь ветвь '+miss[0]+': в ней не все допустимые выходы отмечены.',false);return;}msg(e,'Верно: '+picked.size+' допустимых маршрутов. Порядок проверяется по отдельным ветвям.',true);};
+ e('enCase').onchange=reset;reset();
+};
+})();
