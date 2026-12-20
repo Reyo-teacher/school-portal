@@ -2889,3 +2889,73 @@ globalThis.SERIES_MODELS.cubeVector73=h=>{
  e('cvCase').onchange=setup;e('cvArrow').oninput=edit;e('cvEdges').onchange=edit;e('cvCheck').onclick=check;setup();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+M.expSystem74=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const cases=[
+  {sum:'6',dif:'2',t:'4',u:'2',x:2,y:1},
+  {sum:'1',dif:'1',t:'1',u:'0',x:null,y:null},
+  {sum:'3/2',dif:'1/2',t:'1',u:'1/2',x:0,y:-1},
+  {sum:'1',dif:'3',t:'2',u:'-1',x:null,y:null}
+ ];
+ h.innerHTML='<label>Система <select id="esCase">'+cases.map((_,i)=>'<option>Система '+(i+1)+'</option>').join('')+'</select></label><h3 id="esSystem"></h3><p>Замена: t = 2ˣ и u = 2ʸ. Сначала реши линейную систему для t и u, затем проверь, можно ли вернуться к x и y.</p><div class="frac-form"><label>t<input id="esT" inputmode="text"></label><label>u<input id="esU" inputmode="text"></label><label>Действительное решение?<select id="esExists"><option value="">Выбери</option><option>Да, оба значения положительны</option><option>Нет, есть неположительное значение</option></select></label></div><div id="esXY" class="frac-form" hidden><label>x<input id="esX" inputmode="text"></label><label>y<input id="esY" inputmode="text"></label></div><button id="esCheck" type="button">Проверить обе стадии</button><div id="esPicture"></div><p id="modelOut" class="status" role="status"></p>';
+ const get=()=>cases[e('esCase').selectedIndex],say=(t,ok)=>{const o=e('modelOut');o.textContent=t;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+ const value=n=>{const [a,b]=parse(n);return Number(a)/Number(b);};
+ function graph(c,marked=false){
+  const X=t=>192+38*t,Y=u=>236-28*u,s=value(c.sum),d=value(c.dif),t=value(c.t),u=value(c.u),max=7,min=-3;
+  const ticks=Array.from({length:11},(_,i)=>i-3).map(z=>`<path d="M${X(z)} 14V320 M${X(-3)} ${Y(z)}H${X(7)}" stroke="#cadae5"/><text x="${X(z)}" y="253" text-anchor="middle" font-size="12">${z||''}</text><text x="179" y="${Y(z)-3}" text-anchor="end" font-size="12">${z}</text>`).join('');
+  const a=(z,b)=>`<path d="M${X(min)} ${Y(z(min))}L${X(max)} ${Y(z(max))}" stroke="${b}" stroke-width="3" fill="none"/>`;
+  e('esPicture').innerHTML=`<svg viewBox="0 0 490 340" role="img" aria-label="Оси t,u. Область допустимых значений только t больше нуля и u больше нуля."><rect x="${X(0)}" y="14" width="${X(7)-X(0)}" height="222" fill="#e0f4e7"/>${ticks}<path d="M78 236H458 M192 14V320" stroke="#38596f" stroke-width="2" stroke-dasharray="5 4"/><defs><clipPath id="esClip"><rect x="78" y="14" width="380" height="306"/></clipPath></defs><g clip-path="url(#esClip)">${a(z=>s-z,'#137d8c')}${a(z=>z-d,'#a74529')}</g><text x="467" y="232">t</text><text x="196" y="12">u</text>${marked?`<circle cx="${X(t)}" cy="${Y(u)}" r="6.5" fill="#143c52" stroke="white" stroke-width="1.5"/>`:''}</svg>`;
+ }
+ function reset(){const c=get();e('esSystem').textContent=`2ˣ + 2ʸ = ${c.sum}; 2ˣ − 2ʸ = ${c.dif}`;for(const s of ['esT','esU','esExists','esX','esY'])e(s).value='';e('esXY').hidden=true;graph(c);say('Начни с линейной системы. Оси на рисунке — t и u, не x и y.');}
+ function changed(){e('esXY').hidden=e('esExists').selectedIndex!==1;graph(get());say('Ответ изменился. Перепроверь обе стадии.');}
+ function check(){const c=get();try{
+  if(!eq(parse(e('esT').value),parse(c.t))||!eq(parse(e('esU').value),parse(c.u))){say('Сложи уравнения, чтобы оставить одно t. Затем подставь его в любое исходное линейное уравнение и найди u.',false);return;}
+  if(e('esExists').selectedIndex!==(c.x===null?2:1)){say('Степень двойки всегда строго положительна: ноль и отрицательные значения исключены.',false);return;}
+  if(c.x!==null&&(!eq(parse(e('esX').value),parse(c.x))||!eq(parse(e('esY').value),parse(c.y)))){say('Найди показатель для t = 2ˣ и отдельно для u = 2ʸ. Для дроби 1/2 показатель отрицателен.',false);return;}
+  graph(c,true);say(c.x===null?`Верно: линейная пара (${c.t}; ${c.u}) есть, но исходная система действительных решений не имеет.`:`Верно: t = ${c.t}, u = ${c.u}; x = ${c.x}, y = ${c.y}. Оба уравнения проверяются подстановкой.`,true);
+ }catch(err){say(err.message,false);}}
+ e('esCase').onchange=reset;e('esCheck').onclick=check;
+ for(const k of ['esT','esU','esExists','esX','esY']){e(k).oninput=changed;e(k).onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing&&e(k).tagName==='INPUT'){z.preventDefault();check();}};}
+ reset();
+};
+})();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+M.logDomainEquation74=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const C=[
+  {f:'log₂(x − 1) + log₂(x + 2) = 2',opts:['x > −2','x > 1','Все действительные'],o:'x > 1',roots:['−3','2'],valid:['2'],bound:1,why:'Оба аргумента строго положительны: x−1>0 и x+2>0.',algebra:'После объединения: (x−1)(x+2)=4. Кандидаты: −3 и 2.'},
+  {f:'log₃(x + 3) = log₃(2x − 1)',opts:['x > 1/2','x > −3','Все действительные'],o:'x > 1/2',roots:['−3','4'],valid:['4'],bound:.5,why:'Из 2x−1>0 следует x>1/2; это сильнее x>−3.',algebra:'Аргументы равны: x+3=2x−1, значит x=4. Число −3 не корень.'},
+  {f:'log₂(x − 1) = log₂(1 − x)',opts:['x > 1','x < 1','Нет допустимых x'],o:'Нет допустимых x',roots:['1'],valid:[],bound:null,why:'Нужны одновременно x>1 и x<1. Их пересечение пусто.',algebra:'Формальное приравнивание аргументов даёт 1, но при x=1 оба аргумента равны нулю.'}
+ ];
+ h.innerHTML='<label>Уравнение<select id="leCase">'+C.map((_,i)=>'<option>Уравнение '+(i+1)+'</option>').join('')+'</select></label><h3 id="leEq"></h3><label>1. Выбери ОДЗ<select id="leDomain"></select></label><button type="button" id="leDCheck">Проверить ОДЗ</button><div id="leStep2" hidden><h3>2. Проверь кандидатов подстановкой</h3><p id="leStepText"></p><fieldset id="lePick"><legend>Отметь все действительные решения</legend></fieldset><button type="button" id="leCheck">Проверить ответ</button></div><div id="leLine"></div><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>C[e('leCase').selectedIndex],say=(s,ok)=>{const t=e('modelOut');t.textContent=s;if(ok===undefined)delete t.dataset.ok;else t.dataset.ok=ok;};
+ const X=x=>235+34*x;
+ function graph(c,sol=false){
+  const ticks=Array.from({length:11},(_,i)=>i-5).map(x=>`<path d="M${X(x)} 57v11" stroke="#425b70"/><text x="${X(x)}" y="87" font-size="13" text-anchor="middle">${x}</text>`).join('');
+  const marked=c.bound===null?'<text x="40" y="35">ОДЗ пуста</text>':`<path d="M${X(c.bound)} 62H428" stroke="#0a786f" stroke-width="5"/><polygon points="428,62 416,55 416,69" fill="#0a786f"/><circle cx="${X(c.bound)}" cy="62" r="6" stroke="#0a786f" stroke-width="2" fill="white"/>`;
+  const dots=sol?c.roots.map(x=>{const n=Number(x.replace('−','-')),fits=c.valid.includes(x);return `<circle cx="${X(n)}" cy="42" r="6" fill="${fits?'#08736c':'#a74834'}"/><text x="${X(n)}" y="28" text-anchor="middle">${fits?'корень':'не корень'}</text>`;}).join(''):'';
+  e('leLine').innerHTML=`<svg viewBox="0 0 470 105" role="img" aria-label="${safe(c.o)}."><path d="M45 62H430" stroke="#365265"/>${ticks}${marked}${dots}</svg>`;
+ }
+ function reset(){
+  const c=get();e('leEq').textContent=c.f;e('leDomain').innerHTML='<option value="">Выбери</option>'+c.opts.map(o=>'<option>'+safe(o)+'</option>').join('');
+  e('leStep2').hidden=true;e('leLine').replaceChildren();say('До преобразований запиши, для каких x все аргументы положительны.');
+ }
+ e('leDomain').oninput=()=>{e('leStep2').hidden=true;e('leLine').replaceChildren();say('ОДЗ изменена. Проверь первый шаг заново.');};
+ e('leDCheck').onclick=()=>{
+  const c=get();if(e('leDomain').value!==c.o){say('ОДЗ — пересечение условий: каждый аргумент логарифма строго больше нуля. '+c.why,false);return;}
+  e('leStep2').hidden=false;e('leStepText').textContent=c.algebra;
+  e('lePick').innerHTML='<legend>Отметь полный ответ</legend>'+[...c.roots,'Корней нет'].map(v=>'<label style="display:block"><input type="checkbox" value="'+safe(v)+'"> '+safe(v)+'</label>').join('');
+  graph(c);say('ОДЗ верна. '+c.why,true);
+ };
+ e('lePick').onchange=()=>{graph(get());say('Ответ изменён. Проверь, какие кандидаты проходят ОДЗ и исходное уравнение.');};
+ e('leCheck').onclick=()=>{
+  const c=get(),ans=c.valid.length?c.valid:['Корней нет'],v=Array.from(e('lePick').querySelectorAll('input:checked'),a=>a.value);
+  if(v.length!==ans.length||ans.some(a=>!v.includes(a))){say('Не достаточно формально приравнять аргументы. Проверь положительность каждого аргумента в кандидате и подставь в исходную запись.',false);return;}
+  graph(c,true);say('Верно: '+(c.valid.length?'решение x = '+ans.join(', ')+'.':'действительных решений нет.'),true);
+ };
+ e('leCase').onchange=reset;reset();
+};
+})();
