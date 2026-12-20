@@ -4839,3 +4839,93 @@ M.mapScale96=h=>mount(h,[
  e('msAns').oninput=()=>stat(e,'Ответ изменился. Проверь заново.');e('naCheck').onclick=check;draw();stat(e,'Сначала отметь длину, затем проверь единицы.');
 });
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v));
+const f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 440 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+function grid(rows){
+ return '<table style="margin:.65rem 0;text-align:center;width:100%"><tbody>'+rows.map(x=>'<tr>'+x.map(s=>'<td style="padding:.35rem;border:1px solid #88a7b8">'+safe(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function lesson(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('nvMode','Печатный номер',rows.map(x=>x.name))+'<h3 id="nvText"></h3><div id="nvPic"></div><div class="frac-form" id="nvFields"></div><button id="nvCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function reset(){
+  if(!e('nvMode').value)e('nvMode').selectedIndex=1;a=rows[e('nvMode').selectedIndex-1];e('nvText').textContent=a.text;e('nvPic').replaceChildren();
+  if(a.custom){custom(a,e);return;}
+  e('nvFields').innerHTML=a.fields.map(([l,_,opts],i)=>opts?S('nv'+i,l,opts):F('nv'+i,l)).join('');e('nvPic').innerHTML=a.pic?.(false)||'';
+  hook(e,'nvFields',()=>{e('nvPic').innerHTML=a.pic?.(false)||'';stat(e,'Ответ изменён. Проверь снова.');},check);
+  e('nvCheck').onclick=check;stat(e,'Сначала предскажи результат.');
+ }
+ function check(){
+  for(const [i,[l,v,o,h]] of a.fields.entries()){try{if(o?e('nv'+i).value!==v:!eqv(e,'nv'+i,v)){stat(e,h,false);return;}}catch(x){stat(e,x.message,false);return;}}
+  e('nvPic').innerHTML=a.pic?.(true)||'';stat(e,'Верно. '+a.done,true);
+ }
+ e('nvMode').onchange=reset;reset();
+}
+M.reviewStart97=h=>lesson(h,[
+ {name:'№1 · сокращение и десятичные дроби',text:'Сократи 12/18. Затем вычисли 4,6+0,75 и проверь разностью 5,35−4,6.',fields:[
+ f('Общий делитель',6,'Наибольший общий делитель 12 и 18 — 6.'),
+ f('Числитель сокращённой дроби',2,'12:6=2.'),f('Знаменатель сокращённой дроби',3,'18:6=3.'),
+ f('Сумма',5.35,'Запиши 4,60+0,75. Выравняй запятые.'),
+ f('Обратная разность',.75,'5,35−4,60=0,75.')],
+ pic:s=>grid([['Число','Единицы','Десятые','Сотые'],['4,60','4','6','0'],['0,75','0','7','5'],['Сумма',...(s?['5','3','5']:['?','?','?'])]]),
+ done:'12/18=2/3, а проверка разностью возвращает 0,75.'},
+ {name:'№2 · проценты и уравнение',text:'Из 800 листов использовали 15%. Найди расход и реши уравнение x+120=800 для остатка.',fields:[
+ f('Расход, листов',120,'800·15/100=120.'),
+ pick('Обратное действие','800−120',['800+120','800−120','800:120'],'Вычиcли неизвестное слагаемое как разность.'),
+ f('Остаток x',680,'800−120=680.'),f('Проверка: x+120',800,'Подставь x и проверь целое.')],
+ pic:s=>grid([['Целое','Расход','Остаток'],['800','15%',s?'680':'?']]),
+ done:'Расход 120; остаток 680; их сумма равна 800.'}
+]);
+M.portion97=h=>lesson(h,[
+ {name:'№11 · деление прямо',text:'Раздели общую величину в заданном отношении.',custom:'direct'},
+ {name:'№12 · деление обратно',text:'Раздели величину на части, обратно пропорциональные двум числам.',custom:'inverse'},
+ {name:'№15 · сравнить два случая',text:'Для того же целого сравни прямые и обратные части. Проверь оба разложения.',custom:'both'}
+],(a,e)=>{
+ const m=a.custom;
+ e('nvFields').innerHTML=N('dtN','Общая величина',420,6,2000)+N('dtA','Число для первой части',2,1,9)+N('dtB','Число для второй части',5,1,9)+
+ (m!=='inverse'?F('dtX','Прямая первая часть')+F('dtY','Прямая вторая часть'):'')+
+ (m!=='direct'?F('diX','Обратная первая часть')+F('diY','Обратная вторая часть'):'');
+ const read=()=>['dtN','dtA','dtB'].map(z=>e(z).valueAsNumber);
+ function draw(show=false){
+  const [n,x,y]=read();if(![n,x,y].every(Number.isInteger)||n<6||n>2000||x<1||x>9||y<1||y>9){e('nvPic').replaceChildren();return;}
+  const pair=(a,b,j)=>{const p=350*a/(a+b),top=20+70*j;return `<rect x="40" y="${top}" width="${p}" height="31" fill="#9edbcf" stroke="#286278"/><rect x="${40+p}" y="${top}" width="${350-p}" height="31" fill="#dfd5f1" stroke="#286278"/>`+T(220,top+52,show?(j===0&&m!=='inverse'?'Прямо: ':'Обратно: ')+a+':'+b:'Целое: '+n);};
+  e('nvPic').innerHTML=box((m!=='inverse'?pair(x,y,0):'')+(m!=='direct'?pair(y,x,m==='both'?1:0):''),m==='both'?150:84);
+ }
+ function check(){
+  const [n,x,y]=read();if(![n,x,y].every(Number.isInteger)||n<6||n>2000||Math.min(x,y)<1||Math.max(x,y)>9){stat(e,'Введи целое от 6 до 2000 и оба коэффициента от 1 до 9.',false);return;}
+  const d=x+y,ratEq=(k,n)=>eq(parse(e(k).value),rat(BigInt(n),BigInt(d)));
+  try{
+   if(m!=='inverse'&&(!ratEq('dtX',n*x)||!ratEq('dtY',n*y))){stat(e,'В прямом делении целое раздели на сумму долей, затем умножь на соответствующую долю.',false);return;}
+   if(m!=='direct'&&(!ratEq('diX',n*y)||!ratEq('diY',n*x))){stat(e,'В обратном делении отношение 1/a:1/b равно b:a. В первой части используй второе число.',false);return;}
+  }catch(err){stat(e,err.message,false);return;}
+  draw(true);stat(e,'Верно. Части складываются в '+n+'. '+(m==='direct'?'Прямое отношение сохранено.':'Произведения обратных частей на исходные коэффициенты равны.'),true);
+ }
+ e('nvCheck').onclick=check;hook(e,'nvFields',()=>{draw(false);stat(e,'Данные изменились. Проверь заново.');},check);draw();stat(e,'Сохраняй порядок при переходе к обратным числам.');
+});
+M.percentProp97=h=>lesson(h,[
+ {name:'№10 · прямая и обратная задачи',text:'6 одинаковых блокнотов стоят 720 ₸. 3 одинаковые машины выполняют заказ за 8 минут. Сравни зависимости и найди цену 9 блокнотов и время 6 машин.',fields:[
+ pick('Связь стоимости и числа блокнотов','Прямая',['Прямая','Обратная'],'Цена одного блокнота постоянна.'),
+ f('Стоимость 9 блокнотов, ₸',1080,'720:6·9=1080.'),
+ pick('Связь времени и числа машин','Обратная',['Прямая','Обратная'],'Заказ один и тот же, произведение постоянно.'),
+ f('Время 6 машин, мин',4,'3·8=6·4.'),
+ f('25% от стоимости 6 блокнотов, ₸',180,'Возьми четверть от 720, не от 1080.')],
+ pic:s=>grid([['Условие','Значение','Прогноз'],['3 машины','8 мин','6 машин: '+(s?'4 мин':'?')],['6 блокнотов','720 ₸','9 блокнотов: '+(s?'1080 ₸':'?')]]),done:'Прямая и обратная зависимости проверены разными инвариантами; 25% от 720 ₸ = 180 ₸.'},
+ {name:'№16 · найти процентную часть',text:'Скидка 15% на куртку за 3600 ₸. Восстанови пропорцию и найди новую цену.',fields:[
+ f('База 100%, ₸',3600,'База — цена до скидки.'),
+ pick('Пропорция','x/3600=15/100',['x/3600=100/15','x/3600=15/100','x/15=100/3600'],'Сравни часть с целым в обоих отношениях.'),
+ f('Скидка, ₸',540,'3600·15/100=540.'),f('Цена после скидки, ₸',3060,'Вычти скидку из 3600.')],
+ pic:s=>grid([['100%','15%','85%'],['3600 ₸',s?'540 ₸':'?',s?'3060 ₸':'?']]),done:'3600−540=3060; 540/3600=15/100.'},
+ {name:'№17 · две базы',text:'Цена сначала выросла с 4000 до 5000 ₸, затем вернулась. Найди процент изменения в обе стороны.',fields:[
+ f('База первого сравнения',4000,'Сначала базой была цена 4000.'),
+ f('Процент повышения',25,'Разницу 1000 дели на 4000, умножай на 100.'),
+ f('База обратного сравнения',5000,'Для второго сравнения первая цена 5000.'),
+ f('Процент снижения',20,'Разницу 1000 дели на 5000, умножай на 100.')],
+ pic:s=>grid([['База','Изменение','Процент'],['4000 ₸','+1000 ₸',s?'25%':'?'],['5000 ₸','−1000 ₸',s?'20%':'?']]),done:'Базы разные: 25% от 4000 и 20% от 5000 — оба раза 1000 ₸.'}
+]);
+})();
