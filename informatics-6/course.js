@@ -141,7 +141,7 @@
  const originalHash=token.get('hash')||'';
  function clean(raw){
   const src=new URLSearchParams(raw),dst=new URLSearchParams();
-  const valid={subject:/^(math|inf|alg|geo)$/,grade:/^(5|6|7|8|9|10|11)$/,quarter:/^[1-4]$/,fav:/^1$/,topic:/^[a-z][a-z0-9]{1,20}$/i};
+  const valid={subject:/^(math|inf|alg|geo)$/,grade:/^(5|6|7|8|9|10|11)$/,quarter:/^[1-4]$/,fav:/^1$/,topic:/^[a-z][a-z0-9]{1,20}$/i,video:/^1$/,motion:/^1$/};
   for(const [key,pattern] of Object.entries(valid)){
    const v=src.get(key); if(pattern.test(v??''))dst.set(key,v);
   }
