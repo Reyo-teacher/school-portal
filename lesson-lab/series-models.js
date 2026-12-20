@@ -3408,3 +3408,80 @@ M.circleSector81=h=>{
  e('seCase').onchange=reset;e('seCheck').onclick=check;wire(e,['seKind','seFrac'],()=>out(e,'Ответ изменён. Перепроверь.'),check);reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,sel=(id,n,a)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+a.map(s=>'<option>'+safe(s)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const cat=['А','Б','В'],colors=['#178075','#bd632f','#426aaf'],names=['Столбчатая','Линейная','Круговая'];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#21445a" font-size="15">${safe(s)}</text>`;
+function graph(vals,type){
+ if(type===2){
+  const total=vals.reduce((a,b)=>a+b,0);if(total<=0)return'';
+  let p=0;const X=t=>215+76*Math.cos(t*Math.PI/180),Y=t=>110+76*Math.sin(t*Math.PI/180);
+  const wedges=vals.map((v,i)=>{
+   if(!v)return'';const a=p,b=p+360*v/total;p=b;
+   if(b-a>=359.999)return `<circle cx="215" cy="110" r="76" fill="${colors[i]}"/>`;
+   return `<path d="M215 110L${X(a)} ${Y(a)}A76 76 0 ${b-a>180?1:0} 1 ${X(b)} ${Y(b)}Z" fill="${colors[i]}" stroke="white"/>`;
+  }).join('');
+  return wedges+cat.map((c,j)=>`<rect x="307" y="${45+j*44}" width="17" height="17" fill="${colors[j]}"/>`+T(360,59+j*44,c+' · '+Math.round(3600*vals[j]/total)/10+'°')).join('');
+ }
+ const top=Math.max(8,...vals),X=i=>116+124*i,Y=v=>176-145*v/top,step=top<=10?1:2;
+ const rules=Array.from({length:Math.floor(top/step)+1},(_,i)=>i*step).map(i=>`<path d="M61 ${Y(i)}H437" stroke="#c7d9e1"/>`+T(46,Y(i)+5,i)).join('');
+ const axes='<path d="M61 29V176H437" stroke="#173c59" stroke-width="2" fill="none"/>';
+ const marks=cat.map((s,i)=>T(X(i),201,s)).join('');
+ const body=type===0?vals.map((v,i)=>`<rect x="${X(i)-26}" y="${Y(v)}" width="52" height="${176-Y(v)}" fill="${colors[i]}"/>`).join(''):
+ `<polyline points="${vals.map((v,i)=>X(i)+','+Y(v)).join(' ')}" stroke="#196a8a" fill="none" stroke-width="3"/>`+vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="5.5" fill="${colors[i]}" stroke="white"/>`).join('');
+ return rules+axes+marks+body;
+}
+const SVG=(vals,i)=>`<div class="svgframe"><svg viewBox="0 0 480 214" role="img" aria-label="${names[i]} диаграмма; категории А, Б, В.">${graph(vals,i)}</svg></div>`;
+const C=[
+ {n:148,v:[2,3,1],note:'Условные измерения: А=2, Б=3, В=1.'},
+ {n:149,v:[3,5,4],note:'Учебные данные: А=3, Б=5, В=4.'},
+ {n:150,v:[4,2,6],note:'Учебный учёт: А=4, Б=2, В=6.'},
+ {n:160,v:[4,6,5],note:'Учебные данные: А=4, Б=6, В=5.',q:'На сколько Б больше А?',answer:2,type:0},
+ {n:161,v:[2,1,6],note:'Учебные данные: А=2, Б=1, В=6.',q:'На сколько значение В больше Б?',answer:5,type:1},
+ ];
+M.chartBuild82=h=>{
+ const e=k=>h.querySelector('#'+k);
+ h.innerHTML=sel('cbCase','Номер печатного плана',C.map(z=>'№'+z.n))+'<p id="cbData"></p>'+sel('cbKind','Тип диаграммы',names)+'<div id="cbInputs" class="frac-form"></div><div class="row"><button id="cbPreview" type="button">Показать черновик</button><button id="cbCheck" type="button">Проверить</button></div><p id="cbCounts"></p><div id="cbPlot"></div><div id="cbRead" hidden></div><p class="status" id="modelOut" role="status"></p>';
+ let state=[],checked=[];
+ const cur=()=>C[Math.max(0,e('cbCase').selectedIndex-1)],kind=()=>Math.max(0,e('cbKind').selectedIndex-1);
+ const say=(s,v)=>{const p=e('modelOut');p.textContent=s;if(v===undefined)delete p.dataset.ok;else p.dataset.ok=v;};
+ function count(){e('cbCounts').textContent='Проверено типов: '+checked.filter(Boolean).length+' из 3.';}
+ function restore(){
+  if(!e('cbKind').value)e('cbKind').selectedIndex=1;
+  const i=kind(),keys=['cbA','cbB','cbC'];
+  e('cbInputs').innerHTML=keys.map((k,j)=>F(k,(i===2?'Угол сектора ':'Значение ') +cat[j]+(i===2?', °':''))).join('');
+  keys.forEach((k,j)=>{e(k).value=state[i][j];e(k).oninput=()=>{state[i][j]=e(k).value;checked[i]=false;count();e('cbRead').hidden=true;e('cbPlot').replaceChildren();say('Ввод изменён. Построй или проверь диаграмму заново.');};e(k).onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();show(true);}}});
+  e('cbPlot').replaceChildren();count();say(i===2?'Угол сектора равен доле × 360°. Введи все три угла.':'Заполни три высоты или координаты точек.');if(checked[i])show(false);
+ }
+ function init(){if(!e('cbCase').value)e('cbCase').selectedIndex=1;state=Array.from({length:3},()=>['','','']);checked=[false,false,false];e('cbData').textContent=cur().note;e('cbRead').hidden=true;restore();}
+ function show(check){
+  const i=kind(),c=cur(),values=state[i].map(v=>v.trim()===''?NaN:Number(v.trim().replace(',','.')));
+  if(values.some(v=>!Number.isInteger(v)||v<0||v>(i===2?360:20))){say(i===2?'Введи три целых угла от 0 до 360.':'Введи три целых значения от 0 до 20.',false);return;}
+  if(i===2&&values.reduce((a,b)=>a+b,0)!==360){say('Секторы должны вместе давать полный оборот 360°. Сверь доли с общей суммой.',false);return;}
+  e('cbPlot').innerHTML=SVG(values,i);
+  if(!check){say('Черновик построен. Сверь его с исходной таблицей.');return;}
+  const target=i===2?c.v.map(v=>360*v/c.v.reduce((a,b)=>a+b,0)):c.v;
+  const wrong=target.findIndex((v,j)=>values[j]!==v);
+  if(wrong>=0){say('Проверь категорию '+cat[wrong]+'. '+(i===2?'Вычисли её долю от общего числа и умножь на 360°.':'Сверь с данными и шкалой ординат.'),false);return;}
+  checked[i]=true;count();say(checked.every(Boolean)?'Все три диаграммы построены верно.':'Верно. Проверь также остальные типы.',true);
+  if(c.q&&checked.every(Boolean)){
+   const r=e('cbRead');r.hidden=false;r.innerHTML='<h3>Извлеки данные</h3>'+SVG(c.v,c.type)+F('cbAns',c.q)+'<button type="button" id="cbReadCheck">Проверить чтение</button>';
+   e('cbAns').oninput=()=>say('Ответ изменён. Снова прочитай нужные значения.');
+   e('cbReadCheck').onclick=()=>{try{const ok=eq(parse(e('cbAns').value),parse(c.answer));say(ok?'Верно: диаграммы построены и данные прочитаны.':'Считай два значения по шкале и вычисли разность.',ok);}catch(x){say(x.message,false);}};
+  }
+ }
+ e('cbPreview').onclick=()=>show(false);e('cbCheck').onclick=()=>show(true);e('cbCase').onchange=init;e('cbKind').onchange=restore;init();
+};
+M.chartRead82=h=>{
+ const e=k=>h.querySelector('#'+k),Z=[
+ {n:151,v:[2,5,4],type:0,q:'На сколько Б больше А?',a:3},
+ {n:152,v:[4,2,6],type:1,q:'Как изменилась величина от Б к В? Ответ — на сколько единиц выросла.',a:4},
+ {n:153,v:[3,5,4],type:2,q:'Всего 12 предметов. Сколько предметов в секторе Б?',a:5}
+ ];
+ h.innerHTML=sel('rdCase','Номер КТП',Z.map(x=>'№'+x.n))+'<div id="rdPlot"></div><p id="rdText"></p>'+F('rdAns','Ответ числом')+'<button id="rdCheck" type="button">Проверить чтение</button><p id="modelOut" class="status" role="status"></p>';
+ const cur=()=>Z[Math.max(0,e('rdCase').selectedIndex-1)],say=(s,v)=>{const p=e('modelOut');p.textContent=s;if(v===undefined)delete p.dataset.ok;else p.dataset.ok=v;};
+ function reset(){if(!e('rdCase').value)e('rdCase').selectedIndex=1;const c=cur();e('rdPlot').innerHTML=SVG(c.v,c.type);e('rdText').textContent=c.q;e('rdAns').value='';say('Предскажи результат и проверь по шкале.');}
+ function check(){const c=cur();try{const ok=eq(parse(e('rdAns').value),parse(c.a));say(ok?'Верно: '+c.a+'.':c.type===2?'Считай угол сектора Б по легенде: угол / 360° × общее число.':'Прочитай оба значения по вертикальной шкале, затем вычисли разность.',ok);}catch(x){say(x.message,false);}}
+ e('rdCase').onchange=reset;e('rdCheck').onclick=check;e('rdAns').oninput=()=>say('Ответ изменён. Снова прочитай данные.');e('rdAns').onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};reset();
+};
+})();
