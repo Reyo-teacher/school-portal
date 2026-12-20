@@ -4007,3 +4007,100 @@ M.triangleBuild87=h=>{
  ]);
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="28"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{let o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1b415e" font-size="15">${safe(n)}</text>`;
+const pic=(g)=>`<div class="svgframe"><svg viewBox="0 0 450 255" role="img" aria-label="Схема и осевое сечение">${g}</svg></div>`;
+const L=(a,b,c,d,style='')=>`<path d="M${a} ${b}L${c} ${d}" fill="none" stroke="#22647b" stroke-width="2" ${style}/>`;
+const dashed='stroke-dasharray="6 4"';
+const ratio=(e,id,n,d=1)=>eq(parse(e(id).value),rat(BigInt(n),BigInt(d)));
+const allInts=(a,min=0,max=12)=>a.every(x=>Number.isInteger(x)&&x>=min&&x<=max);
+const controls=(e,fn,check,within)=>{for(const x of e(within).querySelectorAll('input,select')){x.oninput=fn;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+M.coneVolume88=h=>{
+ const e=E(h),types=['Конус','Усечённый конус','Цилиндр'];
+ h.innerHTML='<div class="frac-form" id="cvInputs">'+N('cvR','Нижний радиус R',5,1,12)+N('cvr','Верхний радиус r',2,0,12)+N('cvH','Высота h',6,1,12)+S('cvType','Какое тело?',types)+F('cvAnswer','Точный коэффициент при π')+'</div><div id="cvPic"></div><button id="cvCheck" type="button">Проверить прогноз</button><p id="modelOut" role="status" class="status"></p>';
+ const values=()=>['cvR','cvr','cvH'].map(k=>e(k).valueAsNumber);
+ const valid=([R,r,H])=>allInts([R,r,H])&&R>0&&H>0&&r<=R;
+ function draw(){const v=values();if(!valid(v)){e('cvPic').replaceChildren();return;}const [R,r,H]=v,k=Math.min(145/R,159/H),a=225,b=207,d=b-H*k;
+ const p=`<path d="M${a-r*k} ${d}L${a+r*k} ${d}L${a+R*k} ${b}L${a-R*k} ${b}Z" fill="#deefeb" stroke="#22647b" stroke-width="2"/>`;
+ e('cvPic').innerHTML=pic(p+L(a,d-5,a,b+8,dashed)+T(46,44,'R='+R)+T(46,65,'r='+r)+T(46,86,'h='+H)+T(225,239,'Осевое сечение; высота перпендикулярна основаниям'));
+ }
+ function check(){const v=values();if(!valid(v)){stat(e,'Требуются целые 1≤R,h≤12 и 0≤r≤R.',false);return;}const [R,r,H]=v,index=r===0?0:r===R?2:1,n=H*(R*R+R*r+r*r);
+ if(e('cvType').value!==types[index]){stat(e,'Сравни радиусы. r=0 даёт вершину, r=R — одинаковые основания.',false);return;}
+ try{if(!ratio(e,'cvAnswer',n,3)){stat(e,'Коэффициент при π: h(R²+Rr+r²)/3. Не забудь смешанный член Rr.',false);return;}
+ stat(e,'Верно. V = '+ratText(rat(BigInt(n),3n))+'π. '+(index===2?'При равных радиусах три одинаковых слагаемых дают формулу цилиндра.':index===0?'При r=0 остаётся формула конуса.':'Использованы оба радиуса и вертикальная высота.'),true);}catch(x){stat(e,x.message,false);}
+ }
+ controls(e,()=>{draw();stat(e,'Условия или прогноз изменились. Проверь ещё раз.');},check,'cvInputs');
+ e('cvCheck').onclick=check;draw();stat(e,'Выбери тело и предскажи коэффициент при π.');
+};
+M.simSphere88=h=>{
+ const e=E(h),rows=['№57 · подобные шары','№58 · весь шар','№58 · шаровой сегмент','№58 · шаровой сектор','№58 · слой между плоскостями'];
+ h.innerHTML=S('spMode','Действие',rows)+'<div id="spInputs" class="frac-form"></div><div id="spPic"></div><button id="spCheck" type="button">Проверить объём</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('spMode').selectedIndex-1),v=k=>e(k).valueAsNumber;
+ function read(){const m=ix(),R=v('spR'),h=m===2||m===3?v('spH'):0,z0=m===4?v('spLow'):0,z1=m===4?v('spHigh'):0,k=m===0?v('spScale'):1;
+  return (allInts([R],1,12)&&allInts([h],0,2*R)&&allInts([z0,z1],-R,R)&&z0<=z1&&allInts([k],1,5))?{m,R,h,z0,z1,k}:null;}
+ function draw(){const o=read();if(!o){e('spPic').replaceChildren();return;}const {m,R,h,z0,z1,k}=o;
+  const c=225,y=122,r=83,s=r/R,Y=z=>y-z*s;
+  if(m===0){
+   const rr=75/k;
+   e('spPic').innerHTML=pic(`<circle cx="113" cy="122" r="${rr}" fill="#cdece5" stroke="#1e6877"/><circle cx="324" cy="122" r="75" fill="#e5dff6" stroke="#1e6877"/>`+T(113,227,'R='+R)+T(324,227,'R₂='+R*k));return;
+  }
+  let sh='';const cy=Y(R-h),x=Math.sqrt(Math.max(0,r*r-(cy-y)**2));
+  if(m===1)sh=`<circle cx="${c}" cy="${y}" r="${r}" fill="#d2efe7"/>`;
+  if(m===2||m===4){
+   const top=m===2?Y(R):Y(z1),bottom=m===2?cy:Y(z0);
+   sh=`<defs><clipPath id="spClip88"><circle cx="${c}" cy="${y}" r="${r}"/></clipPath></defs><rect x="${c-r}" y="${top}" width="${2*r}" height="${bottom-top}" fill="#a8dacf" clip-path="url(#spClip88)"/>`;
+   for(const z of m===2?[R-h]:[z0,z1]){const x0=s*Math.sqrt(Math.max(0,R*R-z*z));sh+=L(c-x0,Y(z),c+x0,Y(z));}
+  }
+  if(m===3&&h>0)sh=h===2*R?`<circle cx="${c}" cy="${y}" r="${r}" fill="#a8dacf"/>`:`<path d="M${c} ${y}L${c-x} ${cy}A${r} ${r} 0 ${h>R?1:0} 1 ${c+x} ${cy}Z" fill="#a8dacf" stroke="#21647f" stroke-width="2"/>`;
+  e('spPic').innerHTML=pic(sh+`<circle cx="${c}" cy="${y}" r="${r}" fill="none" stroke="#23647a" stroke-width="2"/>`+L(c,y-r-8,c,y+r+8,dashed)+T(c,230,'R='+R+(m===2||m===3?'; h='+h:m===4?'; z₁='+z0+', z₂='+z1:'')));
+ }
+ function reset(){if(!e('spMode').value)e('spMode').selectedIndex=1;const m=ix();
+ e('spInputs').innerHTML=N('spR','Радиус R',6,1,12)+(m===0?N('spScale','Линейный масштаб k',2,1,5):m===2||m===3?N('spH','Высота h от верхней точки',3,0,24):m===4?N('spLow','Нижняя координата z₁',-3,-12,12)+N('spHigh','Верхняя координата z₂',3,-12,12):'')+F('spAnswer',m===0?'Отношение объёмов V₂/V₁':'Коэффициент при π');
+ controls(e,()=>{draw();stat(e,'Данные изменились. Предскажи результат заново.');},check,'spInputs');draw();stat(e,'Сначала сделай прогноз, затем проверь.');
+ }
+ function check(){const o=read();if(!o){stat(e,'Проверь диапазоны: R от 1 до 12; 0≤h≤2R; для слоя −R≤z₁≤z₂≤R.',false);return;}
+  const {m,R,h,z0,z1,k}=o, f=z=>3*R*R*z-z**3,arr=[k**3,4*R**3,h*h*(3*R-h),2*R*R*h,f(z1)-f(z0)],n=arr[m],d=m===0?1:3;
+  const explain=['Отношение объёмов равно кубу масштаба.','Объём шара 4πR³/3.','Сегмент: πh²(R−h/3).','Сектор: 2πR²h/3.','Слой: π[R²z−z³/3] от z₁ до z₂.'];
+  try{if(!ratio(e,'spAnswer',n,d)){stat(e,explain[m]+' Проверь, что R — радиус исходного шара.',false);return;}stat(e,'Верно: '+ratText(rat(BigInt(n),BigInt(d)))+(m===0?'':'π')+'. '+explain[m],true);}catch(x){stat(e,x.message,false);}
+ }
+ e('spMode').onchange=reset;e('spCheck').onclick=check;reset();
+};
+M.combineSolids88=h=>{
+ const e=E(h),items=['№59 · резервуар с крышкой','№59 · деталь с полостью','№60 · объём резервуара','№60 · объём материала'];
+ h.innerHTML=S('czMode','Действие',items)+'<p id="czTask"></p><div id="czFields" class="frac-form"></div><div id="czPic"></div><button id="czPreview" type="button">Показать чертёж</button> <button id="czCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('czMode').selectedIndex-1);
+ const Base=['Цилиндр','Конус','Призма'],Part=['Полусфера сверху','Цилиндрическая полость по оси','Конус сбоку'],Seam=['Сплошная линия стыка','Скрытые линии штрихом','Не отмечать'];
+ function draw(){const a=e('czBase').value,b=e('czPart').value,c=e('czSeam').value,W=75,y=99,Y=202,x=225;let s=L(225,27,225,221,dashed);
+  if(a===Base[0])s+=`<rect x="150" y="${y}" width="150" height="${Y-y}" rx="0" fill="#dbeef0" stroke="#21637b" stroke-width="2"/><ellipse cx="225" cy="${Y}" rx="75" ry="12" fill="#d7eef0" stroke="#21637b" stroke-width="2"/>`;
+  if(a===Base[1])s+=`<path d="M150 ${Y}H300L225 ${y}Z" fill="#dbeef0" stroke="#21637b" stroke-width="2"/>`;
+  if(a===Base[2])s+=`<path d="M150 ${Y}H300V${y}l-18 -15H135v103Z" fill="#dbeef0" stroke="#21637b" stroke-width="2"/>`;
+  if(b===Part[0])s+=`<path d="M150 ${y} A75 67 0 0 1 300 ${y}Z" fill="#ecdff5" stroke="#6e5393" stroke-width="2"/>`;
+  if(b===Part[1])s+=`<ellipse cx="225" cy="${y}" rx="37.5" ry="8" fill="white" stroke="#21637b" stroke-width="2"/>`+(c===Seam[1]?L(187.5,y,187.5,Y,dashed)+L(262.5,y,262.5,Y,dashed):L(187.5,y,187.5,Y)+L(262.5,y,262.5,Y));
+  if(b===Part[2])s+=`<path d="M305 157h65l-32 -57Z" fill="#ecdff5" stroke="#6e5393" stroke-width="2"/>`;
+  if(c===Seam[0])s+=L(150,y,300,y);if(c===Seam[1]&&b!==Part[1])s+=L(150,y,300,y,dashed);
+  e('czPic').innerHTML=pic(s+T(x,242,'Фронтальный эскиз; ось показана штрихом'));
+ }
+ function reset(){if(!e('czMode').value)e('czMode').selectedIndex=1;const i=ix(),b=i%2,qty=i>=2;
+  e('czTask').textContent=b?'Цилиндр R=4, h=6; по общей оси проходит скрытая цилиндрическая полость r=2. Покажи её края на фронтальном эскизе.':'Цилиндр R=3, h=5 и верхняя полусферическая крышка R=3. Они имеют общую ось и не перекрываются внутри.';
+  e('czFields').innerHTML=S('czBase','Основа',Base)+S('czPart','Добавляемый или удаляемый элемент',Part)+S('czSeam','Вид линий на чертеже',Seam)+(qty?S('czOp','Операция с объёмами',['Сложить','Вычесть'])+F('czAns','Коэффициент при π в ответе, см³'):'');
+  controls(e,()=>{e('czPic').replaceChildren();stat(e,'Чертёж или ответ изменены. Проверь заново.');},check,'czFields');
+  e('czPic').replaceChildren();stat(e,'Построй эскиз. Черновик можно посмотреть до проверки.');
+ }
+ function check(){const i=ix(),b=i%2,qty=i>=2;
+  if(e('czBase').value!==Base[0]){stat(e,'Основа по условию цилиндр, его осевой профиль — прямоугольник.',false);return;}
+  if(e('czPart').value!==Part[b]){stat(e,b?'Покажи цилиндрическую полость вдоль оси.':'Полусфера должна стоять на основании цилиндра и иметь тот же радиус.',false);return;}
+  if(e('czSeam').value!==Seam[b]){stat(e,b?'Внутренние невидимые края осевой полости обозначают штрихом.':'Линия наружного стыка видна, её не штрихуют.',false);return;}
+  draw();
+  if(qty){
+   if(e('czOp').value!==(b?'Вычесть':'Сложить')){stat(e,b?'Полость удалена; вычти её объём.':'Стыкующиеся части без перекрытия складывают.',false);return;}
+   try{if(!ratio(e,'czAns',b?72:63)){stat(e,b?'Вычисли π·4²·6−π·2²·6.':'Вычисли отдельно цилиндр π·3²·5 и полусферу (2/3)π·3³.',false);return;}}
+   catch(x){stat(e,x.message,false);return;}
+  }
+  stat(e,'Верно. '+(b?'Скрытые линии полости отмечены штрихом.':'Крышка и цилиндр имеют общую ось и общий радиус.')+(qty?(b?' Объём материала 72π см³.':' Объём резервуара 63π см³.'):'') ,true);
+ }
+ e('czMode').onchange=reset;e('czPreview').onclick=()=>{draw();stat(e,'Это черновик; он ещё не проверен.');};e('czCheck').onclick=check;reset();
+};
+})();
