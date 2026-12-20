@@ -1849,15 +1849,29 @@ M.mixedTrade5=h=>miniModel(h,[['mmW','Первая целая часть',3,1,5]
  const title=T(270,32,`${w} ${n}/${d} − ${b} ${p}/${d}`,24);
  if(g===null)return V(title+T(270,126,'Хватит ли дробной части?',22),'Сравни числители дробных частей.');
  const borrow=n<p,result=w*d+n-b*d-p, total=w*d+n,cw=445/Math.max(total,d);
- return V(title+Array.from({length:total},(_,i)=>R(46+i*cw,84,cw-1,56,i<result?(i% d===0?'#9bd0c0':'#c2e7db'):'#edd1b5')).join('')+T(270,186,'Остаток: '+f(result,d),26),(g===Number(borrow)?'Прогноз верен. ':'Проверь сравнение долей. ')+(borrow?`Размен: ${w-1} целых и ${d+n}/${d}. `:'Долей хватает. ')+`Разность: ${f(result,d)}.`,g===Number(borrow));
+ const m=Math.floor(result/d),rem=result%d,plain=f(result,d),mixed=m&&rem?`${m} ${f(rem,d)}`:plain;
+ const difference=plain===mixed?plain:`${plain} = ${mixed}`;
+ return V(title+Array.from({length:total},(_,i)=>R(46+i*cw,84,cw-1,56,i<result?(i% d===0?'#9bd0c0':'#c2e7db'):'#edd1b5')).join('')+T(270,186,'Разность: '+difference,26),(g===Number(borrow)?'Прогноз верен. ':'Проверь сравнение долей. ')+(borrow?`Размен: ${w-1} целых и ${d+n}/${d}. `:'Долей хватает. ')+`Разность: ${difference}.`,g===Number(borrow));
 },'mmG');
 M.fractionTileMultiply5=h=>miniModel(h,[['mtA','Числитель первой стороны',3,1,12],['mtD','Знаменатель первой',2,1,8],['mtB','Числитель второй стороны',2,1,12],['mtE','Знаменатель второй',3,1,8],['mtP','Прогноз: 0 — меньше 1; 1 — равно; 2 — больше',null,0,2]],(a,d,b,e,p)=>{
- const title=T(270,32,`${a}/${d} × ${b}/${e}`,24);
- if(p===null)return V(title+T(270,126,'Сравни площадь с 1',23),'Сделай прогноз до вычисления.');
- const cell=Math.min(132/Math.max(b,e),350/Math.max(a,d)),k=Math.sign(a*b-d*e)+1;let s='';
- for(let i=0;i<Math.max(a,d);i++)for(let j=0;j<Math.max(b,e);j++)s+=R(78+i*cell,51+j*cell,cell-.5,cell-.5,i<a&&j<b?'#8ad1ba':'#eef1f4');
- s+=`<rect x="78" y="51" width="${d*cell}" height="${e*cell}" fill="none" stroke="#283c4a" stroke-width="2"/>`;
- return V(title+s+T(270,221,`Площадь: ${f(a*b,d*e)}. Контур — один квадрат.`,19),(p===k?'Прогноз верен. ':'Пересчитай клетки. ')+`Всего ${a*b} клеток размера 1/${d*e}.`+(k===1?' Множители взаимно обратные.':''),p===k);
+ const w=Math.max(1,a/d),h=Math.max(1,b/e),S=Math.min(300,412/w,156/h),dx=S/d,dy=S/e;
+ const x0=(540-w*S)/2,y0=47;
+ const rect=(x,y,width,height,attr)=>`<rect x="${x}" y="${y}" width="${width}" height="${height}" ${attr}/>`;
+ const title=T(270,26,`Ширина: ${a}/${d} · высота: ${b}/${e}`,21);
+ const grid=rect(x0,y0,w*S,h*S,'fill="#f0f3f5"');
+ const fill=rect(x0,y0,a*dx,b*dy,'data-tile-product="" fill="#8ad1ba"');
+ let mesh='';
+ for(let i=0;i<=Math.max(a,d);i++)mesh+=L(x0+i*dx,y0,x0+i*dx,y0+h*S,'#6d8793',.8);
+ for(let j=0;j<=Math.max(b,e);j++)mesh+=L(x0,y0+j*dy,x0+w*S,y0+j*dy,'#6d8793',.8);
+ const unit=rect(x0,y0,S,S,'data-tile-unit="" fill="none" stroke="#25394d" stroke-width="2" stroke-dasharray="5 2"');
+ const edge=rect(x0,y0,a*dx,b*dy,'fill="none" stroke="#066f5f" stroke-width="2"');
+ const legend=T(270,232,'Пунктир: 1 × 1 · зелёный: произведение',17);
+ const label=`Единичный квадрат 1 на 1. Закрашенный прямоугольник: ширина ${a}/${d}, высота ${b}/${e}.`;
+ const svg=title+grid+fill+mesh+edge+unit+legend;
+ if(p===null)return {...V(svg,'Сравни закрашенную площадь с единичным квадратом. Сделай прогноз до вычисления.'),label};
+ const k=Math.sign(a*b-d*e)+1,area=f(a*b,d*e);
+ const equalArea=k===1?(a===d&&b===e?' Закрашен сам единичный квадрат.':' Форма другая, но площадь та же: удлинение одной стороны компенсируется уменьшением другой.'):'';
+ return {...V(svg,(p===k?'Прогноз верен. ':'Сравни число клеток в двух фигурах. ')+`Площадь: ${area}. Закрашено ${a*b} клеток площадью 1/${d*e}, в единичном квадрате ${d*e} таких клеток. `+(k===1?'Множители взаимно обратные.':'')+equalArea,p===k),label:`${label} Площадь: ${area}.`};
 },'mtP');
 M.storyBuilder5=h=>miniModel(h,[['sbMode','Условие',0,0,1,['Дано всё, ищу часть','Дана часть, ищу всё']],['sbD','Знаменатель',5,2,8],['sbN','Числитель',3,1,8],['sbUnit','Предметов в одной доле',4,1,9],['sbP','Твой прогноз: сколько предметов в ответе?',null,0,90]],(m,d,n,u,p)=>{
  if(n>=d)throw Error('В этой задаче нужна правильная дробь: числитель меньше знаменателя.');
