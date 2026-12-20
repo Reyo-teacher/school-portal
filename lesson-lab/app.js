@@ -252,6 +252,7 @@ if(typeof document!=='undefined'){
   $('lvPath').textContent=[sub?subname:'Все предметы',g?g+' класс':'Все классы',topic?topicLabels[topic][0]:null,q?q+' четверть':null].filter(Boolean).join(' → ');
   classes.open=!(topic||$('query').value.trim());
   if(topic)$('lvTopicTitle').textContent='Раздел: '+topicLabels[topic][0]+' · сменить';
+  if(activeMedia().length)$('lvTopicTitle').textContent+=' · числа до фильтра';
  }
  function pickTopic(key){
   if(key&&(!Object.hasOwn(topicLabels,key)||!$('grade').value))return;
