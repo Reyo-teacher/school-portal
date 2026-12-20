@@ -3264,3 +3264,70 @@ M.diameterChord79=h=>{
  e('dcCase').onchange=reset;e('dcCheck').onclick=check;inputWire(e,['dcRadii','dcProof','dcHalf','dcFull'],()=>{paint(false);msg(e,'Перепроверь основание доказательства и длины.');},check);reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>id=>h.querySelector('#'+id),S=(i,n,a)=>'<label>'+safe(n)+'<select id="'+i+'"><option value="">Выбери</option>'+a.map(s=>'<option>'+safe(s)+'</option>').join('')+'</select></label>',F=(i,n)=>'<label>'+safe(n)+'<input id="'+i+'" inputmode="text" maxlength="26"></label>';
+const text=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1b4662" font-size="16">${safe(n)}</text>`;
+const val=(e,k,w)=>eq(parse(e(k).value),parse(w));
+function say(e,s,b){const o=e('modelOut');o.textContent=s;if(b===undefined)delete o.dataset.ok;else o.dataset.ok=b;}
+function wire(e,ids,reset,run){ids.forEach(id=>{const i=e(id);i.oninput=reset;i.onkeydown=k=>{if(k.key==='Enter'&&i.tagName==='INPUT'&&!k.isComposing){k.preventDefault();run();}};});}
+M.diffFamily80=h=>{
+ const e=E(h),A=[
+ {n:104,e:'y′ = 2x',req:'y(1) = 4',order:'1',alts:['y = x² + C','y = 2x + C','y = x³ + C'],c:[3],label:'y = x² + 3',why:'Производная x²+C равна 2x; y(1)=1+C=4.'},
+ {n:105,e:'y′ = 3y',req:'y(0) = −2',order:'1',alts:['y = C·e^(3x)','y = e^(Cx)','y = 3x + C'],c:[-2],label:'y = −2·e^(3x)',why:'Производная C·e^(3x) равна 3C·e^(3x), а при x=0 значение равно C. Семейство включает C=0.'},
+ {n:106,e:'y″ = 6x',req:'y(0) = 2, y′(0) = −1',order:'2',alts:['y = x³ + C₁x + C₂','y = x² + C','y = 6x + C₁x + C₂'],c:[-1,2],label:'y = x³ − x + 2',why:'Две производные от x³+C₁x+C₂ дают 6x; y′(0)=C₁, y(0)=C₂.'},
+ {n:107,e:'y′ = 0',req:'y(2) = 5',order:'1',alts:['y = C','y = Cx','y = x + C'],c:[5],label:'y = 5',why:'Функция постоянна: её производная 0. Начальное значение фиксирует одну горизонтальную прямую.'}
+ ];
+ h.innerHTML=S('deCase','Номер печатного КТП',A.map(x=>'№'+x.n))+'<h3 id="deTask"></h3><div class="frac-form" id="deFields"></div><button id="deCheck" type="button">Проверить семейство и частное решение</button><div id="dePicture"></div><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>A[e('deCase').selectedIndex-1];
+ function plot(a,proof){
+  const f=(x,c)=>a.n===104?x*x+c:a.n===105?c*Math.exp(3*x):a.n===106?x*x*x+c*x+2:c;
+  const xlim=a.n===105?1:2,ymax=a.n===105?42:12,X=x=>245+x*190/xlim,Y=y=>123-y*95/ymax;
+  const range=Array.from({length:65},(_,i)=>xlim*(i/32-1));
+  const arr=proof?[a.c[0]-1,a.c[0]+1,a.c[0]]:[-1,0,1];
+  const paths=arr.map((c,i)=>`<polyline points="${range.map(x=>X(x).toFixed(1)+','+Y(f(x,c)).toFixed(1)).join(' ')}" stroke="${proof&&i===2?'#b55424':'#5589a2'}" stroke-width="${proof&&i===2?4:2}" fill="none"/>`).join('');
+  e('dePicture').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 265" role="img" aria-label="${proof?safe(a.label):'Примеры кривых семейства'}"><text x="245" y="18" text-anchor="middle">${proof?safe(a.label):'Три кривые-кандидата не заменяют проверку производной'}</text><defs><clipPath id="deClip"><rect x="55" y="24" width="380" height="194"/></clipPath></defs><path d="M55 123H435 M245 24V220" stroke="#36596f"/><g clip-path="url(#deClip)">${paths}</g>${text(450,126,'x')}${text(254,30,'y')}${text(55,242,'−'+xlim)}${text(435,242,xlim)}${text(230,27,ymax)}${text(230,219,'−'+ymax)}</svg></div>`;
+ }
+ function reset(){if(!e('deCase').value)e('deCase').selectedIndex=1;const a=get(),opts=[a.alts[2],a.alts[0],a.alts[1]];e('deTask').textContent=a.e+'; дополнительное условие: '+a.req+'.';
+  e('deFields').innerHTML=S('deOrder','Порядок уравнения',['1','2','3'])+S('deFam','Общее решение',opts)+F('deC',a.c.length===2?'C₁':'C')+(a.c.length===2?F('deD','C₂'):'');
+  e('dePicture').replaceChildren();say(e,'Предскажи порядок и семейство. Затем используй дополнительное условие для одного решения.');
+  wire(e,['deOrder','deFam','deC',...(a.c.length===2?['deD']:[])],()=>{e('dePicture').replaceChildren();say(e,'Ответ изменён. Перепроверь производную и начальные условия.');},check);
+ }
+ function check(){const a=get();try{
+  if(e('deOrder').value!==a.order){say(e,'Порядок равен порядку самой старшей производной, а не степени x.',false);return;}
+  if(e('deFam').value!==a.alts[0]){say(e,'Дифференцируй предложенную функцию. Общее решение должно удовлетворять уравнению при любом допустимом C.',false);return;}
+  if(!val(e,'deC',a.c[0])||(a.c.length===2&&!val(e,'deD',a.c[1]))){say(e,'Подставь координаты или значение производной из условия, а затем реши уравнение для постоянной.',false);return;}
+  plot(a,true);say(e,'Верно: '+a.label+'. '+a.why,true);
+ }catch(err){say(e,err.message,false);}}
+ e('deCase').onchange=reset;e('deCheck').onclick=check;reset();
+};
+const W=[
+ {n:52,t:'Пирамида',a:'Квадратное основание: сторона 6 см. Перпендикулярная высота 9 см. Наклонное ребро не является высотой.',expected:'108',kind:'p',base:36,ht:9,units:'см³',calc:'V=36×9/3=108 см³.'},
+ {n:52,t:'Пирамида',a:'Площадь треугольного основания 18 см², высота 6 см.',expected:'36',kind:'p',tri:true,base:18,ht:6,units:'см³',calc:'V=18×6/3=36 см³.'},
+ {n:53,t:'Усечённая пирамида',a:'Подобные квадратные основания со сторонами 6 и 3 см, расстояние между основаниями 4 см.',expected:'84',kind:'pf',base:36,top:9,ht:4,units:'см³',calc:'V=4·(36+9+18)/3=84 см³. Вычитание: большая высотой 8 даёт 96, малая высотой 4 даёт 12.'},
+ {n:53,t:'Усечённая пирамида',a:'Подобные треугольные основания площадей 48 и 12 см², высота усечённой части 6 см.',expected:'168',kind:'pf',tri:true,base:48,top:12,ht:6,units:'см³',calc:'V=6·(48+12+24)/3=168 см³. Вычитание: большая высотой 12 даёт 192, малая высотой 6 даёт 24.'},
+ {n:54,t:'Цилиндр',a:'Радиус 4 см, высота 6 см. Найди коэффициент при π.',expected:'96',kind:'y',base:16,ht:6,units:'π см³',calc:'V=π·4²·6=96π см³.'},
+ {n:54,t:'Цилиндр',a:'Диаметр основания 10 см, высота 3 см. Найди коэффициент при π.',expected:'75',kind:'y',base:25,ht:3,units:'π см³',calc:'Радиус 5 см, V=π·5²·3=75π см³.'},
+ {n:55,t:'Конус',a:'Радиус основания 5 см, высота 6 см. Найди коэффициент при π.',expected:'50',kind:'c',base:25,ht:6,units:'π см³',calc:'V=π·5²·6/3=50π см³.'},
+ {n:55,t:'Усечённый конус',a:'Радиусы оснований 5 и 2 см, высота 3 см. Найди коэффициент при π.',expected:'39',kind:'cf',base:25,top:4,ht:3,units:'π см³',calc:'V=π·3·(5²+5·2+2²)/3=39π см³.'}
+];
+const formulas={p:'S·h/3',pf:'h·(S₁+S₂+√(S₁·S₂))/3',y:'πr²·h',c:'πr²·h/3',cf:'πh·(R²+Rr+r²)/3'};
+function picture(e,d){
+ const r=d.kind==='p'||d.kind==='pf',a=130,b=d.kind==='y'?130:d.top?62:0;
+ const topY=55, y=205, mid=250,shape=d.tri?`<path d="M${mid-a} ${y}L${mid+a} ${y}L${mid+35} ${y-31}Z M${mid-b} ${topY}L${mid+b} ${topY}L${mid+(b?18:0)} ${topY-(b?16:0)}Z M${mid-a} ${y}L${mid-b} ${topY} M${mid+a} ${y}L${mid+b} ${topY} M${mid+35} ${y-31}L${mid+(b?18:0)} ${topY-(b?16:0)}" fill="none" stroke="#2b617b" stroke-width="3"/>`:r?`<path d="M${mid-a} ${y}l40 -24h${2*a}l-40 24z M${mid-b} ${topY}h${2*b} M${mid-a} ${y}L${mid-b} ${topY} M${mid+a} ${y}L${mid+b} ${topY}" fill="none" stroke="#2b617b" stroke-width="3"/>`:`<ellipse cx="${mid}" cy="${y}" rx="${a}" ry="23" fill="#e4f2f6" stroke="#2b617b" stroke-width="3"/>`+(b?`<ellipse cx="${mid}" cy="${topY}" rx="${b}" ry="18" fill="#e4f2f6" stroke="#2b617b" stroke-width="3"/>`:'')+`<path d="M${mid-a} ${y}L${mid-b} ${topY} M${mid+a} ${y}L${mid+b} ${topY}" fill="none" stroke="#2b617b" stroke-width="3"/>`;
+ e('voPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 245" role="img" aria-label="${safe(d.t)}; высота ${d.ht} сантиметров показана штриховой вертикалью.">${shape}<path d="M${mid} ${topY}V${y}" stroke="#a55025" stroke-width="3" stroke-dasharray="7 5"/>${text(mid+44,128,'h = '+d.ht+' см')}</svg></div>`;
+}
+function volumes(h,type){
+ const e=E(h),list=W.filter(x=>type==='p'?x.n<54:x.n>=54);
+ h.innerHTML=S('voCase','Печатный КТП',list.map((d,i)=>'№'+d.n+' · '+d.t+' '+(i%2+1)))+'<h3 id="voTask"></h3><div id="voPic"></div><div class="frac-form">'+S('voFormula','Формула объёма',Object.values(formulas))+F('voBase',type==='p'?'Площадь нижнего основания, см²':'Площадь нижнего основания: коэффициент при π')+F('voResult','Ответ указанной размерности')+'</div><button id="voCheck" type="button">Проверить расчёт</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>list[e('voCase').selectedIndex-1];
+ function reset(){if(!e('voCase').value)e('voCase').selectedIndex=1;const d=get();e('voTask').textContent=d.a+' Ответ в '+d.units+'.';for(const i of ['voFormula','voBase','voResult'])e(i).value='';picture(e,d);say(e,'Предскажи формулу. Площадь основания умножается на перпендикулярную высоту.');}
+ function check(){const d=get();try{
+  if(e('voFormula').value!==formulas[d.kind]){say(e,d.top?'У усечённого тела нужны оба основания и смешанный член, а не среднее двух площадей.':'Проверь тип тела: для пирамиды и конуса появляется деление на 3.',false);return;}
+  if(!val(e,'voBase',d.base)){say(e,d.kind==='y'||d.kind==='c'||d.kind==='cf'?'Для круга бери квадрат радиуса; если дан диаметр, сначала раздели его пополам.':'Перепроверь площадь основания, а не длину ребра.',false);return;}
+  if(!val(e,'voResult',d.expected)){say(e,'Перепроверь высоту, деление на 3 и единицы. Если требуется коэффициент при π, не округляй π.',false);return;}
+  say(e,'Верно. '+d.calc,true);
+ }catch(err){say(e,err.message,false);}}
+ e('voCase').onchange=reset;e('voCheck').onclick=check;wire(e,['voFormula','voBase','voResult'],()=>say(e,'Ответ изменился. Перепроверь формулу, основание и объём.'),check);reset();
+}
+M.pyramidFrustum80=h=>volumes(h,'p');M.rotationVolumes80=h=>volumes(h,'c');
+})();
