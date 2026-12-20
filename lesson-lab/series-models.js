@@ -5363,3 +5363,76 @@ M.powerScale102=h=>{
  hook(e,'psInputs',()=>{draw(false);stat(e,'Масштаб изменился. Проверь новые коэффициенты.');},check);e('scCheck').onclick=check;draw(false);stat(e,'Предскажи, как изменятся площадь и объём.');
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="27"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const strip=labels=>box(labels.map((s,i)=>`<rect x="${15+145*i}" y="16" width="128" height="43" rx="9" fill="${i%2?'#e5dcef':'#d3ece5'}"/>`+T(79+145*i,42,s)).join(''),76);
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const sFields=(significant,power)=>[f('Значащая часть',significant,'Приведи значащую часть к интервалу от 1 включительно до 10.'),f('Порядок',power,'Сдвиг запятой меняет степень десяти. Для числа меньше единицы порядок отрицательный.')];
+const Rs=[
+ {n:8,t:'Запиши 0,000072 в стандартном виде.',fields:sFields('7,2',-5),s:['0,000072','7,2 × 10⁻⁵','порядок −5']},
+ {n:8,t:'Запиши 370000 в стандартном виде и назови порядок.',fields:sFields('3,7',5),s:['370000','3,7 × 10⁵','порядок 5']},
+ {n:9,t:'Сложи 2,5·10³ и 7,5·10². Укажи коэффициент после выравнивания второго слагаемого к порядку 3.',fields:[f('Коэффициент второго слагаемого при 10³','0,75','7,5·10² = 0,75·10³.'),...sFields('3,25',3)],s:['2,5 × 10³','0,75 × 10³','3,25 × 10³']},
+ {n:9,t:'Вычти 4,2·10⁴ из 6,2·10⁵. Приведи к общему порядку.',fields:[f('Коэффициент вычитаемого при 10⁵','0,42','4,2·10⁴ = 0,42·10⁵.'),...sFields('5,78',5)],s:['6,2 × 10⁵','0,42 × 10⁵','5,78 × 10⁵']},
+ {n:9,t:'Умножь 4·10⁵ на 3·10⁻³. Нормализуй результат.',fields:[f('Промежуточное произведение коэффициентов',12,'Сначала 4·3.'),...sFields('1,2',3)],s:['12 × 10²','1,2 × 10³','порядок 3']},
+ {n:9,t:'Раздели 2,4·10⁷ на 6·10³. Запиши нормализованный результат.',fields:[f('Промежуточный коэффициент','0,4','2,4:6=0,4, а порядки вычитаются.'),...sFields(4,3)],s:['0,4 × 10⁴','4 × 10³','порядок 3']},
+ {n:9,t:'Сравни 9,9·10³ и 1,01·10⁴. Объясни, что сравниваешь первым.',fields:[
+ pick('Знак между числами','<',['<','>','='],'Если обе записи стандартные, для положительных чисел сначала сравни порядки.'),
+ pick('Что определяет ответ?','Порядок',['Значащая часть','Порядок','Число цифр после запятой'],'Здесь порядки 3 и 4 различны.')],s:['9900','<','10100']},
+ {n:10,t:'Переведи 0,006348 м в миллиметры и округли до сотых миллиметра. Запиши округлённое число в стандартном виде.',fields:[
+ f('Точное число миллиметров','6,348','В метре 1000 мм.'),
+ f('Округление до сотых','6,35','В тысячных стоит 8: сотые увеличиваются на 1.'),
+ ...sFields('6,35',0)],s:['0,006348 м','6,348 мм','6,35 × 10⁰ мм']},
+ {n:12,t:'Четыре интервала по 3,75·10⁷ км. Найди суммарное расстояние в стандартном виде.',fields:[
+ f('Расстояние, км',150000000,'Умножь 3,75·10⁷ на 4.'),...sFields('1,5',8)],s:['4 интервала','15 × 10⁷ км','1,5 × 10⁸ км']},
+ {n:12,t:'Толщина одной плёнки 4,5·10⁻⁶ м. Найди толщину двух слоёв без зазора.',fields:[
+ f('Толщина в микрометрах',9,'1 мкм = 10⁻⁶ м.'),...sFields(9,-6)],s:['4,5 мкм','2 слоя','9 × 10⁻⁶ м']}
+];
+M.sciNumbers103=h=>{
+ const e=E(h),op=['запись малой величины','запись большой величины','сложение','вычитание','умножение','деление','сравнение','перевод и округление','большие величины','малые величины'];
+ h.innerHTML=S('snRow','Действие',Rs.map((r,i)=>'№'+r.n+' · '+op[i]))+'<h3 id="snText"></h3><div id="snFields" class="frac-form"></div><div id="snPic"></div><button type="button" id="snCheck">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ let a;
+ function reset(){if(!e('snRow').value)e('snRow').selectedIndex=1;a=Rs[e('snRow').selectedIndex-1];e('snText').textContent=a.t;e('snPic').replaceChildren();
+ e('snFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('sn'+i,l,o):F('sn'+i,l)).join('');
+ hook(e,'snFields',()=>{e('snPic').replaceChildren();stat(e,'Ответ изменён. Проверь заново.');},check);
+ stat(e,'Отдельно проверь значащую часть и порядок.');
+ }
+ function check(){for(const [i,[l,v,o,why]] of a.fields.entries()){
+  try{if(o?e('sn'+i).value!==v:!eqv(e,'sn'+i,v)){stat(e,why,false);return;}}
+  catch(x){stat(e,x.message,false);return;}}
+ e('snPic').innerHTML=strip(a.s);stat(e,'Верно. '+a.s.join(' → ')+'.',true);}
+ e('snRow').onchange=reset;e('snCheck').onclick=check;reset();
+};
+M.errorCalc103=h=>{
+ const e=E(h),cases=['7,92 м вместо 8 м','8,16 м вместо 8 м'];
+ h.innerHTML=S('ecMode','Измерение',cases)+'<p id="ecText"></p><details><summary>Калькулятор для промежуточных действий</summary><div class="frac-form">'+F('ecA','Первый операнд')+S('ecOp','Операция',['Разность','Сумма','Умножение','Деление','Модуль разности'])+F('ecB','Второй операнд')+'</div><button id="ecCalc" type="button">Вычислить</button><p id="ecOut" class="status" role="status"></p></details><div id="ecFields" class="frac-form">'+F('ecAbs','Абсолютная погрешность, м')+F('ecRel','Относительная погрешность, %')+S('ecBase','База относительной ошибки',['Точное значение','Измеренное значение'])+'</div><button type="button" id="ecCheck">Проверить</button><div id="ecPic"></div><p id="modelOut" role="status" class="status"></p>';
+ e('ecCalc').onclick=()=>{
+  try{const [a,b]=parse(e('ecA').value),[c,d]=parse(e('ecB').value);let p;
+   if(e('ecOp').selectedIndex===1)p=rat(a*d-b*c,b*d);
+   else if(e('ecOp').selectedIndex===2)p=rat(a*d+b*c,b*d);
+   else if(e('ecOp').selectedIndex===3)p=rat(a*c,b*d);
+   else if(e('ecOp').selectedIndex===4){if(!c)throw Error('На ноль делить нельзя.');p=rat(a*d,b*c);}
+   else if(e('ecOp').selectedIndex===5){const u=a*d-b*c;p=rat(u<0n?-u:u,b*d);}
+   else throw Error('Выбери операцию.');
+   const dec=(Number(p[0])/Number(p[1])).toLocaleString('ru-RU',{maximumFractionDigits:6});
+   e('ecOut').textContent='Точно: '+ratText(p)+'. Десятичное отображение (до 6 знаков): '+dec+'.';
+  }catch(err){e('ecOut').textContent=err.message;}
+ };
+ function reset(){if(!e('ecMode').value)e('ecMode').selectedIndex=1;
+  e('ecText').textContent='Эталон 8,00 м, измерение '+e('ecMode').value.split(' ')[0]+' м. Найди модуль разности и долю от эталона.';
+  for(const k of ['ecAbs','ecRel','ecBase','ecA','ecB','ecOp'])e(k).value='';e('ecOut').textContent='';e('ecPic').replaceChildren();stat(e,'Отличай погрешность в метрах и процент погрешности.');
+ }
+ function check(){const i=e('ecMode').selectedIndex;
+  try{
+   if(!eqv(e,'ecAbs',i===1?'0,08':'0,16')){stat(e,'Абсолютная погрешность — модуль разности эталона и измерения.',false);return;}
+   if(e('ecBase').selectedIndex!==1||!eqv(e,'ecRel',i===1?1:2)){stat(e,'Раздели абсолютную погрешность на точные 8 м и умножь на 100.',false);return;}
+  }catch(err){stat(e,err.message,false);return;}
+  e('ecPic').innerHTML=strip(['|Δ| в метрах','Доля от 8 м','Относительная, %']);stat(e,'Верно. Абсолютная погрешность '+(i===1?'0,08 м, относительная 1%.':'0,16 м, относительная 2%.'),true);
+ }
+ e('ecMode').onchange=reset;e('ecCheck').onclick=check;
+ hook(e,'ecFields',()=>{e('ecPic').replaceChildren();stat(e,'Ответ изменён. Проверь снова.');},check);reset();
+};
+})();
