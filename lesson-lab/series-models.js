@@ -5268,3 +5268,98 @@ M.rightPerp101=h=>{
  hook(e,'prFields',()=>{draw(false);stat(e,'Данные изменены. Проверь снова.');},check);e('prCheck').onclick=check;draw(false);stat(e,'Поверни пару и предскажи, сохранится ли прямой угол.');
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="22"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,id,v)=>eq(parse(e(id).value),parse(v));
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const row=(v)=>box(v.map((s,i)=>`<rect x="${29+i*97}" y="17" width="80" height="43" rx="8" fill="${i%2?'#e7dff2':'#d3ece5'}"/>`+T(69+i*97,45,s)).join(''),76);
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+function lesson(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('psMode','Действие',rows.map(o=>o.name))+'<h3 id="psText"></h3><div id="psPic"></div><div id="psFields" class="frac-form"></div><button id="psCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function reset(){
+  if(!e('psMode').value)e('psMode').selectedIndex=1;a=rows[e('psMode').selectedIndex-1];
+  e('psText').textContent=a.text;e('psPic').replaceChildren();
+  if(a.custom){custom(e);return;}
+  e('psFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('ps'+i,l,o):F('ps'+i,l)).join('');
+  hook(e,'psFields',()=>{e('psPic').replaceChildren();stat(e,'Данные изменены. Проверь заново.');},check);
+  e('psCheck').onclick=check;stat(e,'Предскажи, какое свойство требуется.');
+ }
+ function check(){for(const [j,[l,v,o,why]] of a.fields.entries()){
+  try{if(o?e('ps'+j).value!==v:!eqv(e,'ps'+j,v)){stat(e,why,false);return;}}
+  catch(err){stat(e,err.message,false);return;}}
+ e('psPic').innerHTML=a.pic();stat(e,'Верно. '+a.done,true);
+ }
+ e('psMode').onchange=reset;reset();
+}
+M.powersRules102=h=>lesson(h,[
+ {name:'№1 · одинаковые основания',text:'Вычисли 2³·2². Сначала собери произведение из одинаковых множителей.',fields:[
+ pick('Развёрнутая запись','(2·2·2)(2·2)',['(2·3)(2·2)','(2·2·2)(2·2)','(2+2+2)(2+2)'],'Степени представляют повторяющиеся множители.'),
+ f('Итоговый показатель',5,'Собери 3 множителя и ещё 2.'),
+ f('Значение степени',32,'2⁵=32.')],pic:()=>row(['2³','× 2²','= 2⁵','=32']),done:'При умножении степеней с одинаковым основанием показатели сложились.'},
+ {name:'№4 · нулевой и отрицательный показатели',text:'Вычисли 2⁰ и 2⁻³, запиши 1/25 как степень пятёрки.',fields:[
+ f('2⁰',1,'Любое ненулевое основание в нулевой степени равно 1.'),
+ f('2⁻³','1/8','Возьми обратное к 2³.'),
+ f('Показатель пятёрки для 1/25',-2,'25=5², обратное даёт показатель −2.')],
+ pic:()=>row(['2⁰=1','2³=8','2⁻³=1/8','5⁻²=1/25']),done:'Отрицательный показатель означает обратное значение, а не знак минус перед результатом.'},
+ {name:'№5 · допустимое основание',text:'В выражении (x−3)⁰ укажи запрет. Затем вычисли 2⁻²·2³.',fields:[
+ f('Запрещённое x',3,'Основание x−3 не равно нулю.'),
+ pick('Почему?','Нулевая степень здесь определена только для ненулевого основания',['Нулевой показатель запрещён для всех оснований','Нулевая степень здесь определена только для ненулевого основания','Ограничений нет'],'Проверяй условие a≠0 перед применением a⁰=1.'),
+ f('2⁻²·2³',2,'−2+3=1. 2¹=2.')],
+ pic:()=>row(['x≠3','−2+3=1','2¹=2']),done:'Запрет x=3 сохраняется. Числовое выражение равно 2.'},
+ {name:'№6 · упрощение алгебраической степени',text:'Упрости (a³)²/a⁴ без потери исходной допустимости.',fields:[
+ pick('Исходное ограничение','a≠0',['Ограничений нет','a≠0','a>1'],'Знаменатель a⁴ не может быть равен нулю.'),
+ f('Показатель числителя',6,'Когда степень возводят в степень, умножают показатели.'),
+ f('Показатель результата',2,'При делении одинаковых оснований вычитают показатели.'),
+ pick('Результат','a² при a≠0',['a² при любом a','a² при a≠0','a¹⁰ при a≠0'],'При равносильной замене область не расширяется.')],
+ pic:()=>row(['(a³)²','a⁶/a⁴','a² · a≠0']),done:'(a³)²/a⁴=a² при a≠0.'}
+]);
+const table=(rows)=>'<table style="width:100%;text-align:center"><tbody>'+rows.map(a=>'<tr>'+a.map(x=>'<td style="padding:.36rem;border:1px solid #779eb6">'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+M.patternPowers102=h=>lesson(h,[
+ {name:'№2 · найти последнюю цифру',text:'Рассмотри повтор последних цифр степеней. Выбери основание из 2, 3, 7 и показатель от 1 до 24.',custom:true},
+ {name:'№7 · ряд степеней',text:'Восстанови ряд 3¹, 3², 3³, __, 3⁵ и числовой ряд 2,4,8,__,32.',fields:[
+ f('Число в первом пропуске',81,'3⁴=3·27=81.'),f('Число во втором пропуске',16,'Каждый раз умножаем на 2.'),
+ pick('Изменение показателя на каждом шаге','Прибавить 1',['Прибавить 1','Умножить на основание','Вычесть 1'],'Основание не меняется, показатель растёт по единице.')],
+ pic:()=>table([['Основание 3','3','9','27','81','243'],['Основание 2','2','4','8','16','32']]),done:'Пропуски восстановлены по постоянным основаниям и увеличению показателя на 1.'}
+],e=>{
+ const bases=['2','3','7'];
+ e('psFields').innerHTML=S('dtBase','Основание',bases)+N('dtExp','Показатель',7,1,24)+F('dtPos','Место в четырёхчленном цикле (1–4)')+F('dtDigit','Последняя цифра');
+ e('dtBase').selectedIndex=1;
+ function numbers(){const a=Number(e('dtBase').value),n=e('dtExp').valueAsNumber;return [a,n];}
+ function draw(){const [a,n]=numbers();if(!bases.includes(String(a))||!Number.isInteger(n)||n<1||n>24){e('psPic').replaceChildren();return;}
+ const seq=[1,2,3,4].map(x=>a**x%10);e('psPic').innerHTML=table([['Шаг в цикле','1','2','3','4'],['Последняя цифра',...seq.map(String)]]);
+ }
+ function check(){const [a,n]=numbers();if(!bases.includes(String(a))||!Number.isInteger(n)||n<1||n>24){stat(e,'Основание выбирают из списка; показатель должен быть от 1 до 24.',false);return;}
+ const b=(n-1)%4+1,c=a**b%10;try{
+ if(!eqv(e,'dtPos',b)||!eqv(e,'dtDigit',c)){stat(e,'Сосчитай полные четвёрки. При точном делении на 4 выбирай позицию 4.',false);return;}
+ }catch(err){stat(e,err.message,false);return;}
+ stat(e,'Верно. Позиция '+b+', последняя цифра '+c+'.',true);}
+ hook(e,'psFields',()=>{draw();stat(e,'Данные изменены. Проверь новый прогноз.');},check);e('psCheck').onclick=check;draw();stat(e,'Сначала предскажи позицию, затем последнюю цифру.');
+});
+M.powerScale102=h=>{
+ const e=E(h),levels=['1/2','1','2','3'];
+ h.innerHTML='<div id="psInputs" class="frac-form">'+S('scRatio','Линейный коэффициент',levels)+F('scArea','Отношение площадей')+F('scVol','Отношение объёмов')+'</div><div id="scFig"></div><button type="button" id="scCheck">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ e('scRatio').value='2';
+ const val=()=>e('scRatio').value==='1/2'?.5:Number(e('scRatio').value);
+ function draw(s=false){
+  const k=val();if(!k){e('scFig').replaceChildren();return;}
+  const scale=146/Math.max(1,k),a=scale*.53,b=a*k;
+  function square(x,y,w,unit,n){let q=`<rect x="${x}" y="${y-w}" width="${w}" height="${w}" fill="#d6ede3" stroke="#216479" stroke-width="2"/>`;if(n>1)for(let j=1;j<n;j++)q+=`<path d="M${x+j*w/n} ${y-w}V${y} M${x} ${y-j*w/n}H${x+w}" stroke="#59918b"/>`;return q;}
+  function cube(x,y,w){const d=w*.28;return `<path d="M${x} ${y}h${w}v${-w}h${-w}z M${x} ${y-w}l${d} ${-d}h${w}l${-d} ${d}z M${x+w} ${y}l${d} ${-d}v${-w}l${-d} ${d}z" fill="#dfdbef" stroke="#655584" stroke-width="2"/>`;}
+  const unit=k<1?2:1,g=square(28,100,a,'',unit)+square(205,100,b,'',k<1?1:k)+cube(28,233,a)+cube(205,233,b);
+  e('scFig').innerHTML=box(g+T(94,124,'Исходная сторона')+T(292,124,'Новая сторона: ×'+e('scRatio').value)+(s?T(225,264,'Площадь: k², объём: k³'):''),
+  280);
+ }
+ function check(){const raw=e('scRatio').value;if(!levels.includes(raw)){stat(e,'Выбери масштаб.',false);return;}
+ try{const p=parse(raw);
+  if(!eqv(e,'scArea',ratText(rat(p[0]**2n,p[1]**2n)))||!eqv(e,'scVol',ratText(rat(p[0]**3n,p[1]**3n)))){stat(e,'Для площади возведи масштаб в квадрат, для объёма — в куб.',false);return;}
+  draw(true);stat(e,'Верно. '+raw+' в квадрате для площади и в кубе для объёма.',true);
+ }catch(err){stat(e,err.message,false);}
+ }
+ hook(e,'psInputs',()=>{draw(false);stat(e,'Масштаб изменился. Проверь новые коэффициенты.');},check);e('scCheck').onclick=check;draw(false);stat(e,'Предскажи, как изменятся площадь и объём.');
+};
+})();
