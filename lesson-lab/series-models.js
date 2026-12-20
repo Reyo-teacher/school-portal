@@ -4104,3 +4104,90 @@ M.combineSolids88=h=>{
  e('czMode').onchange=reset;e('czPreview').onclick=()=>{draw();stat(e,'Это черновик; он ещё не проверен.');};e('czCheck').onclick=check;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="28"></label>';
+const stat=(e,s,ok)=>{let o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="14">${safe(n)}</text>`;
+const dec=a=>String(Number(a.toFixed(2))).replace('.',',');
+function graph(fs,end,hint,known=null){
+ const all=fs.map(f=>Array.from({length:101},(_,i)=>f(i*end/100))),lo=Math.min(0,...all.flat(),...(known===null?[]:[known])),hi=Math.max(.1,...all.flat(),...(known===null?[]:[known]));
+ const X=t=>60+322*t/end,Y=y=>208-173*(y-lo)/(hi-lo);
+ const grid=Array.from({length:5},(_,i)=>{
+  const y=lo+i*(hi-lo)/4,x=i*end/4;
+  return `<path d="M60 ${Y(y)}H382 M${X(x)} 35V208" stroke="#c0d5de"/>`+T(33,Y(y)+4,dec(y))+T(X(x),229,dec(x));
+ }).join('');
+ const tracks=all.map((arr,j)=>`<path d="M${arr.map((v,i)=>[X(i*end/100),Y(v)].map(x=>x.toFixed(2)).join(' ')).join('L')}" fill="none" stroke="${j?'#865eb0':'#0c7c71'}" stroke-width="2.8" ${j?'stroke-dasharray="5 4"':''}/>`).join('');
+ return '<div class="svgframe"><svg viewBox="0 0 430 257" role="img" aria-label="'+safe(hint)+'">'+grid+`<path d="M60 ${Y(0)}H383 M60 34V208" stroke="#34586e"/>`+tracks+(known===null?'':`<path d="M60 ${Y(known)}H382" stroke="#a7562b" stroke-dasharray="4 4"/>`)+T(404,233,'t')+T(216,250,hint)+'</svg></div>';
+}
+const field=(a,b,help)=>[a,b,null,help],pick=(a,b,opts,help)=>[a,b,opts,help];
+function study(h,rows){
+ const e=E(h);
+ h.innerHTML=S('deRow','Печатный номер',rows.map(a=>'№'+a.n))+'<h3 id="deText"></h3><div class="frac-form" id="deFields"></div><button id="deCheck" type="button">Проверить по шагам</button><p id="modelOut" role="status" class="status"></p><div id="deFig"></div>';
+ let a;
+ function init(){
+  if(!e('deRow').value)e('deRow').selectedIndex=1;a=rows[e('deRow').selectedIndex-1];e('deText').textContent=a.text;
+  e('deFields').innerHTML=a.fields.map(([n,_,opts],i)=>opts?S('de'+i,n,opts):F('de'+i,n)).join('');
+  e('deFig').replaceChildren();stat(e,'Сделай прогноз и проверь цепочку. График появится после проверки.');
+  for(const x of e('deFields').querySelectorAll('input,select')){
+   x.oninput=()=>{e('deFig').replaceChildren();stat(e,'Ответ изменён. Проверь заново.');};
+   if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};
+  }
+ }
+ function check(){
+  for(const [i,[label,ans,opts,help]] of a.fields.entries()){
+   const raw=e('de'+i).value;if(!raw.trim()){stat(e,'Заполни поле: '+label+'.',false);return;}
+   try{if(opts?raw!==ans:!eq(parse(raw),parse(ans))){stat(e,help,false);return;}}
+   catch(err){stat(e,err.message,false);return;}
+  }
+  e('deFig').innerHTML=a.fig();stat(e,'Верно. '+a.done,true);
+ }
+ e('deRow').onchange=init;e('deCheck').onclick=check;init();
+}
+const cases=[
+ {n:108,text:'Концентрация y(t) убывает: y′=−2y, y(0)=3. t≥0, y в мг/л.',start:3,base:0,k:-2,ktext:'−2',state:'y=0',sep:'dy/y = −2 dt',formula:'y=Ce^(−2t)',direction:'Убывает к 0',end:2},
+ {n:109,text:'Охлаждение: T′=−(T−20)/2, T(0)=80 °C, среда 20 °C. Обозначь u=T−20.',start:80,base:20,k:-.5,ktext:'−1/2',state:'T=20',sep:'du/u = −dt/2',formula:'T=20+Ce^(−t/2)',direction:'Убывает к 20',end:8},
+ {n:110,text:'В идеализированном опыте масса растёт: m′=3m, m(0)=2 г. Рассмотри 0≤t≤1.',start:2,base:0,k:3,ktext:'3',state:'m=0',sep:'dm/m = 3 dt',formula:'m=Ce^(3t)',direction:'Растёт от 2',end:1},
+ {n:111,text:'Нагревание прохладного образца: T′=−(T−30)/3, T(0)=12 °C. Обозначь u=T−30.',start:12,base:30,k:-1/3,ktext:'−1/3',state:'T=30',sep:'du/u = −dt/3',formula:'T=30+Ce^(−t/3)',direction:'Растёт к 30',end:12}
+];
+M.separate89=h=>study(h,cases.map(c=>{
+ const s=c.base!==0,z=c.start-c.base;
+ const sepBad=s?'du = −dt':'d'+(c.n===110?'m':'y')+' = '+c.ktext+' dt',badF=s?'T=Ce^(−t)':'y или m = C + kt';
+ return {...c,fields:[
+ pick('Равновесное решение',c.state,['Нет постоянного решения',c.state,s?'T=0':c.n===108?'y=3':'m=2'],'Подставь постоянное значение: производная ноль; правая часть должна быть нулём.'),
+ pick('Разделённое уравнение вне равновесия',c.sep,[sepBad,c.sep,s?'u·du = −dt':'y·dy = dt'],'Требуется поделить на неизвестную функцию только там, где она ненулевая.'),
+ pick('Семейство после интегрирования',c.formula,[badF,c.formula,s?'T=20+C−t':'y или m = Ct'],'Интеграл du/u равен ln|u|, затем получается экспонента.'),
+ field('Постоянная C',z,'Подставь t=0: e⁰=1. Если менялась переменная, сначала вычти температуру среды.'),
+ pick('Что происходит при росте времени?',c.direction,[c.direction,s?'Уходит от температуры среды':'Остаётся постоянной',s?'Мгновенно равна температуре среды':'Становится отрицательной'],'У экспоненты положительный множитель e^(kt); знак C определяет, с какой стороны приближается решение.')],
+ fig:()=>graph([t=>c.base+z*Math.exp(c.k*t)],c.end,'Решение; пунктир — равновесие',c.base),
+ done:'C='+z+'. Начальное значение выполнено. Производная экспоненты даёт множитель '+c.ktext+'; равновесное решение проверено отдельно.'};
+}));
+const sc=[
+ [112,'y″−3y′+2y=0',-3,2,'1 и 2','C₁e^t+C₂e^(2t)','(C₁+C₂t)e^t',t=>[Math.exp(t),Math.exp(2*t)],1.5],
+ [114,'y″−4y′+4y=0',-4,4,'2 (двойной)','(C₁+C₂t)e^(2t)','C₁e^(2t)+C₂e^(2t)',t=>[Math.exp(2*t),t*Math.exp(2*t)],1.5],
+ [116,'y″+9y=0',0,9,'±3i','C₁cos(3t)+C₂sin(3t)','C₁cos(9t)+C₂sin(9t)',t=>[Math.cos(3*t),Math.sin(3*t)],2*Math.PI/3],
+ [118,'y″−2y′=0',-2,0,'0 и 2','C₁+C₂e^(2t)','Только C₂e^(2t)',t=>[1,Math.exp(2*t)],1.5],
+];
+M.secondODE89=h=>study(h,sc.map(([n,text,b,c,r,v,bad,f,end])=>({
+ n,text,fields:[
+ field('Коэффициент при r',b,'Это коэффициент при y′, если его нет, вводим 0.'),
+ field('Свободный член характеристического многочлена',c,'Это коэффициент при y, если его нет, вводим 0.'),
+ pick('Корни характеристического уравнения',r,['−1 и −2',r,'Нет корней, уравнение не решается'],'Найди корни и различай комплексные, различные вещественные и кратный корень.'),
+ pick('Общее решение',v,[bad,v,'Одна постоянная при одной функции'],n===114?'При двойном корне второе независимое решение содержит множитель t.':n===116?'Мнимая часть корня 3 даёт cos(3t) и sin(3t).':'Каждому разному корню соответствует отдельная функция; e⁰=1.')],
+ fig:()=>graph([t=>f(t)[0],t=>f(t)[1]],end,'Два независимых решения показаны отдельно'),
+ done:'Выбрано '+v+'. Подстановка каждой базовой функции в исходное ДУ даёт ноль.'
+})));
+const harm=[
+ [113,2,1,-4],[115,3,0,6],[117,1,-2,1],[119,4,2,0]
+];
+M.harmonic89=h=>study(h,harm.map(([n,w,a,v])=>{
+ const B=v/w,sgn=v<0?'Отрицательная':v>0?'Положительная':'Нулевая',p=w===1?'2π':'2π/'+w;
+ return {n,text:`ω=${w} рад/с; x(0)=${a} см, v(0)=${v} см/с. Построй x(t)=A cos(ωt)+B sin(ωt).`,fields:[
+  field('Коэффициент при x в уравнении x″+kx=0',w*w,'Коэффициент равен квадрату угловой частоты.'),
+  field('A',a,'При t=0 косинус равен 1, синус равен 0.'),
+  field('B',B,'При t=0 скорость равна ωB. Раздели начальную скорость на ω.'),
+  pick('Знак начальной скорости',sgn,['Отрицательная','Нулевая','Положительная'],'Знак определяется ωB; при B=0 скорость в начальный момент нулевая.'),
+  pick('Период',p,[p,'π/'+w,'2π×'+w],'Период равен 2π/ω, не 2πω.')],
+ fig:()=>graph([t=>a*Math.cos(w*t)+B*Math.sin(w*t)],2*Math.PI/w,'Один период; t в секундах, x в сантиметрах'),
+ done:`A=${a}, B=${B}. Подстановка t=0 и дифференцирование возвращают заданные положение и скорость.`};
+}));
+})();
