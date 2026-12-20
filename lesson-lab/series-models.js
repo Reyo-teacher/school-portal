@@ -4538,3 +4538,125 @@ M.fractionRay93=h=>{
  e('rfMode').onchange=reset;e('rfCheck').onclick=check;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="numeric" maxlength="12"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const integer=(e,i)=>/^\d+$/.test(e(i).value.trim())?Number(e(i).value):NaN;
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(n)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 440 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const hook=(e,id,fn,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=fn;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const cells=(a,b,p=a*b)=>box(Array.from({length:a*b},(_,i)=>`<rect x="${68+i%a*28}" y="${12+Math.floor(i/a)*27}" width="24" height="23" rx="3" fill="${i<p?'#8edecf':'#e7eff2'}" stroke="#2c6579"/>`).join('')+T(225,42+27*b,'Равные ряды; цвет отмечает заполненные клетки'),54+27*b);
+const yn=['Да','Нет'];
+const field=(a,b,why)=>[a,b,null,why],pick=(a,b,opts,why)=>[a,b,opts,why];
+function study(h,rows){
+ const e=E(h);
+ h.innerHTML=S('dwMode','Печатный номер',rows.map(a=>a.name))+'<h3 id="dwText"></h3><div id="dwPic"></div><div id="dwFields" class="frac-form"></div><button id="dwCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ let a;
+ function reset(){if(!e('dwMode').value)e('dwMode').selectedIndex=1;a=rows[e('dwMode').selectedIndex-1];e('dwText').textContent=a.text;e('dwPic').replaceChildren();
+ e('dwFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('dw'+i,l,o):F('dw'+i,l)).join('');
+ hook(e,'dwFields',()=>{e('dwPic').replaceChildren();stat(e,'Ответ изменён, прошлый результат скрыт.');},check);stat(e,'Сначала предскажи результат.');
+ }
+ function check(){for(const [i,[l,v,o,why]] of a.fields.entries()){const id='dw'+i;if(!(o?e(id).value===v:integer(e,id)===v)){stat(e,why,false);return;}}e('dwPic').innerHTML=a.pic();stat(e,'Верно. '+a.done,true);}
+ e('dwMode').onchange=reset;e('dwCheck').onclick=check;reset();
+}
+M.factorSense94=h=>study(h,[
+ {name:'№16 · делители и кратные',text:'Уложи 24 клетки в равные ряды. Проверь ширины 4, 5 и 6.',fields:[
+ pick('Ширина 4 подходит?','Да',yn,'24=4·6.'),
+ pick('Ширина 5 подходит?','Нет',yn,'24 нельзя разделить на 5 без остатка.'),
+ field('Сколько рядов шириной 6?',4,'Раздели 24 на 6.')],pic:()=>cells(6,4),done:'4 и 6 — делители 24; число 24 кратно 4 и 6.'},
+ {name:'№17 · остаток',text:'29 клеток, по 6 в полном ряду. Сколько полных рядов и сколько клеток осталось?',fields:[
+ field('Полных рядов',4,'Следующий полный ряд дал бы 5·6=30, а это больше 29.'),
+ field('Остаток',5,'Из 29 вычти 4·6; остаток меньше 6.')],pic:()=>cells(6,5,29),done:'29=4·6+5. Остаток меньше размера группы.'},
+ {name:'№18 · простые и составные',text:'Сравни 13, 15 и 1. Можно ли составить прямоугольник хотя бы с двумя клетками по каждой стороне?',fields:[
+ pick('Вид числа 13','Простое',['Простое','Составное','Ни то ни другое'],'13 делится только на 1 и 13.'),
+ pick('Вид числа 15','Составное',['Простое','Составное','Ни то ни другое'],'15=3·5, оба множителя больше 1.'),
+ pick('Вид числа 1','Ни то ни другое',['Простое','Составное','Ни то ни другое'],'У 1 один натуральный делитель, а у простого ровно два.')],pic:()=>cells(5,3),done:'Для 15 есть нетривиальные ряды 3×5; для 13 так не получится.'},
+ {name:'№19 · произведение',text:'Можно ли 4·9 разложить в группы по 6, хотя ни 4, ни 9 отдельно не кратны 6?',fields:[
+ pick('4·9 делится на 6?','Да',yn,'Сначала вычисли произведение.'),
+ field('Сколько групп по 6?',6,'36 : 6=6.'),
+ pick('Объяснение','4·9=(2·2)·(3·3) содержит 2·3',['Надо, чтобы 4 делилось на 6','4·9=(2·2)·(3·3) содержит 2·3','Складываем 4 и 9'],'Множители 2 и 3 можно взять из разных частей произведения.')],pic:()=>cells(6,6),done:'В итоговом произведении есть множитель 6. Это пример, где ни один исходный множитель не делится на 6.'},
+ {name:'№20 · сумма и разность',text:'Собери 18 клеток из групп по 6, а 12 из таких же. Проверь сумму и разность.',fields:[
+ field('Рядов по 6 в сумме',5,'Три ряда плюс два ряда.'),
+ field('Рядов по 6 в разности',1,'От трёх рядов отними два.'),
+ pick('Что известно о сумме и разности двух кратных 6?','Обе кратны 6',['Обе кратны 6','Только сумма','Только разность'],'6a+6b=6(a+b), 6a−6b=6(a−b).')],pic:()=>cells(6,5),done:'18+12=6·5, 18−12=6·1.'}
+]);
+M.digitRules94=h=>{
+ const e=E(h),topics=['№21 · 2, 5, 10','№22 · 3 и 9'];
+ h.innerHTML=S('drMode','Действие',topics)+'<div id="drOrigin">'+N('drN','Число от 1 до 9999',315,1,9999)+'</div><div id="drPic"></div><div id="drFields" class="frac-form"></div><button id="drCheck" type="button">Проверить признаки</button><p id="modelOut" class="status" role="status"></p>';
+ const ix=()=>e('drMode').value===topics[1]?1:0,ds=()=>ix()?[3,9]:[2,5,10],n=()=>e('drN').valueAsNumber;
+ function draw(ok){const raw=n();if(!Number.isInteger(raw)||raw<1||raw>9999){e('drPic').replaceChildren();return;}
+  const chars=String(raw).split('');e('drPic').innerHTML=box(chars.map((x,i)=>`<rect x="${91+i*68}" y="16" width="57" height="50" rx="8" fill="${ok&&(ix()||i===chars.length-1)?'#a2dfd5':'#e8f3f5'}"/>`+T(119+i*68,47,x)).join('')+T(220,90,ix()?'Сумма цифр определяет остаток':'Смотри последнюю цифру'),102);
+ }
+ function reset(){if(!e('drMode').value)e('drMode').selectedIndex=1;
+ e('drFields').innerHTML=F('drHint',ix()?'Сумма цифр':'Последняя цифра')+ds().map(x=>S('dr'+x,'Делится на '+x+'?',yn)).join('');
+ hook(e,'drFields',change,check);change();
+ }
+ function change(){draw(false);stat(e,'Число или прогноз изменились. Проверь снова.');}
+ function check(){const x=n();if(!Number.isInteger(x)||x<1||x>9999){stat(e,'Введи целое число от 1 до 9999.',false);return;}
+ const z=ix()?String(x).split('').reduce((s,d)=>s+Number(d),0):x%10;
+ if(integer(e,'drHint')!==z){stat(e,ix()?'Сложи все цифры.':'Нужна последняя цифра.',false);return;}
+ for(const d of ds())if(e('dr'+d).value!==(x%d===0?'Да':'Нет')){stat(e,'Проверь признак делимости на '+d+' для '+z+'.',false);return;}
+ draw(true);stat(e,'Верно. Остатки при делении: '+ds().map(d=>d+' → '+x%d).join('; ')+'.',true);
+ }
+ e('drMode').onchange=reset;e('drCheck').onclick=check;hook(e,'drOrigin',change,check);reset();
+};
+M.powerFactors94=h=>{
+ const e=E(h),modes=['№23 · части степени','№24 · значение степени','№25 · дерево простых множителей'];
+ const isPrime=a=>a>1&&Array.from({length:Math.max(0,Math.floor(Math.sqrt(a))-1)},(_,k)=>k+2).every(x=>a%x!==0);
+ h.innerHTML=S('pfMode','Действие',modes)+'<p id="pfTask"></p><div id="pfPic"></div><div id="pfFields" class="frac-form"></div><button id="pfCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('pfMode').selectedIndex-1);
+ let leaves=[],tree=[];
+ function reset(){if(!e('pfMode').value)e('pfMode').selectedIndex=1;
+  const i=ix();leaves=[60];tree=[];
+  e('pfTask').textContent=i===0?'Выражение 5³: назови основание и показатель и выбери произведение.':i===1?'Вычисли значение степени с выбранными основанием и показателем.':'Разделяй составную ветвь на два целых множителя больше 1. На концах дерева оставь только простые.';
+  fields();
+  stat(e,i===2?'Начни с числа 60; можно выбрать другое число от 12 до 100.':'Не умножай основание на показатель.');
+ }
+ function fields(){const i=ix();
+  if(i<=1){e('pfFields').innerHTML=(i===0?F('pfBase','Основание')+F('pfExp','Показатель')+S('pfMul','Произведение',['5·3','5·5·5','3·3·3·3·3']):N('pfBase','Основание',3,2,7)+N('pfExp','Показатель',4,2,5)+F('pfVal','Значение'));e('pfPic').replaceChildren();}
+  else{
+   e('pfFields').innerHTML=N('pfWhole','Число для дерева',leaves.reduce((a,b)=>a*b,1),12,100)+S('pfLeaf','Какую ветвь разделить?',leaves.map((x,i)=>x+' · ветка '+(i+1)))+F('pfOne','Первый множитель')+F('pfTwo','Второй множитель')+'<button type="button" id="pfSplit">Разветвить</button>';
+   for(const id of ['pfWhole','pfLeaf','pfOne','pfTwo'])e(id).oninput=()=>stat(e,'Ввод изменён. Проверь дерево заново.');
+   e('pfWhole').onchange=()=>{const p=e('pfWhole').valueAsNumber;if(!Number.isInteger(p)||p<12||p>100){stat(e,'Число должно быть от 12 до 100.',false);return;}leaves=[p];tree=[];fields();stat(e,'Начато новое дерево.');};
+   e('pfSplit').onclick=()=>{
+    const i=e('pfLeaf').selectedIndex-1,a=integer(e,'pfOne'),b=integer(e,'pfTwo');
+    if(i<0||a<2||b<2||a*b!==leaves[i]){stat(e,'Оба множителя больше 1, их произведение должно равняться числу на выбранной ветке.',false);return;}
+    tree.push(leaves[i]+' = '+a+'·'+b);leaves.splice(i,1,a,b);fields();stat(e,'Ветка разделена. Продолжай, если остались составные части.');
+   };
+   e('pfPic').innerHTML='<ol aria-label="Уровни дерева">'+tree.map(v=>'<li>'+safe(v)+'</li>').join('')+'</ol><p>Концы: <b>'+leaves.join(', ')+'</b></p>';
+  }
+  if(i<2)hook(e,'pfFields',()=>{e('pfPic').replaceChildren();stat(e,'Данные изменились. Проверь новый ответ.');},check);
+ }
+ function check(){const i=ix();
+  if(i===2){if(e('pfWhole').valueAsNumber!==leaves.reduce((a,b)=>a*b,1)){stat(e,'Подтверди новый ввод числа кнопкой Tab, затем разложи его.',false);return;}
+   if(leaves.some(x=>!isPrime(x))){stat(e,'Не все ветки простые. Продолжай разветвлять составные.',false);return;}stat(e,'Верно. Простые множители: '+leaves.slice().sort((a,b)=>a-b).join('·')+'.',true);return;}
+  const a=integer(e,'pfBase'),b=integer(e,'pfExp');
+  if(i===0?(a!==5||b!==3||e('pfMul').value!=='5·5·5'):(a<2||a>7||b<2||b>5||integer(e,'pfVal')!==a**b)){stat(e,'Основание умножается само на себя столько раз, сколько указано в показателе.',false);return;}
+  e('pfPic').innerHTML=box(T(220,52,Array(b).fill(a).join(' × ')+' = '+a**b),80);stat(e,'Верно. Основание '+a+', показатель '+b+'.',true);
+ }
+ e('pfMode').onchange=reset;e('pfCheck').onclick=check;reset();
+};
+M.commonFactors94=h=>{
+ const e=E(h),rows=['№26 · одинаковые наборы','№26 · взаимная простота','№27 · одновременный сигнал'];
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ h.innerHTML=S('ccMode','Действие',rows)+'<p id="ccText"></p><div id="ccFields" class="frac-form"></div><div id="ccPic"></div><button id="ccCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('ccMode').selectedIndex-1);
+ function reset(){if(!e('ccMode').value)e('ccMode').selectedIndex=1;const i=ix();
+  e('ccText').textContent=i===0?'Разложи фишки двух цветов на наибольшее число одинаковых наборов.':i===1?'Сравни делители двух чисел. Есть ли общий делитель, кроме единицы?':'Два сигнала впервые прозвучали вместе в 0. Найди первый общий момент после 0.';
+  e('ccFields').innerHTML=N('ccA',i===2?'Период A, мин':'Первое число',[24,8,6][i],2,48)+N('ccB',i===2?'Период B, мин':'Второе число',[36,15,8][i],2,48)+F('ccMain',i===2?'Первый общий момент':'Наибольший общий делитель')+(i===1?S('ccCop','Взаимно простые?',yn):F('ccBackA',i===2?'Сколько периодов A?':'Первого цвета в наборе')+F('ccBackB',i===2?'Сколько периодов B?':'Второго цвета в наборе'));
+  hook(e,'ccFields',()=>{e('ccPic').replaceChildren();stat(e,'Данные изменились. Проверь заново.');},check);e('ccPic').replaceChildren();stat(e,'Проверь результат обратным действием.');
+ }
+ function check(){const i=ix(),a=e('ccA').valueAsNumber,b=e('ccB').valueAsNumber;if(![a,b].every(x=>Number.isInteger(x)&&x>=2&&x<=48)){stat(e,'Введи два целых числа от 2 до 48.',false);return;}
+  const d=gcd(a,b),m=a*b/d,v=integer(e,'ccMain');
+  if(v!==(i===2?m:d)){stat(e,i===2?'Нужен первый положительный момент, кратный обоим периодам.':'Ищи наибольшее число, на которое оба числа делятся без остатка.',false);return;}
+  if(i===1){if(e('ccCop').value!==(d===1?'Да':'Нет')){stat(e,'Взаимно простые числа имеют НОД 1.',false);return;}}
+  else if(integer(e,'ccBackA')!==(i===2?m/a:a/d)||integer(e,'ccBackB')!==(i===2?m/b:b/d)){stat(e,i===2?'Раздели общий момент на каждый период.':'Раздели числа фишек на количество наборов.',false);return;}
+  if(i===2){const X=k=>35+360*k/m;
+  e('ccPic').innerHTML=box([a,b].map((p,j)=>`<path d="M35 ${40+j*52}H397" stroke="#325c73"/>`+Array.from({length:m/p+1},(_,k)=>`<path d="M${X(k*p)} ${32+j*52}v16" stroke="${j?'#7a5bb0':'#087a70'}" stroke-width="2"/>`).join('')).join('')+T(35,120,'0')+T(396,120,String(m)),134);
+  }else e('ccPic').innerHTML=box(T(220,37,a+' = '+d+' × '+a/d)+T(220,67,b+' = '+d+' × '+b/d),86);
+  stat(e,'Верно. '+(i===2?m+' минут: '+a+'·'+m/a+' = '+b+'·'+m/b+'.':'НОД равен '+d+'.'),true);
+ }
+ e('ccMode').onchange=reset;e('ccCheck').onclick=check;reset();
+};
+})();
