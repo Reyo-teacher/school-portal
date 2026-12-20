@@ -2993,3 +2993,53 @@ M.logSystem75=h=>{
  for(const i of ['lsDomain','lsProduct','lsRatio','lsX','lsY'])e(i).oninput=()=>{e('lsPic').replaceChildren();say('Ответ изменился. Перепроверь всю цепочку.');};reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const modes=['Знак сохраняется','Знак меняется','Сначала равные основания, знак сохраняется','Первый знак сохраняется, второй меняется'];
+const label=x=>String(x).replace('-','−').replace('.5',',5');
+function mount(h,choices){
+ const e=id=>h.querySelector('#'+id);
+ const sel=(id,name,a)=>'<label>'+safe(name)+'<select id="'+id+'"><option value="">Выбери</option>'+a.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>';
+ h.innerHTML=sel('iaStep','Занятие по печатному КТП',[...new Set(choices.map(x=>x.n))].map(n=>'№'+n))+'<div id="iaOptions"></div><h3 id="iaQ"></h3><div id="iaForm"></div><button id="iaCheck" type="button">Проверить ход и ответ</button><div id="iaPlot"></div><p class="status" id="modelOut" role="status"></p>';
+ let current;
+ const say=(s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+ function plot(c){
+  const X=x=>238+36*x;
+  const tick=Array.from({length:11},(_,i)=>i-5).map(n=>`<path d="M ${X(n)} 48 v 9" stroke="#395a72"/><text x="${X(n)}" y="76" font-size="14" text-anchor="middle">${label(n)}</text>`).join('');
+  let g='';
+  if(!c.g)g='<text x="238" y="26" text-anchor="middle">Пустое множество</text>';
+  else{
+   const [l,r,lc,rc]=c.g,L=l===null?36:X(l),R=r===null?442:X(r);
+   const circle=(x,solid)=>`<circle cx="${x}" cy="52" r="6" fill="${solid?'#0a7268':'white'}" stroke="#0a7268" stroke-width="2"/>`;
+   const a=(x,dir)=>`<polygon points="${x},52 ${x+12*dir},46 ${x+12*dir},58" fill="#0a7268"/>`;
+   g=`<path d="M${L} 52H${R}" stroke="#0a7268" stroke-width="5"/>`+(l===null?a(L,1):circle(L,lc))+(L===R?'':r===null?a(R,-1):circle(R,rc));
+  }
+  e('iaPlot').innerHTML=`<div class="svgframe"><svg viewBox="0 0 480 98" role="img" aria-label="Множество решений: ${safe(c.c[0])}."><path d="M27 52H451" stroke="#365268" stroke-width="2"/>${tick}${g}</svg></div>`;
+ }
+ function change(){e('iaPlot').replaceChildren();say('Ответ изменился. Перепроверь ОДЗ, направление и границы.');}
+ function card(list){
+  current=list[e('iaEx').selectedIndex-1];const c=current;
+  e('iaQ').textContent=c.q;
+  const j=list.indexOf(c),ds=c.a?[c.a[0],c.d,c.a[1]]:[c.d,'Только x > 0','x не равно 0'],answers=j%2?[c.c[2],c.c[0],c.c[1]]:[c.c[1],c.c[2],c.c[0]];
+  e('iaForm').innerHTML='<div class="frac-form">'+sel('iaD','1. Область допустимых значений',ds)+sel('iaM','2. Что происходит со знаком?',modes)+sel('iaR','3. Множество решений',answers)+'</div>';
+  e('iaForm').querySelectorAll('select').forEach(a=>a.oninput=change);
+  e('iaPlot').replaceChildren();say('Сделай прогноз для каждого шага. Когда это система, получи пересечение.');
+ }
+ function setup(){
+  if(!e('iaStep').value)e('iaStep').selectedIndex=1;
+  const n=Number(e('iaStep').value.slice(1)),list=choices.filter(x=>x.n===n);
+  e('iaOptions').innerHTML=sel('iaEx','Пример',list.map((_,j)=>'Пример '+(j+1)));e('iaEx').selectedIndex=1;
+  // The first select option is a placeholder. Read the shown exercise number directly.
+  const use=()=>card(list); 
+  e('iaEx').onchange=()=>{if(!e('iaEx').value)e('iaEx').selectedIndex=1;use()};use();
+ }
+ function check(){
+  const c=current;
+  if(e('iaD').value!==c.d){say(c.a?'Каждый аргумент логарифма должен быть строго положительным. Для системы найди общую часть условий.':'Показательная функция с допустимым основанием определена при любом действительном показателе.',false);return;}
+  if(e('iaM').value!==c.m){say('При a>1 функция возрастает, при 0<a<1 убывает. Если основания разные, прежде приведи их к одному основанию. В системе анализируй обе строки.',false);return;}
+  if(e('iaR').value!==c.c[0]){say('Сверь арифметику на границе. Строгий знак не включает границу. Для системы требуется пересечение; для логарифма обязательно пересечение с ОДЗ.',false);return;}
+  plot(c);say('Верно. '+c.why,true);
+ }
+ e('iaStep').onchange=setup;e('iaCheck').onclick=check;setup();
+}
+M.expInequalities76=h=>mount(h,[{"n":95,"q":"2^(x − 1) > 8","d":"Все действительные","m":"Знак сохраняется","c":["x > 4","x < 4","x ≥ 4"],"g":[4,null,0,0],"why":"8=2³. При основании 2 сравнение сохраняется: x−1>3, x>4."},{"n":95,"q":"(1/2)^(x + 2) ≥ (1/2)^3","d":"Все действительные","m":"Знак меняется","c":["x ≤ 1","x ≥ 1","x < 1"],"g":[null,1,0,1],"why":"Основание 1/2 между нулём и единицей, функция убывает: x+2≤3, x≤1."},{"n":96,"q":"4^(x − 1) ≤ 8","d":"Все действительные","m":"Сначала равные основания, знак сохраняется","c":["x ≤ 5/2","x ≥ 5/2","x ≤ 3"],"g":[null,2.5,0,1],"why":"4=2², 8=2³. Получим 2(x−1)≤3, то есть x≤5/2."},{"n":96,"q":"9^x > 3^(x + 2)","d":"Все действительные","m":"Сначала равные основания, знак сохраняется","c":["x > 2","x < 2","x ≥ 2"],"g":[2,null,0,0],"why":"9=3²: 2x>x+2, значит x>2."},{"n":97,"q":"2^x ≥ 4   и   (1/2)^x ≥ 1/4","d":"Все действительные","m":"Первый знак сохраняется, второй меняется","c":["{2}","∅","[2; +∞)"],"g":[2,2,1,1],"why":"Первое даёт x≥2. Второе при основании 1/2 даёт x≤2. Общая точка — 2."},{"n":97,"q":"2^x ≥ 4   и   (1/2)^x > 1/4","d":"Все действительные","m":"Первый знак сохраняется, второй меняется","c":["∅","{2}","(−∞; 2)"],"g":false,"why":"Из первого x≥2, из второго x<2. Пересечение пусто."},{"n":97,"q":"2^x > 1/2   и   (1/2)^x ≥ 1/4","d":"Все действительные","m":"Первый знак сохраняется, второй меняется","c":["(−1; 2]","[−1; 2]","(−1; 2)"],"g":[-1,2,0,1],"why":"Первое даёт x>−1, второе даёт x≤2. Слева граница открыта, справа закрыта."}]);M.logInequalities76=h=>mount(h,[{"n":98,"q":"log₂(x − 1) ≥ 1","d":"x > 1","a":["x ≥ 1","Все действительные"],"m":"Знак сохраняется","c":["x ≥ 3","x ≥ 2","x < 3"],"g":[3,null,1,0],"why":"ОДЗ x>1. При основании 2: x−1≥2, значит x≥3; граница 3 лежит в ОДЗ."},{"n":98,"q":"log₁/₂(x + 2) > 0","d":"x > −2","a":["x ≥ −2","x > −1"],"m":"Знак меняется","c":["(−2; −1)","(−∞; −1)","[−2; −1)"],"g":[-2,-1,0,0],"why":"ОДЗ x>−2. Основание 1/2: x+2<1, откуда x<−1. Пересечение — (−2;−1)."},{"n":99,"q":"log₂(x + 3) ≥ 1   и   log₁/₂(x + 2) > 0","d":"x > −2","a":["x > −3","x ≥ −2"],"m":"Первый знак сохраняется, второй меняется","c":["∅","{−1}","(−2; −1)"],"g":false,"why":"Общая ОДЗ x>−2. Первое даёт x≥−1, второе x<−1. Общих точек нет."},{"n":99,"q":"log₂(x + 3) ≥ 1   и   log₁/₂(x + 2) ≥ 0","d":"x > −2","a":["x > −3","x ≥ −2"],"m":"Первый знак сохраняется, второй меняется","c":["{−1}","∅","(−∞; −1]"],"g":[-1,-1,1,1],"why":"Первое даёт x≥−1, второе x≤−1. Точка −1 в ОДЗ, обе границы включены."},{"n":99,"q":"log₂(x + 2) ≥ 0   и   log₁/₂(x + 1) > −2","d":"x > −1","a":["x > −2","x ≥ −1"],"m":"Первый знак сохраняется, второй меняется","c":["(−1; 3)","[−1; 3)","(−1; 4)"],"g":[-1,3,0,0],"why":"ОДЗ x>−1. Первое даёт x≥−1, второе x+1<4, то есть x<3. Итог (−1;3)."}]);})();
