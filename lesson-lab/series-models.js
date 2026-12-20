@@ -2304,19 +2304,30 @@ M.variablePattern62=h=>miniModel(h,[['vpN','Сколько билетов в з�
  return V(head+blocks+T(270,205,`4x + 6 при x=${x}: ${cost} ₸`,23),(p===0?'Прогноз верен. ':'Сбор 6 только один раз, не за каждый билет. ')+`x — переменная, 4 — множитель при ней, 6 — постоянное слагаемое. При x=${x} стоимость ${cost} ₸; сама запись 4x+6 остаётся прежней.`,p===0);
 },'vpP');
 const pw=[-3,-2,-1,-.5,0,.5,1,1.5,2,3],pnames=['−3','−2','−1','−1/2','0','1/2','1','3/2','2','3'];
-M.powerGraph62=h=>miniModel(h,[['pwP','Показатель p',5,0,9,pnames],['pwX','Проверяемая абсцисса',0,0,2,['x = 1/2','x = 1','x = 2']],['pwR','Сравни значение с 1',null,0,2,['Меньше 1','Равно 1','Больше 1']]],(j,i,p)=>{
- const a=pw[j],x=[.5,1,2][i],y=x**a,cmp=Math.sign(y-1)+1,X=t=>60+110*t,Y=t=>204-30*t;
- const path=[];
- for(let n=1;n<=360;n++){
-  const q=n/100,v=q**a;if(v<=5.3)path.push(X(q)+','+Y(v));
- }
- const grid=L(X(0),204,X(3.8),204)+L(X(0),204,X(0),38)+[1,2,3,4,5].map(n=>L(60,Y(n),462,Y(n),'#d3e0eb')+T(42,Y(n)+5,n,13)).join('')+[1,2,3].map(n=>T(X(n),222,n,14)).join('')+T(475,209,'x',16)+T(54,28,'y',16);
- const expr=T(321,36,`y=x^(${pnames[j]}); x>0`,23);
- if(p===null)return V(expr+grid+T(270,123,`Спрогнозируй значение при x=${x===.5?'1/2':x}`,19),'Сравни x с 1 и проверь знак показателя. В модели используем положительное основание.');
- const poly=`<polyline points="${path.join(' ')}" fill="none" stroke="#007a6c" stroke-width="3"/><circle cx="${X(1)}" cy="${Y(1)}" r="6" fill="#a34a18"/>`+(y<=5.3?`<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="#006379"/>`:'');
- const info=a>0?'На x>0 функция возрастает.':a<0?'На x>0 функция убывает.':'На x>0 функция постоянна: y=1.';
- const scale=y>5.3?' Проверяемая точка выше видимой части графика.':'';
- const exact=Number.isInteger(y)?String(y):a%1===0?f(Math.round(y*8),8):'≈ '+String(Math.round(y*1000)/1000).replace('.',',');
- return V(expr+grid+poly+T(270,238,'Точка (1; 1) общая для всех показателей.',15),(p===cmp?'Прогноз верен. ':'Сравни основания и знак показателя. ')+`Значение ${exact}. `+info+scale,p===cmp);
+M.powerGraph62=h=>miniModel(h,[['pwP','Первый показатель p',5,0,9,pnames],['pwQ','Второй показатель q для сравнения',0,0,10,['Не показывать',...pnames]],['pwX','Проверяемая абсцисса',0,0,4,['x = 1/4','x = 1/2','x = 1','x = 2','x = 4']],['pwR','Сравни y₁ с y₂ (или с 1, если второй кривой нет)',null,0,2,['Меньше','Равно','Больше']]],(j,k,i,p)=>{
+ const a=pw[j],q=k?pw[k-1]:null,x=[.25,.5,1,2,4][i],xl=['1/4','1/2','1','2','4'][i],y=x**a,z=q===null?1:x**q;
+ const high=Math.max(y,z,1)*1.15,rough=high/6,stepBase=10**Math.floor(Math.log10(rough)),step=[1,2,2.5,5,10].find(v=>v>=rough/stepBase)*stepBase;
+ const top=Math.ceil(high/step)*step;
+ const left=66,right=494,bottom=230,upper=78,xmax=4.4,X=t=>left+(right-left)*t/xmax,Y=t=>bottom-(bottom-upper)*t/top;
+ const fmt=x=>String(Number(x.toFixed(6))).replace('.',',');
+ const xt=[[.25,'1/4'],[.5,'1/2'],[1,'1'],[2,'2'],[3,'3'],[4,'4']];
+ let grid=L(left,bottom,right+13,bottom)+L(left,bottom,left,upper-12)+T(516,234,'x',16)+T(61,58,'y',16)+T(53,bottom+5,0,12);
+ for(let u=1;u<=Math.round(top/step);u++){const yy=Y(u*step);grid+=L(left,yy,right,yy,'#d1dee6')+T(39,yy+4,fmt(u*step),14);}
+ grid+=xt.map(([v,name])=>L(X(v),upper,X(v),bottom,'#dce5eb')+L(X(v),bottom-3,X(v),bottom+3)+T(X(v),251,name,13)).join('');
+ const head=T(270,27,k?`y₁ = x^(${pnames[j]}) · y₂ = x^(${pnames[k-1]})`:`y₁ = x^(${pnames[j]})`,22)+T(270,53,`x > 0 · по y одно деление = ${fmt(step)}`,16);
+ const chart=(a,color,dash='')=>{
+  const pts=[];for(let v=1;v<=440;v++){const r=v/100,s=r**a;if(s<=top)pts.push(X(r)+','+Y(s));}
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="2.8" ${dash}/>`;
+ };
+ const values=(value)=>{for(const d of [1,2,4,8,16,32,64]){const v=value*d;if(Number.isSafeInteger(v))return f(v,d);}return '≈ '+fmt(Math.round(value*1000)/1000);};
+ if(p===null)return {view:'0 0 540 289',svg:T(270,36,k?`y₁ = x^(${pnames[j]}) и y₂ = x^(${pnames[k-1]})`:`y₁ = x^(${pnames[j]})`,22)+T(270,107,`Сравни при x = ${xl}`,25),text:k?'Сначала сравни два значения при одном x. Затем проверь на общей линейной шкале.':'Сначала сравни значение с 1. В модели используем x>0.'};
+ const cmp=Math.sign(y-z)+1,word=['меньше','равно','больше'][cmp],mon=a>0?'Функция y₁ возрастает.':a<0?'Функция y₁ убывает.':'Функция y₁ постоянна.';
+ const marks=`<line x1="${X(x)}" x2="${X(x)}" y1="${upper}" y2="${bottom}" stroke="#70838e" stroke-dasharray="4 4"/><circle data-probe="p" cx="${X(x)}" cy="${Y(y)}" r="5.5" fill="#007b68"/>`;
+ const x1=X(x),y2=Y(z),second=k?`<path data-probe="q" d="M${x1} ${y2-7}l7 7-7 7-7-7z" fill="none" stroke="#9a480c" stroke-width="2.5"/>`:'';
+ const curves=chart(a,'#007b68')+(k?chart(q,'#9a480c','stroke-dasharray="6 4"'):'');
+ const caption=k?'Сплошная линия: y₁. Штриховая линия: y₂.':'Пунктир по вертикали отмечает выбранное x.';
+ const text=(p===cmp?'Прогноз верен. ':'Сравни обе величины при одном x. ')+`При x=${xl}: y₁ ${values(y).startsWith('≈')?'':'= '}${values(y)}`+
+ (k?`; y₂ ${values(z).startsWith('≈')?'':'= '}${values(z)}`:'')+`. Первое значение ${word} ${k?(cmp===1?'второму значению':'второго значения'):'1'}. `+mon+` Шкала y: до ${fmt(top)}, деление ${fmt(step)}. Обе кривые при сравнении используют одну шкалу.`;
+ return {view:'0 0 540 289',svg:head+grid+curves+marks+second+T(270,277,caption,15),text,ok:p===cmp};
 },'pwR');
 })();
