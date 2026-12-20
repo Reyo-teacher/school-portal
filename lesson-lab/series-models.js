@@ -62,7 +62,7 @@ function miniModel(host,fields,build,prediction=null){
   });
   values.forEach(({input})=>input.removeAttribute('aria-invalid'));
   const bad=values.find(({input,n,min,max})=>(input.id!==prediction||reveal)&&(!Number.isInteger(n)||n<min||n>max));
-  if(bad){clear();bad.input.setAttribute('aria-invalid','true');out.dataset.ok=false;out.textContent=bad.title+': введи целое число от '+bad.min+' до '+bad.max+'.';return}
+  if(bad){clear();bad.input.setAttribute('aria-invalid','true');out.dataset.ok=false;out.textContent=bad.input.tagName==='FIELDSET'?'Сначала выбери один вариант прогноза.':bad.title+': введи целое число от '+bad.min+' до '+bad.max+'.';return}
   try {
    const result=build(...values.map(({input,n})=>input.id===prediction&&!reveal?null:n));
    const [visual,info]=Array.isArray(result)?result:[result.svg,result.text];
@@ -79,11 +79,11 @@ function miniModel(host,fields,build,prediction=null){
  fields.forEach(([id,,,,,options])=>{
   const input=g(id);
   const pending=()=>{
-   if(id!==prediction&&prediction)g(prediction).value='';
+   if(id!==prediction&&prediction){const target=g(prediction);if(target.tagName==='FIELDSET')target.querySelectorAll('input').forEach(r=>r.checked=false);else target.value='';}
    input.removeAttribute('aria-invalid');
    if(prediction)update(false);else clear();
   };
-  if(options){input.addEventListener('change',prediction?pending:()=>update());return}
+  if(options){input.addEventListener('change',prediction?pending:()=>update());if(id===prediction)input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();update()}});return}
   input.addEventListener('input',pending);
   input.addEventListener('keydown',event=>{
    if(event.key==='Enter'&&!event.isComposing){event.preventDefault();update()}
@@ -1936,7 +1936,7 @@ const REL=['меньше','равно','больше'];
 const rel=(a,b)=>Math.sign(a-b)+1;
 const precision=['Единицы','Десятые','Сотые'];
 const power=i=>10**i;
-M.decimalProduct57=h=>miniModel(h,[['dmpA','Первый множитель: число долей',24,0,99],['dmpDA','Разряд этих долей',1,0,2,precision],['dmpB','Второй множитель: число долей',3,0,99],['dmpDB','Разряд этих долей',1,0,2,precision],['dmpP','Прогноз: 0 меньше, 1 равно, 2 больше',null,0,2]],(a,da,b,db,p)=>{
+M.decimalProduct57=h=>miniModel(h,[['dmpA','Первый множитель: число долей',24,0,99],['dmpDA','Разряд этих долей',1,0,2,precision],['dmpB','Второй множитель: число долей',3,0,99],['dmpDB','Разряд этих долей',1,0,2,precision],['dmpP','Прогноз: произведение по сравнению с первым множителем',null,0,2,['Меньше','Равно','Больше']]],(a,da,b,db,p)=>{
  const A=power(da),B=power(db),s=dec(a,A)+' × '+dec(b,B),q=rel(a*b,a*B);
  const head=T(270,35,s,28)+T(270,71,'Сравни произведение с первым множителем',18);
  if(p===null)return V(head,'Сделай прогноз. Второй множитель меньше, равен или больше 1?');
@@ -1945,7 +1945,7 @@ M.decimalProduct57=h=>miniModel(h,[['dmpA','Первый множитель: ч�
  T(92,173,prod)+R(141,153,w(a*b/(A*B)),24,'#f4c077')+
  T(270,227,`${a} × ${b} = ${a*b}; делим на ${A*B}`,21),
  (p===q?'Прогноз верен. ':'Проверь второй множитель и не забудь, что первый может быть нулём. ')+
- `Произведение ${REL[q]} первого множителя: ${prod}. Запятая: ${da} + ${db} разрядов после запятой до удаления конечных нулей.`,p===q);
+ `Произведение ${REL[q]} первого множителя: ${prod}. Число десятичных разрядов до удаления конечных нулей: ${da} + ${db} = ${da+db}.`,p===q);
 },'dmpP');
 M.rationalTactics57=h=>miniModel(h,[['rtMode','Приём',0,0,2,['Сгруппировать удобную пару','Сочетать множители','Вынести общий множитель']],['rtA','a — число четвертей',-5,-36,36],['rtB','b — целое',4,-12,12],['rtC','c — число четвертей',5,-36,36],['rtP','Прогноз: числитель ответа в шестнадцатых',null,-20000,20000]],(m,a,b,c,p)=>{
  const A=frac(a,4),B=frac(b),C1=frac(c,4),D=frac(a+c,4),s=[`(${A}) + (${B}) + (${C1})`,`(${A}) × (${B}) × (${C1})`,`(${B}) × (${A}) + (${B}) × (${C1})`][m];
@@ -1966,7 +1966,7 @@ function chart(points,{bound=8,lines=[],choice=null,step=2}={}){
  for(const [a,b] of points)if(Math.abs(a)<=bound&&Math.abs(b)<=bound)s+=C(X(a),Y(b),choice||'#007665');
  return s;
 }
-M.functionRule57=h=>miniModel(h,[['fcSet','Набор точек',0,0,2,['По одной стрелке','Один вход с двумя стрелками','Разные входы с одним результатом']],['fcX','Выбери вход',2,-4,4],['fcP','Прогноз: 0 не функция, 1 функция',null,0,1]],(j,x,p)=>{
+M.functionRule57=h=>miniModel(h,[['fcSet','Набор точек',0,0,2,['По одной стрелке','Один вход с двумя стрелками','Разные входы с одним результатом']],['fcX','Выбери вход',2,-4,4],['fcP','Какой это набор?',null,0,1,['Не функция','Функция']]],(j,x,p)=>{
  const sets=[[[-4,0],[-2,2],[2,4],[4,6]],[[-4,2],[2,0],[2,4],[4,6]],[[-4,2],[-2,2],[2,4],[4,4]]],points=sets[j],is=j===1?0:1, ys=[...new Set(points.map(v=>v[1]))].sort((a,b)=>a-b);
  const head=chart(points)+T(270,241,'Подписанное деление = 2 единицы',15);
  if(p===null)return V(head,'Запиши пары из графика в таблицу. Для каждого x посчитай стрелки к y. Потом проверь прогноз.');
@@ -1981,7 +1981,7 @@ M.lineGraph57=h=>miniModel(h,[['lgK','Наклон k',2,-4,4],['lgB','Сдвиг
  const n=Math.max(8,Math.abs(q)+Math.abs(q)%2),y0=b,tip=!k?(b?'Ось Ox не пересекается.':'График совпадает с осью Ox.'):`При y=0: x=${frac(-b,k)}.`;
  return V(chart([[0,b],[x,q]],{bound:n,lines:[[k,b,'#007665']],step:n>12?4:2})+T(270,241,'Отмечены (0; b) и проверяемая точка.',15),(p===q?'Прогноз верен. ':'Не перепутай наклон k и высоту b. ')+`(${x}; ${q}), ось Oy: (0; ${y0}). ${tip} ${k===0?'k=0':k>0?'k > 0':'k < 0'}.`,p===q);
 },'lgP');
-M.lineSystems57=h=>miniModel(h,[['lsK','k₁',2,-4,4],['lsB','b₁',-2,-8,8],['lsJ','k₂',-1,-4,4],['lsE','b₂',4,-8,8],['lsP','Прогноз: 0 точек, 1 точка, 2 — совпали',null,0,2]],(k,b,j,e,p)=>{
+M.lineSystems57=h=>miniModel(h,[['lsK','k₁',2,-4,4],['lsB','b₁',-2,-8,8],['lsJ','k₂',-1,-4,4],['lsE','b₂',4,-8,8],['lsP','Сколько общих точек?',null,0,2,['Ни одной','Одна','Прямые совпадают']]],(k,b,j,e,p)=>{
  const mode=k!==j?1:b===e?2:0,dx=k-j,nx=e-b,ny=k*nx+b*dx,x=mode===1?nx/dx:null,y=mode===1?ny/dx:null;
  const view=chart([],{bound:8,lines:[[k,b,'#007665'],[j,e,'#9d4100']]})+T(270,242,`y=${k}x+(${b})  /  y=${j}x+(${e})`,17);
  if(p===null)return V(T(270,65,`y=${k}x+(${b})  /  y=${j}x+(${e})`,20)+T(270,167,'Сравни k и b у двух прямых',20),'Предскажи число общих точек, затем проверь графиком.');
@@ -2045,4 +2045,66 @@ globalThis.SERIES_MODELS.cubeGiven57=host=>{
  $('Undo').onclick=()=>{path.pop();closed=false;delete $('Out').dataset.ok;$('Out').textContent='Последний отрезок убран.';draw();$('Edge').focus()};
  reset();
 };
+})();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const T=(x,y,s,z=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" fill="#163147">${String(s).replaceAll('&','&amp;').replaceAll('<','&lt;')}</text>`;
+const L=(x,y,a,b,c='#284555',w=2,d='')=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${c}" stroke-width="${w}" ${d}/>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${c}"/>`;
+const C=(x,y,r=4,c='#086364')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const V=(svg,text,ok)=>({svg,text,ok,view:'0 0 540 245'});
+const F=(a,b=1)=>ratText(rat(BigInt(a),BigInt(b))).replace('-', '−');
+const g=(a,b)=>b?g(b,a%b):Math.abs(a);
+M.terminating58=h=>miniModel(h,[['termA','Числитель',6,-90,90],['termB','Знаменатель',15,1,90],['termP','Какой будет десятичная запись?',null,0,1,['Бесконечная','Конечная']]],(a,b,p)=>{
+ const s=g(a,b),d=b/s,n=a/s;
+ const fact=[];let y=d;
+ for(let j=2;j*j<=y;j++)while(y%j===0){fact.push(j);y/=j}
+ if(y>1)fact.push(y);
+ const yes=fact.every(z=>z===2||z===5),head=T(270,51,`${a}/${b}`,27);
+ if(p===null)return V(head+T(270,141,'Какой знаменатель после сокращения?',23),'Предскажи, будет ли запись конечной. Сократи дробь до проверки.');
+ const steps=R(30,75,480,48,'#d9f4ed')+T(270,107,`После сокращения: ${n}/${d}`,25)+T(270,162,d===1?'Знаменатель 1: целое число':`Знаменатель: ${d} = ${fact.join(' · ')}`,20);
+ let result='Остаётся простой множитель, отличный от 2 и 5; деление даёт бесконечную периодическую дробь.';
+ if(yes){const m=Math.max(fact.filter(x=>x===2).length,fact.filter(x=>x===5).length),z=10**m,dec=String(n/d).replace('-','−').replace('.',',');result=`Доведи знаменатель до ${z}: ${String(n*(z/d)).replace('-','−')}/${z} = ${dec}.`;}
+ return V(head+steps+T(270,214,yes?'Запись конечная':'Запись бесконечная периодическая',23),(p===Number(yes)?'Прогноз верен. ':'Проверь простые множители после сокращения. ')+result,p===Number(yes));
+},'termP');
+M.rationalExponent58=h=>miniModel(h,[['reBase','Основание задано как',1,0,2,['c','c²','c³']],['reC','Положительное c',3,1,9],['reP','Числитель показателя m',3,-5,5],['reQ','Знаменатель показателя n',2,1,3],['reG','Прогноз: числитель показателя, если знаменатель 6',null,-90,90]],(j,c,m,n,p)=>{
+ const k=j+1,prod=k*m;
+ const eq=`(${c}^${k})^(${m}/${n})`,head=T(270,50,eq,27);
+ if(p===null)return V(head+T(270,142,`Объедини показатели: ${k} × (${m}/${n})`,22),'Сначала перемножь показатели, затем вырази ответ в шестых. Например, 1/2 = 3/6: введи 3.');
+ const ticks=6*prod/n,q=F(prod,n),ent=prod%n===0;
+ const a=ent?c**Math.abs(prod/n):null,res=c===1?'1':ent?(prod<0?'1/'+a:String(a)):`${c}^(${q})`;
+ const final=ent||c===1?`${c}^(${q}) = ${res}`:res;
+ return V(head+R(45,89,450,58,'#d9f4ed')+T(270,125,final,27)+T(270,198,prod<0?'Отрицательный показатель: берём обратное число':prod===0?'Нулевой показатель: при c>0 ответ 1':'Корень извлекают по знаменателю, степень — по числителю',17),(p===ticks?'Прогноз верен. ':'При возведении степени в степень показатели умножаются. ')+`При c>0: ${k}·(${m}/${n}) = ${q} = ${ticks}/6. Итог: ${res}.`,p===ticks);
+},'reG');
+M.triangleTools58=h=>miniModel(h,[['tgX','Координата x вершины A',3,-3,11],['tgH','Высота вершины A над горизонталью',5,1,10],['tgEq','Какой треугольник?',0,0,1,['По введённым значениям','Равносторонний образец']],['tgM','Что построить?',0,0,6,['Только треугольник','Медиана из A','Биссектриса из A','Три высоты','Серединный перпендикуляр к BC','Средняя линия','Элементы и углы']],['tgP','Прогноз по углам',null,0,2,['Остроугольный','Прямоугольный','Тупоугольный']]],(x,h,e,m,p)=>{
+ if(e){x=4;h=4*Math.sqrt(3)}
+ const A=[x,h],B=[0,0],C0=[8,0],half=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const mid=half(B,C0),ab=Math.hypot(x,h),ac=Math.hypot(x-8,h),bis=[8*ab/(ab+ac),0];
+ const feet=(a,b,c)=>{const u=c[0]-b[0],v=c[1]-b[1],t=((a[0]-b[0])*u+(a[1]-b[1])*v)/(u*u+v*v);return {p:[b[0]+t*u,b[1]+t*v],t};};
+ const heights=[[A,B,C0],[B,A,C0],[C0,A,B]].map(([a,b,c])=>({a,b,c,...feet(a,b,c)}));
+ const d=[x*(x-8)+h*h,8*x,8*(8-x)],mode=d.some(v=>v< -1e-8)?2:d.some(v=>Math.abs(v)<1e-8)?1:0;
+ const lengths=[ab,ac,8],same=(a,b)=>Math.abs(a-b)<1e-8;
+ const kind=lengths.every(n=>same(n,8))?'равносторонний':same(ab,ac)||same(ab,8)||same(ac,8)?'равнобедренный':'разносторонний';
+ const rt=['A','B','C'][d.findIndex(v=>Math.abs(v)<1e-8)],hyp={A:'BC',B:'AC',C:'AB'}[rt],legs={A:'AB и AC',B:'AB и BC',C:'AC и BC'}[rt];
+ const loX=Math.min(-.5,x,...(m===3?heights.map(t=>t.p[0]):[])),hiX=Math.max(8.5,x,...(m===3?heights.map(t=>t.p[0]):[]));
+ const loY=Math.min(-.6,...(m===3?heights.map(t=>t.p[1]):[])),hiY=Math.max(h,2.2,...(m===3?heights.map(t=>t.p[1]):[]));
+ const sc=Math.min(410/(hiX-loX),161/(hiY-loY));const Q=([u,v])=>[270+(u-(hiX+loX)/2)*sc,126-(v-(hiY+loY)/2)*sc];
+ const seg=(a,b,col,w,dash)=>L(...Q(a),...Q(b),col,w,dash);
+ let s=seg(A,B)+seg(B,C0)+seg(C0,A);
+ const lab=(r,l,y=-11)=>T(Q(r)[0]+(l==='B'?-13:l==='C'?13:0),Q(r)[1]+y,l,18);
+ s+=lab(A,'A')+lab(B,'B',18)+lab(C0,'C',18);
+ const tool=(a,b)=>seg(a,b,'#007b70',3), mark=(r)=>C(...Q(r));
+ if(m===1)s+=tool(A,mid)+mark(mid)+lab(mid,'M',19);
+ if(m===2)s+=tool(A,bis)+mark(bis)+lab(bis,'T',19);
+ if(m===3)for(const o of heights){if(o.t<0||o.t>1)s+=seg(o.p,o.t<0?o.b:o.c,'#657c8e',1.5,'stroke-dasharray="4 3"');s+=tool(o.a,o.p)+mark(o.p);}
+ if(m===4)s+=tool([mid[0],-.55],[mid[0],hiY])+mark(mid)+lab(mid,'M',19);
+ if(m===5){const a=half(A,B),b=half(A,C0);s+=tool(a,b)+mark(a)+mark(b)+lab(a,'M')+lab(b,'N');}
+ if(m===6){let a=mode===1?[A,B,C0][['A','B','C'].indexOf(rt)]:A;s+=C(...Q(a),6);const lab2=t=>Math.round(t*100)/100;s+=T(270,230,`AB=${lab2(ab)} · AC=${lab2(ac)} · BC=8`,18);}
+ if(p===null)return V(T(270,24,'Предскажи вид треугольника по углам',20)+s,'При построении проверь, к какой стороне относится отрезок. Три высоты можно продолжать за границу треугольника.');
+ const byAngle=['остроугольный','прямоугольный','тупоугольный'][mode];
+ const ha=mode===0?'Все основания высот на сторонах.':mode===1?'Две высоты совпадают с катетами.':'Две высоты падают на продолжения сторон.';
+ const toolHint=['','Медиана идёт в середину BC.','Биссектриса делит угол A пополам.','Синяя штриховая линия — продолжение стороны.','Перпендикуляр проходит через середину BC, не обязан идти через A.','M и N — середины сторон: MN∥BC, MN=4.',''][m];
+ return V(T(270,24,`${byAngle} · ${kind}`,20)+s,(p===mode?'Прогноз верен. ':'Проверь углы: если один тупой, другие острые. ')+`Треугольник ${byAngle}, по сторонам — ${kind}. `+(mode===1?`Гипотенуза ${hyp}; катеты ${legs}. `:'')+ha+' '+toolHint,p===mode);
+},'tgP');
 })();
