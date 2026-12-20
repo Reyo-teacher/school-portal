@@ -250,7 +250,7 @@ if(typeof document!=='undefined'){
  function task(id,p,h,answer,level=''){
   const named=safe(p);let display=Array.isArray(answer)?named:mathText(p);
   const order=Array.isArray(answer)?choicesFor(id,answer):null;
-  const field=order?'<select id="'+id+'-input" required><option value="">Выбери ответ</option>'+order.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select>':'<input id="'+id+'-input" class="shortinput" type="text" maxlength="32" required placeholder="3/2">';
+  const field=order?'<select id="'+id+'-input" required><option value="">Выбери ответ</option>'+order.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select>':'<input id="'+id+'-input" class="shortinput" type="text" maxlength="32" required>';
   return '<section class="task"><h3>'+safe(level||'Проверь себя')+'</h3><p>'+display+'</p><details><summary>Подсказка</summary><p>'+mathText(h)+'</p></details><form data-task="'+id+'"><label for="'+id+'-input">Твой ответ'+field+'</label><button type="button">Проверить</button></form><p id="'+id+'-status" class="status" role="status"></p></section>';
  }
  const fracHTML=`<section><h3>Полоска с порциями</h3><p class="muted">Измени объём и порцию, затем сравни прогноз с моделью. Объём до 4 л, знаменатели от 1 до 16, на полоске до 48 порций.</p>
