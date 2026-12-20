@@ -4991,3 +4991,98 @@ M.sphereShell98=h=>{
  for(const i of ['ssSetup','ssFields'])hook(e,i,()=>{draw(false);stat(e,'Ответ изменён. Сравни радиус и расстояние.');},check);e('ssCheck').onclick=check;draw();stat(e,'Сравни расстояние до центра с радиусом.');
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="22"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="14">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Координатная прямая или схема множеств">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const graph=(points=[],move=null,half=false)=>{const min=-6,max=6,s=29,X=n=>224+n*s;
+ let g='<path d="M39 72H413l-9-5m9 5-9 5" fill="none" stroke="#2f586d" stroke-width="2"/>';
+ for(let n=min;n<=max;n+=half?.5:1)g+=`<path d="M${X(n)} ${Number.isInteger(n)?63:67}V${Number.isInteger(n)?82:77}" stroke="#2f586d"/>`+(Number.isInteger(n)?T(X(n),103,n):'');
+ if(move){const [a,b,text]=move,k=Math.sign(b-a)||1,x0=X(a),x1=X(b);g+=`<path d="M${x0} 49H${x1}l${-k*7} -5m${k*7} 5l${-k*7} 5" stroke="#9d4f34" fill="none" stroke-width="2.3"/>`+T((x0+x1)/2,36,text);}
+ for(const [p,label,y] of points)g+=`<circle cx="${X(p)}" cy="72" r="5" fill="#098272"/>`+T(X(p),y||55,label);
+ return box(g,120);
+};
+function lesson(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('rrMode','Действие',rows.map(x=>x.name))+'<h3 id="rrText"></h3><div id="rrPic"></div><div class="frac-form" id="rrFields"></div><button id="rrCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function setup(){if(!e('rrMode').value)e('rrMode').selectedIndex=1;a=rows[e('rrMode').selectedIndex-1];e('rrText').textContent=a.text;
+ if(a.custom){custom(a,e);return;}
+ e('rrPic').innerHTML=a.pic?.(false)||'';e('rrFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('rr'+i,l,o):F('rr'+i,l)).join('');
+ const check=()=>{for(const [i,[l,v,o,h]] of a.fields.entries()){
+  try{if(o?e('rr'+i).value!==v:!eqv(e,'rr'+i,v)){stat(e,h,false);return;}}
+  catch(x){stat(e,x.message,false);return;}}
+  e('rrPic').innerHTML=a.pic?.(true)||'';stat(e,'Верно. '+a.done,true);
+ };
+ hook(e,'rrFields',()=>{e('rrPic').innerHTML=a.pic?.(false)||'';stat(e,'Ввод изменён. Проверь заново.');},check);e('rrCheck').onclick=check;stat(e,'Предскажи ответ и проверь.');
+ }
+ e('rrMode').onchange=setup;setup();
+}
+M.signedRay99=h=>lesson(h,[
+ {name:'№24 · прямая и противоположные',text:'Настрой прямую и отметь точку, противоположную +3.',custom:1},
+ {name:'№25 · целые в ситуации',text:'На разные дни записали «на 5 °C ниже нуля», «4 м выше отметки», «на уровне поверхности». Запиши числа.',fields:[
+ f('Температура, °C',-5,'Ниже нуля означает отрицательное число.'),
+ f('Высота, м',4,'Выше отметки 0 означает положительное число.'),
+ f('На уровне отсчёта',0,'Начало отсчёта обозначают нулём.')],pic:s=>graph(s?[[-5,'t'],[4,'h'],[0,'O']]:[]),done:'−5, +4, 0 — целые числа.'},
+ {name:'№26 · рациональная отметка',text:'Настрой шаг 1/2 и отметь −3/2. Запиши эквивалентную десятичную запись.',custom:2},
+ {name:'№30 · сравнение на прямой',text:'Сравни −3 и −1, затем −3/2 и −1/2. Для второй пары объясни ответ по положению.',fields:[
+ pick('−3 … −1','<',['<','>','='],'−3 левее −1.'),
+ pick('−3/2 … −1/2','<',['<','>','='],'−1,5 левее −0,5.'),
+ pick('Почему?','Слева число меньше',['Слева число меньше','Больше модуль — больше и число','Знак не важен'],'Порядок задаёт ось, а не сравнение модулей.')],pic:s=>graph(s?[[-1.5,'A'],[-.5,'B']]:[],null,true),done:'Отрицательные числа с большим модулем левее.'}
+],(a,e)=>{
+ const step=a.custom===1?1:.5,target=a.custom===1?-3:-1.5;let position=0,ready=false;
+ e('rrFields').innerHTML=S('rkZero','Начало отсчёта',['0','1','−1'])+S('rkStep','Шаг сетки',['1','1/2','2'])+S('rkDir','Возрастание',['Вправо','Влево'])+
+ '<button type="button" id="rkBuild">Построить прямую</button><div><button id="rkL" type="button">Шаг влево</button> <button id="rkR" type="button">Шаг вправо</button></div>'+(a.custom===2?F('rkDecimal','Десятичная запись'):'');
+ function draw(){e('rrPic').innerHTML=ready?graph([[position,'P']],null,step===.5):'';}
+ function reset(){ready=false;position=0;draw();stat(e,'Настройки изменены. Построй прямую заново.');}
+ function move(s){if(!ready){stat(e,'Сначала построй координатную прямую.',false);return;}position=Math.max(-6,Math.min(6,position+step*s));draw();stat(e,'Точка передвинута. Проверь её положение.');}
+ for(const id of ['rkZero','rkStep','rkDir'])e(id).oninput=reset;
+ e('rkBuild').onclick=()=>{
+  if(e('rkZero').value!=='0'||e('rkStep').value!==(step===1?'1':'1/2')||e('rkDir').value!=='Вправо'){stat(e,'Начало 0, возрастание вправо, нужный шаг '+(step===1?'1':'1/2')+'.',false);return;}
+  ready=true;position=0;draw();stat(e,'Прямая построена. Выбери шаги до нужной точки.');
+ };
+ e('rkL').onclick=()=>move(-1);e('rkR').onclick=()=>move(1);
+ for(const id of ['rkL','rkR'])e(id).onkeydown=k=>{if(['ArrowLeft','ArrowRight'].includes(k.key)){k.preventDefault();move(k.key==='ArrowLeft'?-1:1);}};
+ e('rrCheck').onclick=()=>{
+  if(!ready||position!==target){stat(e,'Нужная точка слева от нуля на расстоянии '+Math.abs(target)+'.',false);return;}
+  try{if(a.custom===2&&!eqv(e,'rkDecimal','-3/2')){stat(e,'−3/2 = −1,5.',false);return;}}catch(err){stat(e,err.message,false);return;}
+  stat(e,'Верно. '+(a.custom===1?'−3 противоположно +3.':'−3/2 и −1,5 отмечают одну точку.'),true);
+ };
+ if(a.custom===2)e('rkDecimal').oninput=()=>stat(e,'Ответ изменён. Проверь заново.');
+ draw();stat(e,'Сначала задай начало, шаг и направление.');
+});
+M.rationalSets99=h=>{
+ const e=E(h),a=[['5',0],['−3',1],['0',1],['1/2',2],['−2,5',2],['√2',3]];
+ const region=['N','В Z, но не в N','В Q, но не в Z','Вне Q'];
+ h.innerHTML='<p>N — положительные натуральные, Z — целые, Q — рациональные. Выбери наименьшую подходящую область.</p><div id="rsFig"></div><div id="rsFields" class="frac-form">'+a.map(([s],i)=>S('rs'+i,'Число '+s,region)).join('')+'</div><button id="rsCheck" type="button">Проверить схему</button><p id="modelOut" role="status" class="status"></p>';
+ function draw(ok){const p=[[200,116],[267,92],[118,140],[365,52]],ann=['5','−3, 0','1/2; −2,5','√2'];
+ e('rsFig').innerHTML=box('<ellipse cx="204" cy="100" rx="167" ry="86" fill="#dcebf6" stroke="#32637c"/><ellipse cx="218" cy="107" rx="113" ry="61" fill="#d7eced" stroke="#32637c"/><ellipse cx="206" cy="113" rx="54" ry="34" fill="#abdbca" stroke="#32637c"/>'+T(82,64,'Q')+T(149,81,'Z')+T(205,98,'N')+(ok?p.map((r,i)=>T(r[0],r[1],ann[i])).join(''):''),204);}
+ function check(){for(const [i,[v,k]] of a.entries()){if(e('rs'+i).value!==region[k]){stat(e,'Перепроверь '+v+': каждое целое записывается дробью со знаменателем 1; не каждая рациональная дробь — целое.',false);return;}}
+ draw(true);stat(e,'Верно. N вложено в Z, а Z вложено в Q.',true);}
+ hook(e,'rsFields',()=>{draw(false);stat(e,'Схема изменена. Проверь снова.');},check);e('rsCheck').onclick=check;draw(false);stat(e,'Отбери наименьшую область для каждой карточки.');
+};
+M.absoluteDistance99=h=>lesson(h,[
+ {name:'№28 · модуль числа',text:'Отметь точки −4, 0 и 3; предскажи расстояние каждой от нуля.',fields:[f('|−4|',4,'Длина четырёх шагов, не −4.'),f('|0|',0,'Нуль лежит в начале.'),f('|3|',3,'Три шага вправо, расстояние 3.')],pic:s=>graph(s?[[-4,'−4'],[0,'O'],[3,'3']]:[]),done:'Модуль — неотрицательное расстояние до нуля.'},
+ {name:'№29 · расстояние',text:'A(−3) и B(2). Отдельно вычисли a−b, b−a и расстояние.',fields:[f('a−b',-5,'−3−2=−5.'),f('b−a',5,'2−(−3)=5.'),f('Расстояние',5,'Используй модуль разности.')],pic:s=>graph(s?[[-3,'A'],[2,'B']]:[],s?[-3,2,'5 единиц']:null),done:'Разность имеет знак; длина AB=5 в обоих направлениях.'}
+]);
+const movements=[
+ ['№31 · сложение целых','−2+5',-2,5,3,'Вправо'],['№31 · вычитание целых','2−(−3)',2,3,5,'Вправо'],
+ ['№32 · два отрицательных','−3/2+(−1/2)',-1.5,-.5,-2,'Влево'],
+ ['№33 · разные знаки','−3/2+2',-1.5,2,.5,'Вправо'],['№33 · одинаковые знаки','1/2+3/2',.5,1.5,2,'Вправо'],
+ ['№34 · вычитание отрицательного','−1/2−(−3/2)',-.5,1.5,1,'Вправо'],['№34 · вычитание положительного','1/2−3/2',.5,-1.5,-1,'Влево'],
+ ['№35 · разность и расстояние','−5/2−(−1/2)',-2.5,.5,-2,'Вправо']
+];
+M.rationalMoves99=h=>lesson(h,movements.map(([name,text,a,b,r,d])=>({
+ name,text:'Покажи на прямой: '+text+'.',
+ fields:[f('Начальная точка',a,'Начни с первого числа.'),
+  pick('Направление второго движения',d,['Влево','Вправо'],'Вычитание числа — прибавление противоположного.'),
+  f('Длина шага',Math.abs(b),'Длина шага — модуль прибавляемого числа.'),
+  f('Результат',r,'Пройди шаг из начальной точки в выбранном направлении.'),
+  ...(name.startsWith('№35')?[f('Расстояние между исходными числами',2,'Найди модуль вычисленной разности.')]:[])],
+ pic:s=>graph(s?[[a,'Старт'],[r,'Итог']]:[],s?[a,r,'Шаг '+Math.abs(b)]:null,true),
+ done:'Старт '+a+', '+Math.abs(b)+' '+d.toLowerCase()+', итог '+r+'.'+(name.startsWith('№35')?' Расстояние между исходными числами 2.':'')
+})));
+})();
