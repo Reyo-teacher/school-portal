@@ -1,3 +1,13 @@
+function labPolyNotation(terms) {
+ const out=[];
+ for(const [n,v] of terms){
+  if(!n)continue;
+  const body=(v&&Math.abs(n)===1?'':String(Math.abs(n)))+v;
+  out.push(out.length?(n<0?' − ':' + ')+body:(n<0?'−':'')+body);
+ }
+ return out.join('')||'0';
+}
+const labLinearNotation=(k,b)=>labPolyNotation([[k,'x'],[b,'']]);
 'use strict';
 globalThis.SERIES_MODELS={formula(host){
  const el=id=>host.querySelector('#'+id);
@@ -1932,7 +1942,7 @@ const C=(x,y,c='#007665')=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
 const V=(svg,text,ok)=>({svg,text,ok,view:'0 0 540 245'});
 const frac=(n,d=1)=>ratText(rat(BigInt(n),BigInt(d))).replace('-', '−');
 const dec=(n,d=1)=>String(n/d).replace('-', '−').replace('.',',');
-const REL=['меньше','равно','больше'];
+const REL=['меньше первого множителя','равно первому множителю','больше первого множителя'];
 const rel=(a,b)=>Math.sign(a-b)+1;
 const precision=['Единицы','Десятые','Сотые'];
 const power=i=>10**i;
@@ -1940,12 +1950,13 @@ M.decimalProduct57=h=>miniModel(h,[['dmpA','Первый множитель: ч�
  const A=power(da),B=power(db),s=dec(a,A)+' × '+dec(b,B),q=rel(a*b,a*B);
  const head=T(270,35,s,28)+T(270,71,'Сравни произведение с первым множителем',18);
  if(p===null)return V(head,'Сделай прогноз. Второй множитель меньше, равен или больше 1?');
+ const reason=a===0?' Если первый множитель 0, произведение равно 0 при любом втором множителе.':b===B?' Если второй множитель 1, произведение сохраняет первый множитель.':'';
  const prod=dec(a*b,A*B),max=Math.max(a/A,a*b/(A*B),1e-8),w=n=>310*n/max;
  return V(head+T(92,120,dec(a,A))+R(141,100,w(a/A),24,'#8acbbc')+
  T(92,173,prod)+R(141,153,w(a*b/(A*B)),24,'#f4c077')+
  T(270,227,`${a} × ${b} = ${a*b}; делим на ${A*B}`,21),
  (p===q?'Прогноз верен. ':'Проверь второй множитель и не забудь, что первый может быть нулём. ')+
- `Произведение ${REL[q]} первого множителя: ${prod}. Число десятичных разрядов до удаления конечных нулей: ${da} + ${db} = ${da+db}.`,p===q);
+ `Произведение ${REL[q]}: ${prod}.${reason} Число десятичных разрядов до удаления конечных нулей: ${da} + ${db} = ${da+db}.`,p===q);
 },'dmpP');
 M.rationalTactics57=h=>miniModel(h,[['rtMode','Приём',0,0,2,['Сгруппировать удобную пару','Сочетать множители','Вынести общий множитель']],['rtA','a — число четвертей',-5,-36,36],['rtB','b — целое',4,-12,12],['rtC','c — число четвертей',5,-36,36],['rtP','Прогноз: числитель ответа в шестнадцатых',null,-20000,20000]],(m,a,b,c,p)=>{
  const A=frac(a,4),B=frac(b),C1=frac(c,4),D=frac(a+c,4),s=[`(${A}) + (${B}) + (${C1})`,`(${A}) × (${B}) × (${C1})`,`(${B}) × (${A}) + (${B}) × (${C1})`][m];
@@ -1976,18 +1987,18 @@ M.functionRule57=h=>miniModel(h,[['fcSet','Набор точек',0,0,2,['По �
  `Для x=${x}: ${out.length?out.join(' и '):'нет точки'}. ${is?`D={${xs.join(', ')}}, E={${ys.join(', ')}}.`:'Вход 2 имеет два выхода, это не функция.'}`,p===is);
 },'fcP');
 M.lineGraph57=h=>miniModel(h,[['lgK','Наклон k',2,-4,4],['lgB','Сдвиг b',-2,-8,8],['lgX','Проверяемое x',3,-4,4],['lgP','Прогноз: значение y',null,-24,24]],(k,b,x,p)=>{
- const q=k*x+b,head=T(270,28,`y = ${k}·x + (${b})`,21);
+ const q=k*x+b,head=T(270,28,`y = ${labLinearNotation(k,b)}`,21);
  if(p===null)return V(head+T(270,125,`Где окажется точка с x = ${x}?`,22),'Выбери две опорные точки. Вычисли прогноз для заданного x.');
  const n=Math.max(8,Math.abs(q)+Math.abs(q)%2),y0=b,tip=!k?(b?'Ось Ox не пересекается.':'График совпадает с осью Ox.'):`При y=0: x=${frac(-b,k)}.`;
  return V(chart([[0,b],[x,q]],{bound:n,lines:[[k,b,'#007665']],step:n>12?4:2})+T(270,241,'Отмечены (0; b) и проверяемая точка.',15),(p===q?'Прогноз верен. ':'Не перепутай наклон k и высоту b. ')+`(${x}; ${q}), ось Oy: (0; ${y0}). ${tip} ${k===0?'k=0':k>0?'k > 0':'k < 0'}.`,p===q);
 },'lgP');
 M.lineSystems57=h=>miniModel(h,[['lsK','k₁',2,-4,4],['lsB','b₁',-2,-8,8],['lsJ','k₂',-1,-4,4],['lsE','b₂',4,-8,8],['lsP','Сколько общих точек?',null,0,2,['Ни одной','Одна','Прямые совпадают']]],(k,b,j,e,p)=>{
  const mode=k!==j?1:b===e?2:0,dx=k-j,nx=e-b,ny=k*nx+b*dx,x=mode===1?nx/dx:null,y=mode===1?ny/dx:null;
- const view=chart([],{bound:8,lines:[[k,b,'#007665'],[j,e,'#9d4100']]})+T(270,242,`y=${k}x+(${b})  /  y=${j}x+(${e})`,17);
- if(p===null)return V(T(270,65,`y=${k}x+(${b})  /  y=${j}x+(${e})`,20)+T(270,167,'Сравни k и b у двух прямых',20),'Предскажи число общих точек, затем проверь графиком.');
+ const view=chart([],{bound:8,lines:[[k,b,'#007665'],[j,e,'#9d4100']]})+T(270,242,`y = ${labLinearNotation(k,b)}   /   y = ${labLinearNotation(j,e)}`,17);
+ if(p===null)return V(T(270,65,`y = ${labLinearNotation(k,b)}   /   y = ${labLinearNotation(j,e)}`,20)+T(270,167,'Сравни k и b у двух прямых',20),'Предскажи число общих точек, затем проверь графиком.');
  const n=Math.max(8,2*Math.ceil(Math.max(Math.abs(x||0),Math.abs(y||0))/2));
  const msg=mode===0?'Наклоны равны, сдвиги различны: параллельны, решений нет.':mode===2?'Обе формулы одинаковы: прямые совпадают, решений бесконечно много.':`Общая точка (${frac(nx,dx)}; ${frac(ny,dx)}). Подставь координаты в обе формулы.`;
- const updated= mode===1?chart([[x,y]],{bound:n,lines:[[k,b,'#007665'],[j,e,'#9d4100']],step:n>12?Math.ceil(n/6):2})+T(270,243,'Решение системы — общая точка.',16):view;
+ const updated= mode===1?chart([[x,y]],{bound:n,lines:[[k,b,'#007665'],[j,e,'#9d4100']],step:n>12?Math.ceil(n/6):2})+T(270,243,`y = ${labLinearNotation(k,b)}   /   y = ${labLinearNotation(j,e)}`,17):view;
  return V(updated,(p===mode?'Прогноз верен. ':'Проверь сначала наклоны. ')+msg,p===mode);
 },'lsP');
 })();
@@ -2186,12 +2197,82 @@ M.rationalStory60=h=>miniModel(h,[['rstMode','Применение',0,0,2,['Те
  return V(head+svg+T(270,229,`Итог: ${f(ans,4)}`,23),(p===ans?'Прогноз верен. ':'Проверь, какие изменения повторяются и где нужны скобки. ')+`Итог: ${String(ans).replace('-', '−')}/4 = ${f(ans,4)}`+(m===0?' °C':m===1?' условных единиц':'')+'. '+(m===2?`Скобки дают ${f(b+c,4)}.`:`До последнего изменения было ${f(a+n*b,4)}.`),p===ans);
 },'rstP');
 M.polyGrid60=h=>miniModel(h,[['pgA','Коэффициент x первой скобки',2,-5,5],['pgB','Свободный член первой скобки',3,-8,8],['pgC','Коэффициент x второй скобки',1,-5,5],['pgD','Свободный член второй скобки',-4,-8,8],['pgP','Прогноз: коэффициент при x',null,-90,90]],(a,b,c,d,p)=>{
- const b2=a*c,x2=a*d+b*c,free=b*d,head=T(270,35,`(${a}x + (${b})) · (${c}x + (${d}))`,23);
- const grid=T(210,70,`${c}x`)+T(381,70,d)+T(74,118,`${a}x`)+T(74,174,b)+
- [a*c,a*d,b*c,b*d].map((z,i)=>R(129+i%2*169,87+Math.floor(i/2)*56,157,47,p===null?'#e8eef4':z<0?'#fbe1cb':'#caeee5')+
- T(207+i%2*169,116+Math.floor(i/2)*56,p===null?'?':z+['x²','x','x',''][i],21)).join('');
+ const u=a*d,v=b*c,b2=a*c,x2=u+v,free=b*d;
+ const exprA=labLinearNotation(a,b),exprB=labLinearNotation(c,d);
+ const term=(n,x)=>labPolyNotation([[n,x]]);
+ const head=T(270,34,`(${exprA}) · (${exprB})`,23);
+ const grid=T(210,64,term(c,'x'))+T(381,64,term(d,''))+T(74,103,term(a,'x'))+T(74,153,term(b,''))+
+ [b2,u,v,free].map((z,i)=>R(129+i%2*169,78+Math.floor(i/2)*48,157,43,p===null?'#e8eef4':z<0?'#fbe1cb':'#caeee5')+
+ T(207+i%2*169,105+Math.floor(i/2)*48,p===null?'?':term(z,['x²','x','x',''][i]),21)).join('');
  if(p===null)return V(head+grid,'Заполни четыре клетки. Для коэффициента x возьми сумму двух клеток с первой степенью.');
- return V(head+grid+T(270,223,`(${b2})x² + (${x2})x + (${free})`,23),
- (p===x2?'Прогноз верен. ':'Сложи два перекрёстных произведения и сохрани их знаки. ')+`При x: ${a}·(${d}) + (${b})·${c} = ${x2}. Обратная группировка: ${a}x·(${c}x + (${d})) + (${b})·(${c}x + (${d})); вынеси общую скобку.`,p===x2);
+ const linear=labPolyNotation([[u,'x'],[v,'x']]),result=labPolyNotation([[b2,'x²'],[x2,'x'],[free,'']]);
+ const combine=`Линейные: ${linear} = ${term(x2,'x')}`;
+ const explanation=u&&v&&!x2?' Линейные слагаемые противоположны и сокращаются.':' После приведения подобных оставляем только ненулевые слагаемые.';
+ const groups=[a?term(a,'x')+`·(${exprB})`:'',b?(a?(b<0?' − ':' + ')+Math.abs(b):term(b,''))+`·(${exprB})`:''].join('');
+ return V(head+grid+T(270,198,combine,19)+T(270,228,`Итог: ${result}`,24),
+ (p===x2?'Прогноз верен. ':'Сложи два перекрёстных произведения и сохрани их знаки. ')+combine+'.'+explanation+` Итог: ${result}. `+(a||b?`Группировка: ${groups}; вынеси общую скобку.`:'При нулевой первой скобке произведение равно 0.'),p===x2);
+
 },'pgP');
+})();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;');
+const T=(x,y,s,z=18)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" fill="#19354d">${safe(s)}</text>`;
+const E=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" fill-opacity=".56" stroke="#325b6a" stroke-width="1.6"/>`;
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}"/>`;
+const V=(svg,text,ok)=>({view:'0 0 540 245',svg,text,ok});
+const brace=a=>a.length?'{'+a.join(', ')+'}':'∅';
+const some=(a,b)=>a.filter(x=>b.includes(x)),every=(a,b)=>a.every(x=>b.includes(x));
+const setcases=[1,4,[1],[],[1,2],[1,2,3],[1,4]];
+M.elementOrSubset61=h=>miniModel(h,[['essObject','Что сравниваем с A?',0,0,6,['Число 1','Число 4','Множество {1}','Пустое множество ∅','Множество {1, 2}','Множество {1, 2, 3}','Множество {1, 4}']],['essP','Какова связь?',null,0,3,['Элемент A','Собственное подмножество A','Равно A','Ни одна из этих связей']]],(j,p)=>{
+ const a=[1,2,3],b=setcases[j],isSet=Array.isArray(b),label=isSet?brace(b):String(b);
+ const k=!isSet?(a.includes(b)?0:3):every(b,a)?b.length===a.length?2:1:3;
+ const base=T(270,25,'A = {1, 2, 3}',23)+E(230,115,145,71,'#afe4d4')+T(230,76,'Внутри A',16)+T(452,76,'Вне A',16);
+ const fig=base+a.map((n,i)=>R(127+i*76,98,55,44,p!==null&&(isSet?b.includes(n):b===n)?'#f2bf75':'#f8fbfd')+T(154+i*76,126,n,22)).join('')+R(422,98,56,44,p!==null&&(isSet?b.includes(4):b===4)?'#f2bf75':'#f8fbfd')+T(450,126,4,22)+T(270,223,`Сравниваем с A: ${label}`,21);
+ if(p===null)return V(fig,'∈ и ∉ относятся к элементам; ⊂ здесь значит собственное подмножество; ⊆ включает равенство. ∅ — множество без элементов.');
+ const reason=!isSet?(k===0?`${label} ∈ A: число лежит внутри A.`:`${label} ∉ A: числа нет в A.`):
+  k===1?b.length?`${label} ⊂ A: все элементы входят в A, но ${a.filter(x=>!b.includes(x)).join(', ')} остались только в A.`:'∅ ⊂ A: в ∅ нет элемента вне A, а A не пусто. В A лежат только числа, поэтому ∅ не элемент A.':
+  k===2?`${label} = A: элементы совпадают. Значит, ${label} ⊆ A, но собственного подмножества нет.`:`${label} не подмножество A: 4 ∉ A.`;
+ return V(fig,(p===k?'Прогноз верен. ':'Проверь тип объекта: число без скобок и множество в скобках — не одно и то же. ')+reason,p===k);
+},'essP');
+const pairs=[[[1,3],[2,4]],[[1,3],[2,3,4]],[[1,2],[1,2,4]],[[1,2],[1,4]],[[1,2,3],[]]];
+M.setRelations61=h=>miniModel(h,[['srCase','Пара множеств',0,0,4,['A={1,3}, B={2,4}','Перенеси 3 в обе группы','A={1,2}, B={1,2,4}','Убери 2 из B','Оставь B пустым']],['srP','Что верно?',null,0,2,['Нет общих элементов','Пересекаются, ни одно не включено в другое','Пересекаются и A — собственное подмножество B']]],(j,p)=>{
+ const [a,b]=pairs[j],both=some(a,b),ao=a.filter(x=>!b.includes(x)),bo=b.filter(x=>!a.includes(x)),all=[...new Set([...a,...b])].sort((x,y)=>x-y), k=!both.length?0:every(a,b)?2:1;
+ const show=(x,n,list)=>T(x,127,brace(list),22)+T(x,154,n,15);
+ const fig=T(270,28,`A = ${brace(a)} · B = ${brace(b)}`,21)+E(214,117,135,76,'#a4e5d3')+E(327,117,135,76,'#b6d4f2')+show(145,'Только A',ao)+show(270,'Обе группы',both)+show(394,'Только B',bo)+T(270,222,p===null?'Что лежит в общей части?':`A ∩ B = ${brace(both)} · A ∪ B = ${brace(all)}`,19);
+ const witness=both.length?k===2?'Все элементы A есть в B, а 4 лежит только в B.':`${both[0]} общий, но ${ao[0]} только в A, ${bo[0]} только в B: включения нет.`:b.length?'Оба множества непусты, но общих элементов нет.':'B пусто. Оно является собственным подмножеством A, хотя A ∩ B = ∅.';
+ if(p===null)return V(fig,'∩ берёт только общее, ∪ — все элементы хотя бы одной группы; в объединении числа не повторяются.');
+ return V(fig,(p===k?'Прогноз верен. ':'Пересечение и включение — разные отношения. Проверь общую часть и элементы вне неё. ')+`A ∩ B = ${brace(both)}; A ∪ B = ${brace(all)}. `+witness,p===k);
+},'srP');
+const domCases=[
+ ['x^(−1/2) · x^(1/2)','x > 0',x=>x>0,()=> '1','Корень в знаменателе не равен нулю. Сокращение не возвращает исключённые значения.'],
+ ['(√x)²','x ≥ 0',x=>x>=0,x=>String(x),'Корень берётся первым. После возведения в квадрат исходное ограничение x ≥ 0 сохраняется.'],
+ ['√(x²)','все x',()=>true,x=>String(Math.abs(x)),'Квадрат неотрицателен при любом x, а арифметический корень неотрицателен: √(x²)=|x|.'],
+ ['√(x²−4)','x ≤ −2 или x ≥ 2',x=>Math.abs(x)>=2,x=>Number.isInteger(Math.sqrt(x*x-4))?String(Math.sqrt(x*x-4)):`√(${x*x-4})`,'Произведение (x−2)(x+2) может быть неотрицательно, даже когда оба множителя отрицательны.'],
+ ['√(x−2) · √(x+2)','x ≥ 2',x=>x>=2,x=>Number.isInteger(Math.sqrt(x*x-4))?String(Math.sqrt(x*x-4)):`√(${x*x-4})`,'Каждое подкоренное выражение отдельно должно быть неотрицательно. Замена на √(x²−4) не расширяет область исходной записи.'],
+ ['((x−2)^(−1/2))²','x > 2',x=>x>2,x=>x===3?'1':`1/${x-2}`,'Отрицательная степень обращает корень. Даже после преобразования в 1/(x−2) исходное ограничение x>2 сохраняется.']
+];
+M.domainPower61=h=>miniModel(h,[['dpCase','Выражение',0,0,5,domCases.map(q=>q[0])],['dpX','Подставь x',-4,-12,12],['dpP','Определено ли выражение?',null,0,1,['Нет','Да']]],(i,x,p)=>{
+ const [s,d,test,value,why]=domCases[i],ok=+test(x),head=T(270,37,s,26)+T(270,74,`Проверяем x = ${String(x).replace('-','−')}`,20);
+ if(p===null)return V(head+T(270,136,'Проверь исходную запись до упрощения',21),'Предскажи: определены ли все операции?');
+ const X=n=>270+34*n,axis=[-6,-4,-2,0,2,4,6].map(n=>T(X(n),183,n,14)).join('');
+ const l=(a,b,c,w)=>`<line x1="${X(a)}" y1="160" x2="${X(b)}" y2="160" stroke="${c}" stroke-width="${w}"/>`;
+ const pt=(a,full)=>`<circle cx="${X(a)}" cy="160" r="6" fill="${full?'#007968':'white'}" stroke="#007968" stroke-width="2"/>`;
+ const live='#007968',base=l(-6.4,6.4,'#748d9b',2);
+ const segments=[l(0,6.4,live,5)+pt(0,false),l(0,6.4,live,5)+pt(0,true),l(-6.4,6.4,live,5),l(-6.4,-2,live,5)+l(2,6.4,live,5)+pt(-2,true)+pt(2,true),l(2,6.4,live,5)+pt(2,true),l(2,6.4,live,5)+pt(2,false)][i];
+ const mark=Math.abs(x)<=6?`<path d="M${X(x)} 151l−5 −8h10z" fill="${ok?'#007968':'#9c3f18'}"/>`.replaceAll('−','-'):'';
+ return V(head+T(270,119,`Область: ${d}`,21)+base+segments+mark+axis+R(103,193,334,39,ok?'#c7eee0':'#f9e4d4')+T(270,219,ok?'Значение: '+value(x):'Подстановка недопустима',20),
+ (p===ok?'Прогноз верен. ':'Проверь исходное выражение до преобразования. ')+`Допустимая область: ${d}. `+(ok?`Значение: ${value(x)}. `:'Значения нет. ')+why,p===ok);
+},'dpP');
+const f=(n,d=1)=>ratText(rat(BigInt(n),BigInt(d))).replace('-','−');
+M.rationalCheck61=h=>miniModel(h,[['rcMode','Выражение',0,0,1,['(a : b) − 2·(c − 1/2)','a − (c : b)']],['rcA','a — числитель дроби со знаменателем 4',-3,-32,32],['rcB','b — числитель дроби со знаменателем 2',6,-12,12],['rcC','c — числитель дроби со знаменателем 4',1,-12,12],['rcP','Предскажи знак',null,0,2,['Отрицательный','Ноль','Положительный']]],(m,a,b,c,p)=>{
+ if(!b)throw Error('Деление на 0 невозможно. Измени делитель b.');
+ const n=m?c:a,nd=m?(a*b-2*c):n-b*(c-2),den=m?4*b:2*b,k=Math.sign(nd/den)+1;
+ const q=f(n,2*b),v=f(nd,den),right=m?'':T(270,144,`2·(c − 1/2) = ${f(c-2,2)}`,21);
+ const hd=T(270,41,m?`(${f(a,4)}) − (${f(c,4)}) : (${f(b,2)})`:`(${f(a,4)}) : (${f(b,2)}) − 2·[(${f(c,4)}) − 1/2]`,23);
+ if(p===null)return V(hd+T(270,130,'Что делаем прежде последнего вычитания?',19),'Сначала запиши промежуточное частное и вычисли скобки. Введи прогноз знака.');
+ return V(hd+T(270,99,`Частное: ${q}`,22)+right+R(111,176,318,48,'#cceee6')+T(270,207,`Значение: ${v}`,24),
+ (p===k?'Прогноз верен. ':'Различай знак частного и знак конечного результата. ')+`Обратная проверка: (${q})·(${f(b,2)}) = ${f(n,4)}. Значение выражения ${v}.`,p===k);
+},'rcP');
 })();
