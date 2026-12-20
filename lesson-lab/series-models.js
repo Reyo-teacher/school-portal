@@ -5436,3 +5436,52 @@ M.errorCalc103=h=>{
  hook(e,'ecFields',()=>{e('ecPic').replaceChildren();stat(e,'Ответ изменён. Проверь снова.');},check);reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="20"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v));
+const f=(l,v,why)=>[l,v,null,why],pick=(l,v,o,why)=>[l,v,o,why];
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Столбцы одноимённых степеней">${g}</svg></div>`;
+const sup=['','x','x²','x³'];
+const txt=(v)=>{const a=[];for(let k=v.length-1;k>=0;k--){const n=v[k];if(!n)continue;const x=sup[k],c=Math.abs(n)===1&&x?'':Math.abs(n);a.push((a.length?(n<0?' − ':' + '):n<0?'−':'')+c+x);}
+ return a.join('')||'0';};
+const show=(labels,values,answer,attrs)=>box(labels.map((l,i)=>`<rect x="${18+104*i}" y="12" width="94" height="82" rx="10" fill="${i%2?'#e5dcef':'#d4ece5'}"/>`+T(65+104*i,35,l)+T(65+104*i,63,values[i])+T(65+104*i,85,answer?answer[i]:attrs?.[i]||'')).join(''),108);
+function model(h,rows){
+ const e=E(h);let a;
+ h.innerHTML=S('mpMode','Действие',rows.map(z=>z.name))+'<h3 id="mpText"></h3><div id="mpPic"></div><div class="frac-form" id="mpFields"></div><button id="mpCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ function reset(){if(!e('mpMode').value)e('mpMode').selectedIndex=1;a=rows[e('mpMode').selectedIndex-1];e('mpText').textContent=a.text;e('mpPic').innerHTML=a.pic(false);
+  e('mpFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('mp'+i,l,o):F('mp'+i,l)).join('');
+  hook(e,'mpFields',()=>{e('mpPic').innerHTML=a.pic(false);stat(e,'Новый ответ нужно проверить.');},check);stat(e,'Раздели работу по степеням.');
+ }
+ function check(){for(const [i,[l,v,o,why]] of a.fields.entries()){
+  try{if(o?e('mp'+i).value!==v:!eqv(e,'mp'+i,v)){stat(e,why,false);return;}}
+  catch(x){stat(e,x.message,false);return;}}
+ e('mpPic').innerHTML=a.pic(true);stat(e,'Верно. '+a.done,true);}
+ e('mpMode').onchange=reset;e('mpCheck').onclick=check;reset();
+}
+const coeffs=(a)=>a.map((x,i)=>f(i?'Коэффициент при '+sup[i]:'Свободный член',x,'Собери только слагаемые той же степени и проверь их знаки.'));
+M.monoPolys104=h=>model(h,[
+ {name:'№14 · одночлен',text:'Запиши (−2x²y)·(3xy²) в стандартном виде: коэффициент, показатели x и y, степень всего одночлена.',fields:[
+  f('Коэффициент',-6,'Перемножь −2 и 3.'),f('Показатель x',3,'Для x сложи 2 и 1.'),f('Показатель y',3,'Для y сложи 1 и 2.'),f('Степень одночлена',6,'Степень — сумма показателей 3+3.')],
+ pic:s=>show(['Коэффициент','Показатель x','Показатель y','Общая степень'],['−2 × 3','2 + 1','1 + 2','Сумма'],s?['−6','3','3','6']:null),
+ done:'Стандартный вид −6x³y³, степень 6.'},
+ {name:'№15 · многочлен',text:'Приведи подобные в 4x²+2x−x²−5+1. Определи степень результата.',fields:[...coeffs([-4,2,3]),f('Степень',2,'После приведения старший ненулевой член содержит x².')],
+ pic:s=>show(['Квадрат','Линейный','Постоянный'],['4−1','2','−5+1'],s?['3','2','−4']:null),
+ done:'3x²+2x−4, степень 2.'}
+]);
+const vec1=[1,-2,3],vec2=[-5,1,3],sum=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]);
+M.polyActions104=h=>model(h,[
+ ...[false,true].map(subtract=>{
+ const w=(subtract?sub:sum)(vec1,vec2),sg=subtract?'−':'+';
+ return {name:'№16 · '+(subtract?'разность':'сумма'),text:'Упрости ('+txt(vec1)+') '+sg+' ('+txt(vec2)+'). Запиши все коэффициенты, даже нулевые.',fields:[...coeffs(w),f('Степень результата',subtract?1:2,'Степень — наибольшая из оставшихся после сложения и вычитания.')],
+ pic:s=>show(['Постоянный','Линейный','Квадрат'],vec1.map((x,i)=>x+' '+sg+' ('+vec2[i]+')'),s?w.map(String):null),
+ done:txt(w)+(subtract?'; члены x² взаимно уничтожились.':'; сложены только одноимённые степени.')};
+ }),
+ {name:'№17 · распределить множитель',text:'Раскрой −2x(x²−3x+4). Отметь результат умножения каждого члена и проверь при x=1.',fields:[
+  ...coeffs([0,-8,6,-2]),f('Значение при x=1',-4,'Вычисли −2·(1−3+4) или −2+6−8.')],
+  pic:s=>show(['x³','x²','x','Константа'],['−2x·x²','−2x·(−3x)','−2x·4','нет'],s?['−2','6','−8','0']:null),
+  done:'−2x³+6x²−8x. При x=1 обе записи дают −4.'}
+]);
+})();
