@@ -4525,7 +4525,7 @@ M.fractionRay93=h=>{
  function change(d){const [q]=v();pos=Math.max(0,Math.min(3*q,pos+d));draw(false);stat(e,'Положение изменено. Проверь заново.');}
  function reset(){
   if(!e('rfMode').value)e('rfMode').selectedIndex=1;const [q,p]=v(),i=ix();pos=0;
-  e('rfText').textContent=i===2?'Координата точки P на луче: запиши числитель и знаменатель.':`Отметь ${i===0?'7/4':'2 1/6'} на луче. Всего ${q} равных долей в единичном отрезке.`;
+  e('rfText').textContent=i===2?'На луче уже есть разметка. Посчитай промежутки от 0 до 1 и от 0 до P. Запиши координату P дробью.':`Отметь ${i===0?'7/4':'2 1/6'} на луче. Отрезок от 0 до 1 уже разделён на ${q===4?"4 равные части":q+" равных частей"}.`;
   e('rfFields').innerHTML=i===2?F('rfNum','Числитель')+F('rfDen','Знаменатель'):'<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button id="rfLeft" type="button" aria-label="На один штрих влево">←</button> <span id="rfWhere" aria-live="polite"></span> <button id="rfRight" type="button" aria-label="На один штрих вправо">→</button></div>';
   if(i!==2){e('rfLeft').onclick=()=>change(-1);e('rfRight').onclick=()=>change(1);for(const id of ['rfLeft','rfRight'])e(id).onkeydown=k=>{if(['ArrowLeft','ArrowRight'].includes(k.key)){k.preventDefault();change(k.key==='ArrowLeft'?-1:1);}};}
   else hook(e,'rfFields',()=>{draw(false);stat(e,'Ответ изменён. Проверь снова.');},check);
@@ -5650,28 +5650,30 @@ const X=([x,y,z])=>[223+61*x+29*y,171+26*y-54*z];
 const xy=(k,t)=>k.map((x,i)=>x*t[0]+t[1][i]*t[2]);
 M.pyramidFoot106=h=>{
  const e=E(h),m=['№9 · элементы и правильность','№10 · положение проекции'];
- h.innerHTML=S('ppMode','Действие',m)+'<p id="ppTask"></p><div id="ppFields" class="frac-form"></div><div id="ppFig"></div><button id="ppCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
- function get(){const [x,y]=['ppX','ppY'].map(k=>e(k).valueAsNumber*.5);return [x,y];}
+ h.innerHTML=S('ppMode','Действие',m)+'<p id="ppTask"></p><div id="ppFields" class="frac-form"></div><p id="ppCoord" aria-live="polite"></p><div id="ppFig"></div><button id="ppCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function get(){return ['ppX','ppY'].map(k=>{const s=e(k).value.trim().replace('−','-').replace(',','.');return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)?Number(s):NaN;});}
+ const coord=(x,y)=>'H('+String(x).replace('-', '−').replace('.',',')+'; '+String(y).replace('-', '−').replace('.',',')+')';
  function valid(v){return v.every(x=>Number.isFinite(x)&&Math.abs(x)<=2&&x*2===Math.trunc(x*2));}
  const i=()=>e('ppMode').selectedIndex-1,cases=['В центре','Внутри, не в центре','На границе','Вне квадрата'];
- function draw(show=false){const v=get();if(!valid(v)){e('ppFig').replaceChildren();return;}const [x,y]=v,H=X([x,y,0]),S0=X([x,y,2.1]),points=vertices.map(X);
+ function draw(show=false){const v=get();if(!valid(v)){e('ppCoord').textContent='Координаты H пока не заданы верно.';e('ppFig').replaceChildren();return;}const [x,y]=v;e('ppCoord').textContent=coord(x,y);const H=X([x,y,0]),S0=X([x,y,2.1]),points=vertices.map(X);
   let g=poly([[-2,-2,0],[2,-2,0],[2,2,0],[-2,2,0]].map(X),'#edf4f5')+poly(points,'#d1e8e7');
-  g+=points.map((p,k)=>L(p,S0,'#2b5f73',k===0||k===1)+dot(p,'ABCD'[k])).join('')+dot(S0,'S')+L(S0,H,'#ae592c',true)+(show?dot(H,'H'):'');
+  g+=points.map((p,k)=>L(p,S0,'#2b5f73',k===0||k===1)+dot(p,'ABCD'[k])).join('')+dot(S0,'S')+L(S0,H,'#ae592c',true)+dot(H,'H');
   if(show){const q=[H[0],H[1]-12],b=[H[0]+12,H[1]-7];g+=L(q,b)+L(b,[H[0]+12,H[1]+5]);}
   e('ppFig').innerHTML=box(g+T(225,237,'Основание квадрата и его плоскость'),251);
  }
  function reset(){if(!e('ppMode').value)e('ppMode').selectedIndex=1;
-  e('ppTask').textContent='Квадрат имеет вершины (±1; ±1). Координаты H задаются полуединицами. Перемести H, вершина S находится прямо над ним.';
-  e('ppFields').innerHTML=N('ppX','Горизонтальная координата H, шаг 1/2',i()===0?0:3,-4,4)+N('ppY','Координата глубины H, шаг 1/2',0,-4,4)+
+  e('ppTask').textContent='Квадрат имеет вершины (±1; ±1). Введи сами координаты x и y точки H: от −2 до 2 с шагом 0,5. Подойдёт запятая или точка. Вершина S находится прямо над H.';
+  e('ppFields').innerHTML=F('ppX','Координата x точки H')+F('ppY','Координата y точки H')+
   S('ppPos','Где H?',cases)+S('ppRight','Пирамида правильная?',yes)+(i()===0?F('ppSides','Боковых граней'):'');
+  for(const [k,v] of [['ppX',i()===0?'0':'1,5'],['ppY','0']]){e(k).inputMode='decimal';e(k).value=v;}
   hook(e,'ppFields',()=>{draw(false);stat(e,'Положение изменено. Проверь заново.');},check);draw();stat(e,'Сравни координаты H с границами квадрата.');
  }
- function check(){const z=get();if(!valid(z)){stat(e,'Обе координаты задаются целыми шагами от −4 до 4.',false);return;}
+ function check(){const z=get();if(!valid(z)){stat(e,'Введите координаты от −2 до 2 с шагом 0,5: например 1,5 или 1.5.',false);return;}
  const [x,y]=z,r=Math.max(Math.abs(x),Math.abs(y)),k=r===0?0:r<1?1:r===1?2:3;
  try{
   if(e('ppPos').value!==cases[k]||e('ppRight').value!==yes[k===0?0:1]||i()===0&&!eqv(e,'ppSides',4)){stat(e,'Внутри |x|<1 и |y|<1; на границе равенство при условии, что другая координата не выходит за квадрат. Правильная пирамида — только при H в центре.',false);return;}
  }catch(x){stat(e,x.message,false);return;}
- draw(true);stat(e,'Верно. H '+cases[k].toLowerCase()+'. SH перпендикулярен плоскости основания.',true);
+ draw(true);stat(e,'Верно. '+coord(x,y)+' '+(k===2?(Math.abs(x)===1&&Math.abs(y)===1?'в вершине квадрата (на границе)':'на стороне квадрата (на границе)'):cases[k].toLowerCase())+'. SH перпендикулярен плоскости основания.',true);
  }
  e('ppMode').onchange=reset;e('ppCheck').onclick=check;reset();
 };
@@ -5695,4 +5697,102 @@ M.cutPyramid106=h=>{
  }
  e('cpCheck').onclick=check;hook(e,'cpParams',()=>{draw(false);stat(e,'Плоскость изменена. Проверь заново.');},check);draw();stat(e,'Сравни плоскости оснований и исключи крайние положения.');
 };
+})();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1c4056" font-size="14">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Кривые и касательные в общей шкале">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+function plot(fns,l,r,t=[],caption='График в заданном интервале'){
+ const xs=Array.from({length:81},(_,i)=>l+(r-l)*i/80),vals=fns.flatMap(k=>xs.map(k)),lo=Math.min(0,...vals),hi=Math.max(.2,...vals),X=x=>55+338*(x-l)/(r-l),Y=y=>197-153*(y-lo)/(hi-lo);
+ const make=(pts)=>pts.map(([x,y])=>[X(x).toFixed(2),Y(y).toFixed(2)].join(' ')).join('L');
+ const curve=fns.map((k,i)=>`<path d="M${make(xs.map(x=>[x,k(x)]))}" stroke="${i?'#7c589c':'#08766c'}" stroke-width="2.6" fill="none"/>`).join('');
+ const slopes=t.map(([x,y,k])=>`<path d="M${make([[l,y+k*(l-x)],[r,y+k*(r-x)]])}" stroke="#a25737" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="#a25737"/>`).join('');
+ const ticks=Array.from({length:5},(_,i)=>{const x=l+(r-l)*i/4, y=lo+(hi-lo)*i/4,fmt=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+ return `<path d="M55 ${Y(y)}H393 M${X(x)} 44V197" stroke="#c0d6df"/>`+T(27,Y(y)+4,fmt(y))+T(X(x),221,fmt(x));
+ }).join('');
+ return box('<defs><clipPath id="prim107clip"><rect x="55" y="44" width="338" height="153"/></clipPath></defs>'+ticks+`<path d="M55 ${Y(0)}H393 M${X(Math.max(l,0))} 44V197" stroke="#456d80"/><g clip-path="url(#prim107clip)">${curve}${slopes}</g>`+T(226,241,caption),255);
+}
+function study(h,rows){
+ const e=E(h);
+ h.innerHTML=S('apMode','Действие',rows.map(o=>o.name))+'<h3 id="apText"></h3><div id="apPic"></div><div id="apFields" class="frac-form"></div><button id="apCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ let a;
+ function reset(){
+  if(!e('apMode').value)e('apMode').selectedIndex=1;a=rows[e('apMode').selectedIndex-1];e('apText').textContent=a.text;e('apPic').innerHTML=a.fig?.(false)||'';
+  e('apFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('ap'+i,l,o):F('ap'+i,l)).join('');
+  hook(e,'apFields',()=>{e('apPic').innerHTML=a.fig?.(false)||'';stat(e,'Ответ изменён. Проверь заново.');},check);stat(e,'Проверь, какой шаг следует выполнить первым.');
+ }
+ function check(){
+  for(const [i,[l,v,o,h]] of a.fields.entries()){
+   try{if(o?e('ap'+i).value!==v:!eqv(e,'ap'+i,v)){stat(e,h,false);return;}}
+   catch(x){stat(e,x.message,false);return;}
+  }
+  e('apPic').innerHTML=a.fig?.(true)||'';stat(e,'Верно. '+a.done,true);
+ }
+ e('apMode').onchange=reset;e('apCheck').onclick=check;reset();
+}
+const dif=[
+ ['№1 · постоянная и степень','3x³−2x+8','9x²−2','9x²+6','8','0',7,x=>3*x**3-2*x+8,[-1.5,2],1],
+ ['№2 · произведение','(x²+1)(x−2)','3x²−4x+1','2x','(2x)(x−2)','x²+1',0,x=>(x*x+1)*(x-2),[-1,2],1],
+ ['№2 · частное','(x+1)/x','−1/x²','1','1+x⁻¹','Исходно x≠0',-1,x=>1+1/x,[.25,2],1]
+];
+M.derivativeReview107=h=>study(h,dif.map(([name,t,correct,wrong,sub,n,s,g,dom,p],k)=>({
+ name,text:'Найди производную '+t+' и наклон при x=1.'+(k===2?' Сохрани область определения.':''),
+ fields:[pick('Производная',correct,[wrong,correct,'0'],k===0?'Постоянная исчезает; производная x³ равна 3x².':k===1?'Примени u′v+uv′, затем приведи подобные.':'Можно представить исходное выражение как 1+x⁻¹.'),
+ ...(k===2?[pick('Область','x≠0',['Любые x','x≠0','x=0'],'Знаменатель исходной функции не равен нулю.')]:[]),
+ f('Наклон при x=1, точное значение',s,'Подставь x=1 в производную.')],
+ fig:ok=>plot([g],...dom,ok?[[p,g(p),s]]:[],'Исходная кривая; пунктир — касательная'),
+ done:'Наклон касательной при x=1 равен '+s+'.'
+})));
+M.primitiveFamily107=h=>{
+ const e=E(h),rows=[
+ ['№4 · определение','6x−2','3x²−2x+C','3x²−2x+Cx',x=>3*x*x-2*x,'6x−2'],
+ ['№6 · линейность','3x²+4','x³+4x+C','x³+4+C',x=>x*x*x+4*x,'3x²+4'],
+ ['№8 · семейство и начальное условие','2x','x²+C','x²+Cx',x=>x*x,'2x']
+ ];
+ h.innerHTML=S('ffMode','Действие',rows.map(x=>x[0]))+'<p id="ffText"></p><div class="frac-form" id="ffFields"></div><div id="ffPic"></div><button id="ffCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const get=()=>Math.max(0,e('ffMode').selectedIndex-1);
+ function draw(show=false){const k=e('ffC').valueAsNumber;if(!Number.isInteger(k)||Math.abs(k)>6){e('ffPic').replaceChildren();return;}
+ const g=rows[get()][4];e('ffPic').innerHTML=plot([g,x=>g(x)+k],-2,2,[],show?'F и F+C; производные одинаковы':'Один график сдвинут по вертикали');}
+ function reset(){if(!e('ffMode').value)e('ffMode').selectedIndex=1;const i=get(),z=rows[i];
+ e('ffText').textContent='Дана f(x)='+z[1]+'. Выбери семейство первообразных и проверь производную.'+(i===2?' Затем выполни F(0)=4.':'');
+ e('ffFields').innerHTML=N('ffC','Сдвиг C',i===2?1:3,-6,6)+S('ffForm','Первообразная',[z[3],z[2],'Только одна функция без константы'])+S('ffCheckDer','Результат дифференцирования',[z[5],'0','Добавляется C'])+
+ (i===1?S('ffLaw','Какое свойство использовано?',['Линейность интеграла','Интеграл произведения равен произведению интегралов']):'');
+ hook(e,'ffFields',()=>{draw(false);stat(e,'Сдвиг или ответ изменён. Проверь заново.');},check);draw(false);stat(e,'Сравни наклоны двух графиков на одной шкале.');}
+ function check(){const i=get(),k=e('ffC').valueAsNumber;
+ if(!Number.isInteger(k)||Math.abs(k)>6){stat(e,'Выбери сдвиг от −6 до 6.',false);return;}
+ if(e('ffForm').selectedIndex!==2||e('ffCheckDer').selectedIndex!==1||i===1&&e('ffLaw').selectedIndex!==1){stat(e,'Продифференцируй семейство. C исчезает, Cx — нет. Интеграл линейный по сумме.',false);return;}
+ if(i===2&&k!==4){stat(e,'Подставь 0 в x²+C: F(0)=C.',false);return;}
+ draw(true);stat(e,'Верно. Производная совпадает с f(x) при любом постоянном C.'+(i===2?' Для F(0)=4 выбран C=4.':''),true);
+ }
+ e('ffMode').onchange=reset;e('ffCheck').onclick=check;reset();
+};
+const types=['постоянная','степень','косинус','синус','обратный cos²','обратный sin²'];
+const rules=[
+ ['3','3x+C','3+C','x∈ℝ','3',x=>3*x,[-1.3,1.3]],
+ ['x²','x³/3+C','x³+C','x∈ℝ','x²',x=>x**3/3,[-1.3,1.3]],
+ ['cos x','sin x+C','−sin x+C','x∈ℝ','cos x',Math.sin,[-1.3,1.3]],
+ ['sin x','−cos x+C','cos x+C','x∈ℝ','sin x',x=>-Math.cos(x),[-1.3,1.3]],
+ ['1/cos²x','tg x+C','−tg x+C','cos x≠0','1/cos²x',Math.tan,[-1,1]],
+ ['1/sin²x','−ctg x+C','ctg x+C','sin x≠0','1/sin²x',x=>-1/Math.tan(x),[.5,2.5]]
+],alt=[
+ ['5','5x+C','x/5+C','x∈ℝ','5',x=>5*x,[-1.2,1.2]],
+ ['x³','x⁴/4+C','x⁴+C','x∈ℝ','x³',x=>x**4/4,[-1.2,1.2]],
+ ['2cos x','2sin x+C','−2sin x+C','x∈ℝ','2cos x',x=>2*Math.sin(x),[-1.3,1.3]],
+ ['2sin x','−2cos x+C','2cos x+C','x∈ℝ','2sin x',x=>-2*Math.cos(x),[-1.3,1.3]],
+ ['2/cos²x','2tg x+C','−2tg x+C','cos x≠0','2/cos²x',x=>2*Math.tan(x),[-1,1]],
+ ['2/sin²x','−2ctg x+C','2ctg x+C','sin x≠0','2/sin²x',x=>-2/Math.tan(x),[.5,2.5]]
+];
+M.primitiveTable107=h=>study(h,[rules,alt].flatMap((ss,j)=>ss.map(([orig,v,bad,dom,d,g,range],i)=>({
+ name:'№'+(j?7:5)+' · '+types[i],text:'Найди ∫('+orig+')dx на любом интервале области определения.',
+ fields:[
+ pick('Семейство',v,[bad,v,'C'],'Учитывай коэффициент, знак и постоянную интегрирования. Проверь дифференцированием.'),
+ pick('Где ищем первообразную?',dom,['x∈ℝ','cos x≠0','sin x≠0'],'Сначала исключи нули знаменателя; постоянная может выбираться отдельно по интервалам.'),
+ pick('Производная найденной функции',d,[d,'−('+d+')','0'],'Правильная производная возвращает подынтегральную функцию.')],
+ fig:ok=>ok?plot([g],...range,[],'Один пример первообразной, C=0'):'',
+ done:'Проверено обратным дифференцированием. Константа выбирается на каждом интервале.'
+}))));
 })();
