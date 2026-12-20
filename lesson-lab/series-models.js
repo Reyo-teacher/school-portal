@@ -2686,3 +2686,89 @@ M.coordinatePoint70=h=>{
  reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,esc=s=>safe(s),X=x=>248+27*x,Y=y=>165-27*y;
+const ticks=Array.from({length:11},(_,i)=>i-5).map(i=>`<path d="M ${X(i)} 30 V 300 M 113 ${Y(i)} H383" stroke="${i?'#c8d8e0':'#3c5f76'}"/><text x="${X(i)}" y="181" text-anchor="middle" font-size="12">${i||''}</text><text x="233" y="${Y(i)-2}" text-anchor="end" font-size="12">${i}</text>`).join('')+'<text x="395" y="170">x</text><text x="253" y="25">y</text>';
+const ls=(a,b,col,d='')=>`<path d="M${X(a[0])} ${Y(a[1])} L${X(b[0])} ${Y(b[1])}" stroke="${col}" stroke-width="3" fill="none" ${d?'stroke-dasharray="5 4"':''}/>`;
+const dot=(p,name,c)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="${c}" stroke="#fff"/><text x="${X(p[0])+8}" y="${Y(p[1])-7}" fill="${c}">${name}</text>`;
+function pair(s){const t=s.trim().toLowerCase().replace(/[−–]/g,'-');if(t==='нет'||t==='∅')return null;const m=t.match(/^\(?\s*(-?\d+)\s*[;,]\s*(-?\d+)\s*\)?$/);if(!m)throw Error('Введи пару целых координат x; y либо «нет».');return [+m[1],+m[2]];}
+const match=(a,b)=>a===null||b===null?a===b:a[0]===b[0]&&a[1]===b[1];
+const repr=p=>p===null?'нет пересечения':'('+p.join('; ')+')';
+function status(e,s,ok){const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;}
+M.intersectRead71=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const cases=[
+  ['Две прямые',[-5,-4],[4,5],[-2,5],[5,-2],[[1,2],[-1,0],[0,1]],'Обе прямые продолжаются за рисунком.'],
+  ['Два луча',[[-2,0],[3,5]],[[2,0],[-3,5]],null,null,[[0,2],[-2,0],[0,2]],'У лучей начала (−2; 0) и (2; 0). Учитывай только направления от начала.'],
+  ['Два отрезка',[-4,-1],[-2,1],[-1,1],[2,1],[null,[-3,0],null],'Точки вне отрезков не подходят, даже если их несущие прямые пересекаются.']
+ ];
+ const labels=['Пересечение синей и оранжевой','Синяя с осью Ox','Синяя с осью Oy'];
+ h.innerHTML='<label>Чертёж <select id="ixCase">'+cases.map(c=>'<option>'+esc(c[0])+'</option>').join('')+'</select></label><p id="ixIntro"></p><div class="svgframe"><svg id="ixView" viewBox="0 0 490 320" role="img"></svg></div><div class="frac-form">'+labels.map((v,i)=>'<label>'+esc(v)+'<input id="ix'+i+'" maxlength="20" placeholder="x; y или нет"></label>').join('')+'</div><button id="ixCheck" type="button">Проверить координаты</button><p class="status" id="modelOut" role="status"></p>';
+ const current=()=>cases[e('ixCase').selectedIndex],colors=['#176084','#ac4d27'];
+ const arrow=(a,b,c)=>{const dx=X(b[0])-X(a[0]),dy=Y(b[1])-Y(a[1]),d=Math.hypot(dx,dy),x=X(b[0]),y=Y(b[1]),u=dx/d,v=dy/d;return `<polygon points="${x},${y} ${x-12*u+5*v},${y-12*v-5*u} ${x-12*u-5*v},${y-12*v+5*u}" fill="${c}"/>`;};
+ function draw(proof=false){
+  const idx=e('ixCase').selectedIndex,c=current(),pts=idx===1?[c[1],c[2]]:[[c[1],c[2]],[c[3],c[4]]];
+  e('ixView').innerHTML=ticks+pts.map(([a,b],i)=>ls(a,b,colors[i])+(!idx?arrow(a,b,colors[i])+arrow(b,a,colors[i]):idx===1?dot(a,'',colors[i])+arrow(a,b,colors[i]):dot(a,'',colors[i])+dot(b,'',colors[i]))).join('')+(proof?c[5].filter(Boolean).map(p=>dot(p,'','#18364d')).join(''):'');
+  e('ixView').setAttribute('aria-label',c[0]+'. Синяя линия от '+repr(pts[0][0])+' к '+repr(pts[0][1])+', оранжевая от '+repr(pts[1][0])+' к '+repr(pts[1][1])+'.');
+ }
+ function reset(){for(const i of [0,1,2])e('ix'+i).value='';e('ixIntro').textContent=current()[6];draw();status(e,'Сначала прочитай горизонтальную координату, затем вертикальную.');}
+ function check(){try{
+  const conf=current(),v=[0,1,2].map(i=>pair(e('ix'+i).value));const bad=v.findIndex((p,i)=>!match(p,conf[5][i]));
+  if(bad>=0){status(e,`Проверь «${labels[bad]}». ${bad===1?'На оси Ox вертикальная координата ноль.':bad===2?'На оси Oy горизонтальная координата ноль.':'Точка должна принадлежать обеим линиям или их ограниченным частям.'}`,false);return;}
+  draw(true);status(e,'Верно: '+v.map(repr).join('; ')+'.',true);
+ }catch(err){status(e,err.message,false);}}
+ e('ixCase').onchange=reset;e('ixCheck').onclick=check;for(const i of [0,1,2]){e('ix'+i).oninput=()=>{draw();status(e,'Ответ изменён. Перепроверь координаты.');};e('ix'+i).onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check()}};}reset();
+};
+M.symmetryLab71=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const transforms=[([x,y])=>[x,-y],([x,y])=>[-x,y],([x,y])=>[-x,-y],([x,y])=>[y,x],([x,y])=>[-y,-x]];
+ const axis=[ [[-5,0],[5,0]],[[0,-5],[0,5]],null,[[-5,-5],[5,5]],[[-5,5],[5,-5]] ];
+ const names=['Ось Ox','Ось Oy','Центр O','Диагональ y = x','Диагональ y = −x'];
+ const sets=[
+  [[-3,-2],[3,-2],[3,2],[-3,2]],
+  [[-2,-2],[2,-2],[2,2],[-2,2]],
+  [[-4,-2],[1,-2],[4,2],[-1,2]],
+  [[-3,-2],[3,-2],[0,3]],
+  [[-3,-2],[3,-2],[2,2]]
+ ];
+ const th=['Прямоугольник','Квадрат','Наклонный параллелограмм','Равнобедренный треугольник','Разносторонний треугольник'];
+ const tri=[[1,2],[4,1],[2,4]];
+ h.innerHTML='<label>Действие<select id="syMode"><option>Сравнить отражения</option><option>Распознать симметрию фигуры</option><option>Построить образ треугольника</option></select></label><div id="syChoice"></div><div class="svgframe"><svg id="syView" viewBox="0 0 490 320" role="img"></svg></div><div id="syResponse"></div><button type="button" id="syCheck">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const pos=()=>e('syMode').selectedIndex;
+ const k=()=>e('sySelect').selectedIndex;
+ const poly=(p,c)=>`<polygon points="${p.map(([a,b])=>[X(a),Y(b)].join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="3"/>`;
+ function outline(proof=false){
+  const sh=pos(),j=k(),p=sh===1?sets[j]:sh===0?[tri[0]]:tri,valid=(map,pts)=>pts.every(q=>pts.some(z=>match(z,map(q))));
+  let g=ticks;
+  if(sh===1) {
+   g+=poly(p,'#16596c');if(proof)for(const [i,fn] of transforms.entries())if(valid(fn,p)){if(axis[i])g+=ls(...axis[i],'#b44939',true);else g+=dot([0,0],'O','#b44939');}
+  }else{
+   if(sh===2)g+=poly(tri,'#16596c');g+=p.map((z,i)=>dot(z,'ABC'[i],'#16596c')).join('');
+   if(axis[j])g+=ls(...axis[j],'#b44939',true);else g+=dot([0,0],'O','#b44939');
+   if(proof){const img=p.map(transforms[j]);if(sh===2)g+=poly(img,'#a0442f');g+=img.map((z,i)=>ls(p[i],z,'#7e7480',true)+dot(z,'ABC'[i]+'′','#a0442f')).join('');}
+  }
+  e('syView').innerHTML=g;e('syView').setAttribute('aria-label',(sh===1?th[j]+': вершины '+p.map(repr).join(', '):'Исходные точки '+p.map(repr).join(', ')+'; '+names[j])+'.');
+ }
+ function setup(){
+  const mode=pos();e('syChoice').innerHTML='<label>'+(mode===1?'Фигура':'Ось или центр')+'<select id="sySelect">'+(mode===1?th:names.slice(0,3)).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select></label>';
+  e('sySelect').onchange=rebuild;rebuild();
+ }
+ function rebuild(){
+  const m=pos();e('syResponse').innerHTML=m===1?'<fieldset><legend>Отметь все подходящие оси и центр из списка. Если нет ни одной, поставь «Ни одного».</legend>'+[...names,'Ни одного'].map((n,i)=>'<label style="display:block"><input type="checkbox" id="syb'+i+'">'+esc(n)+'</label>').join('')+'</fieldset>':(m===0?[0]:[0,1,2]).map(i=>'<label>Образ '+('ABC'[i])+'<input id="syp'+i+'" placeholder="x; y"></label>').join('');
+  e('syResponse').querySelectorAll('input').forEach(x=>{x.oninput=()=>{outline();status(e,'Ответ изменён. Проверь заново.');};if(x.type!=='checkbox')x.onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};});
+  outline();status(e,m===1?'Отражение или поворот на 180° должны оставить всю фигуру на прежнем месте.':'При осевой симметрии отрезок между точками перпендикулярен оси и делится ею пополам. При центральной симметрии центр — середина отрезка.');
+ }
+ function check(){try{
+  const m=pos(),j=k();
+  if(m===1){
+   const p=sets[j],valid=transforms.map(f=>p.every(q=>p.some(z=>match(z,f(q)))));valid.push(!valid.some(Boolean));
+   if(valid.some((v,i)=>e('syb'+i).checked!==v)){status(e,'Перепроверь каждую ось отдельно: все вершины должны перейти в вершины той же фигуры. Центр проверяется поворотом на 180°.',false);return;}
+   outline(true);status(e,'Верно: '+([...names,'ни одного'].filter((_,i)=>valid[i]).join(', '))+'.',true);return;
+  }
+  const p=m===0?[tri[0]]:tri,im=p.map(transforms[j]);const bad=im.findIndex((q,i)=>!match(q,pair(e('syp'+i).value)));
+  if(bad>=0){status(e,m===0?'Проверь сохранение расстояния и сторону.':'Перепроверь точку '+('ABC'[bad])+': сравни координаты до и после отражения.',false);return;}
+  outline(true);status(e,'Верно: '+im.map(repr).join(', ')+'. Соответствующие точки соединены пунктиром.',true);
+ }catch(err){status(e,err.message,false);}}
+ e('syMode').onchange=setup;e('syCheck').onclick=check;setup();
+};
+})();
