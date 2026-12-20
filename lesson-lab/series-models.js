@@ -4191,3 +4191,39 @@ M.harmonic89=h=>study(h,harm.map(([n,w,a,v])=>{
  done:`A=${a}, B=${B}. Подстановка t=0 и дифференцирование возвращают заданные положение и скорость.`};
 }));
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="32"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+function model(h,rows){
+ const e=E(h);
+ h.innerHTML=S('icMode','Печатный номер',rows.map(z=>'№'+z.n))+'<h3 id="icTask"></h3><div class="frac-form" id="icFields"></div><button id="icCheck" type="button">Проверить следующий шаг</button><div id="icStory"></div><p id="modelOut" role="status" class="status"></p>';
+ let z,step=0,accepted=[];
+ function draw(){
+  e('icStory').innerHTML='<ol aria-label="Проверенные шаги">'+accepted.map(([title,text])=>'<li><strong>'+safe(title)+'</strong>: '+safe(text)+'</li>').join('')+'</ol>';
+  if(step===0)e('icFields').innerHTML=F('icValue','Исключённые x; раздели точками с запятой');
+  if(step===1||step===2){const j=step-1,v=[...z.bads[j]];v.splice((z.n+step)%3,0,z.steps[j]);e('icFields').innerHTML=S('icValue',step===1?'Выбери обоснованный промежуточный шаг':'Выбери упрощённую запись',v);}
+  if(step===3)e('icFields').innerHTML=F('icValue','Значение обеих записей при x=0');
+  if(step===4)e('icFields').replaceChildren();
+  e('icCheck').disabled=step===4;
+  if(step<4){e('icValue').oninput=()=>stat(e,'Ввод изменён. Проверь текущий шаг.');if(e('icValue').tagName==='INPUT')e('icValue').onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}
+ }
+ function reset(){if(!e('icMode').value)e('icMode').selectedIndex=1;z=rows[e('icMode').selectedIndex-1];accepted=[];step=0;e('icTask').textContent=z.t;draw();stat(e,'Запиши ОДЗ исходного выражения. Сокращение её не расширяет.');}
+ function check(){
+  if(step>=4)return;
+  const v=e('icValue').value.trim();if(!v){stat(e,'Сначала введи ответ.',false);return;}
+  if(step===0){
+   const a=v.replace(/[−–]/g,'-').split(/[;,\s]+/).filter(Boolean);
+   if(a.length!==z.domain.length||a.some(y=>!/^[-+]?\d+$/.test(y))||z.domain.some(y=>!a.some(k=>Number(k)===y))){
+    stat(e,z.n===89?'Найди нули исходных знаменателей и нуль делителя.':'Найди нули всех исходных знаменателей до сокращения.',false);return;
+   }
+   accepted.push(['Исходная ОДЗ','x ≠ '+z.domain.join('; ')]);
+  }
+  if(step===1||step===2){if(v!==z.steps[step-1]){stat(e,z.hint,false);return;}accepted.push(['Преобразование '+step,v]);}
+  if(step===3){try{if(!eq(parse(v),parse(z.value))){stat(e,'Подставь x=0 в исходную и упрощённую запись. Сравни точные значения.',false);return;}}catch(err){stat(e,err.message,false);return;}
+   accepted.push(['Контрольная подстановка',ratText(parse(z.value))]);
+  }
+  step++;draw();stat(e,step===4?'Верно. Значения совпали. Равносильность обоснована преобразованиями на исходной ОДЗ, а не одной подстановкой.':'Шаг верен. Продолжай цепочку.',true);(e('icValue')||e('icMode')).focus();
+ }
+ e('icMode').onchange=reset;e('icCheck').onclick=check;reset();
+}
+M.identityChain90=h=>model(h,[{"n":86,"t":"(x²−9)/(x²+6x+9)","domain":[-3],"hint":"Разложи разность квадратов и полный квадрат.","steps":["(x−3)(x+3)/(x+3)²","(x−3)/(x+3)"],"bads":[["(x−3)²/(x+3)²","(x−9)/(x+6)"],["(x−3)/x","1"]],"value":"-1"},{"n":87,"t":"(2x²−8)/(x²−4x+4)","domain":[2],"hint":"Вынеси 2 в числителе и не потеряй этот множитель.","steps":["2(x−2)(x+2)/(x−2)²","2(x+2)/(x−2)"],"bads":[["(x−2)(x+2)/(x−2)²","2(x−2)²/(x−2)²"],["(x+2)/(x−2)","2(x−2)/(x+2)"]],"value":"-2"},{"n":88,"t":"(x²−4)/(x+2)−(x−5)","domain":[-2],"hint":"Сократи общие множители, затем раскрой скобки после минуса.","steps":["(x−2)−(x−5)","3"],"bads":[["(x+2)−(x−5)","(x−2)−x−5"],["−7","2x−7"]],"value":"3"},{"n":89,"t":"((x²−1)/(x−1)) : ((x+1)/(x+3))","domain":[-3,-1,1],"hint":"Исходные знаменатели и нуль делителя остаются в ОДЗ.","steps":["(x+1)·(x+3)/(x+1)","x+3"],"bads":[["(x+1)²/(x+3)","(x−1)·(x+3)/(x+1)"],["x−3","1"]],"value":"3"},{"n":90,"t":"(x²−2x+1)/(x−1)² + (x²−4)/(x+2)","domain":[-2,1],"hint":"Первый числитель — квадрат разности, второй — разность квадратов.","steps":["1+(x−2)","x−1"],"bads":[["(x−1)+(x−2)","1+(x+2)"],["x+1","2x−3"]],"value":"-1"},{"n":91,"t":"((x²−4)/(x+2)−1)²","domain":[-2],"hint":"Сначала упрости выражение внутри скобок; при возведении в квадрат не потеряй средний член.","steps":["(x−3)²","x²−6x+9"],"bads":[["(x+1)²","(x−2)²−1"],["x²+9","x²−9"]],"value":"9"}]);M.fractionReview90=h=>model(h,[{"n":93,"t":"1/(x−2)+3/(x+2)","domain":[-2,2],"hint":"Приведи дроби к (x−2)(x+2).","steps":["((x+2)+3(x−2))/((x−2)(x+2))","(4x−4)/(x²−4)"],"bads":[["4/(x²−4)","((x−2)+3(x+2))/(x²−4)"],["(4x+4)/(x²−4)","4/(2x)"]],"value":"1"},{"n":94,"t":"2/(x−1)−1/(x−1)²","domain":[1],"hint":"Общий знаменатель — квадрат, вычитай весь второй числитель.","steps":["(2(x−1)−1)/(x−1)²","(2x−3)/(x−1)²"],"bads":[["(2(x−1)+1)/(x−1)²","1/(x−1)²"],["(2x−1)/(x−1)²","(2x−3)/(x−1)"]],"value":"-3"},{"n":95,"t":"2/(x+3)+1/(x−3)−1/(x²−9)","domain":[-3,3],"hint":"Не забудь третье слагаемое и знак минус перед ним.","steps":["(2(x−3)+(x+3)−1)/(x²−9)","(3x−4)/(x²−9)"],"bads":[["(2(x−3)+(x+3)+1)/(x²−9)","(2x+1)/(x²−9)"],["(3x−2)/(x²−9)","(x−4)/(x²−9)"]],"value":"4/9"}]);})();
