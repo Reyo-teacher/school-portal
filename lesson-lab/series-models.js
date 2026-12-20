@@ -3580,3 +3580,95 @@ globalThis.SERIES_MODELS.percentAngle83=h=>{
  e('raCase').onchange=reset;e('raMoney').oninput=()=>say('Сумма изменена. Перепроверь оба действия.');e('raRay').oninput=()=>{draw();say('Луч повернулся. Перепроверь угол.');};e('raCheck').onclick=check;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>id=>h.querySelector('#'+id),sel=(id,n,a)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+a.map(s=>'<option>'+safe(s)+'</option>').join('')+'</select></label>',f=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const T=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#20465f" font-size="13">${safe(t)}</text>`;
+function say(e,s,b){const o=e('modelOut');o.textContent=s;if(b===undefined)delete o.dataset.ok;else o.dataset.ok=b;}
+function wiring(e,ids,clear,test){ids.forEach(id=>{const n=e(id);n.oninput=clear;n.onkeydown=k=>{if(k.key==='Enter'&&n.tagName==='INPUT'&&!k.isComposing){k.preventDefault();test();}};});}
+const eqv=(e,i,t)=>eq(parse(e(i).value),parse(t));
+function graph(pts,xn,yn,markers=true){
+ const maxX=Math.max(4,...pts.map(p=>p[0])),maxY=Math.max(4,...pts.map(p=>p[1])),step=maxY>20?Math.ceil(maxY/8):maxY>10?2:1,cap=Math.ceil(maxY/step)*step,X=x=>58+365*x/maxX,Y=y=>186-147*y/cap;
+ const v=Array.from({length:maxX+1},(_,i)=>`<path d="M${X(i)} 39V186" stroke="#d6e3e8"/>`+T(X(i),207,i)).join('');
+ const hz=Array.from({length:cap/step+1},(_,i)=>i*step).map(i=>`<path d="M58 ${Y(i)}H423" stroke="#cbdde5"/>`+T(44,Y(i)+4,i)).join('');
+ const line=pts.length>1?`<polyline points="${pts.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="none" stroke="#08766f" stroke-width="3"/>`:'';
+ const dots=markers?pts.map(([x,y])=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="#a34d2a" stroke="white"/>`).join(''):'';
+ return `<div class="svgframe"><svg viewBox="0 0 490 242" role="img" aria-label="График зависимости, оси ${safe(xn)} и ${safe(yn)}.">${hz}${v}<path d="M58 35V186H431" stroke="#264b62" stroke-width="2"/>${line}${dots}${T(351,229,xn)}${T(82,25,yn)}</svg></div>`;
+}
+const lin=(a,b)=>[0,1,2,3,4].map(x=>[x,a*x+b]);
+M.dependencies84=h=>{
+ const e=E(h),C=[
+ [136,'В баке 4 л воды; каждую минуту добавляют 3 л. Через 4 минуты сколько литров?',3,4,'Найти объём при заданном времени',[16],['Ответ, л'],'word'],
+ [137,'Сначала было 2 страницы. Каждый час добавляют 4 страницы. Выбери способ описания, затем запиши формулу y=kx+b.',4,2,'По словесному описанию',[4,2],['k','b'],'formula'],
+ [137,'Таблица зависимости. По значениям y для x=0,1,2,3 найди k и b в y=kx+b.',3,2,'По таблице',[3,2],['k','b'],'table'],
+ [137,'График зависимости. Найди k и b в y=kx+b.',2,3,'По графику',[2,3],['k','b'],'readGraph'],
+ [138,'Дана формула y=3x+2. Заполни три клетки строки y.',3,2,'По формуле',[2,5,8],['y при x=0','y при x=1','y при x=2'],'fromFormula'],
+ [138,'Дан график y от x. Заполни три клетки строки y, читая шкалу.',2,1,'По графику',[1,3,5],['y при x=0','y при x=1','y при x=2'],'fromGraph'],
+ [139,'Построй график по формуле y=2x+3. Введи ординаты трёх точек.',2,3,'По формуле',[3,5,7],['Точка x=0: y','Точка x=1: y','Точка x=2: y'],'plotFormula'],
+ [139,'Построй график по таблице. Введи ординаты трёх точек в правильном порядке.',3,1,'По таблице',[1,4,7],['Точка x=0: y','Точка x=1: y','Точка x=2: y'],'plotTable']
+ ];
+ h.innerHTML=sel('dpCase','Печатный КТП',C.map((x,j)=>'№'+x[0]+' · вариант '+(j+1)))+'<p id="dpTask"></p><div id="dpSource"></div><div id="dpControls" class="frac-form"></div><div class="row"><button type="button" id="dpPreview">Показать выбранные точки</button><button type="button" id="dpCheck">Проверить</button></div><div id="dpOut"></div><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>C[Math.max(0,e('dpCase').selectedIndex-1)];
+ function table(k,b){return '<table style="border-collapse:collapse"><tr><th scope="row">x</th>'+[0,1,2,3].map(i=>'<td style="padding:0 .7em;border:1px solid #9db4bf">'+i+'</td>').join('')+'</tr><tr><th scope="row">y</th>'+[0,1,2,3].map(i=>'<td style="padding:0 .7em;border:1px solid #9db4bf">'+(b+i*k)+'</td>').join('')+'</tr></table>';}
+ function reset(){
+  if(!e('dpCase').value)e('dpCase').selectedIndex=1;const [n,p,k,b,way,a,labels,t]=get();e('dpTask').textContent=p;e('dpOut').replaceChildren();
+  e('dpSource').innerHTML=['table','plotTable'].includes(t)?table(k,b):['readGraph','fromGraph'].includes(t)?graph(lin(k,b),'x','y'):'';
+  e('dpControls').innerHTML=(n===137?sel('dpWay','Откуда получаем зависимость?',['По словесному описанию','По таблице','По графику']):n===136?sel('dpWay','Что меняется независимо?',['Время','Объём']):'')+labels.map((l,j)=>f('dp'+j,l)).join('');
+  e('dpPreview').hidden=n!==139;
+  wiring(e,[...labels.map((_,j)=>'dp'+j),...([136,137].includes(n)?['dpWay']:[])],()=>{e('dpOut').replaceChildren();say(e,'Ответ изменён. Перепроверь зависимости.');},check);say(e,'Предскажи результат, затем проверь его по условию.');
+ }
+ function preview(){
+  const vals=[0,1,2].map(i=>e('dp'+i).value.trim());if(vals.some(v=>!/^(?:\d+)$/.test(v)||Number(v)>20)){say(e,'Для черновика введи три целых y от 0 до 20.',false);return;}
+  e('dpOut').innerHTML=graph(vals.map((y,j)=>[j,Number(y)]),'x','y');say(e,'Точки построены по твоему вводу. Сверь с источником.');
+ }
+ function check(){
+  const [n,p,k,b,way,a,labels,t]=get();try {
+   if(n===136&&e('dpWay').value!=='Время'){say(e,'Сначала выбирается время, от него зависит объём.',false);return;}
+   if(n===137&&e('dpWay').value!==way){say(e,'Проверь, какая информация дана: описание, таблица или график.',false);return;}
+   const i=a.findIndex((v,j)=>!eqv(e,'dp'+j,v));
+   if(i>=0){say(e,n===137?(i===0?'k показывает шаг: на сколько меняется y, если x увеличивается на 1.':'b — значение y в начале, при x=0.'):'Проверь '+labels[i]+'. Не меняй порядок координат и учитывай исходное значение.',false);return;}
+   e('dpOut').innerHTML=graph(lin(k,b),n===136?'минуты':'x',n===136?'литры':'y');
+   say(e,n===136?'Верно: 4+3×4=16 л.':n===137?`Верно: y = ${k}x + ${b}. Проверка при x=0 возвращает ${b}.`:'Верно: получены точки '+a.map((v,j)=>'('+j+'; '+v+')').join(', ')+'.',true);
+  }catch(err){say(e,err.message,false);}
+ }
+ e('dpCase').onchange=reset;e('dpPreview').onclick=preview;e('dpCheck').onclick=check;reset();
+};
+M.realGraphs84=h=>{
+ const e=E(h),C=[
+ {p:[[0,0],[1,3],[2,6],[3,6],[4,8]],x:'минуты',y:'литры',q:'График расхода воды. Найди минуту начала паузы, расход к концу 3-й минуты и сколько добавилось между 3-й и 4-й.',a:[2,6,2]},
+ {p:[[0,0],[1,2],[2,4],[3,4],[4,8]],x:'часы',y:'кВт·ч',q:'График расхода электроэнергии. Найди час начала паузы, расход к концу 3-го часа и сколько добавилось между 3-м и 4-м.',a:[2,4,4]}
+ ];
+ h.innerHTML=sel('rgCase','Учебный график',['Расход воды','Расход электричества'])+'<p id="rgTask"></p><div id="rgPic"></div><div class="frac-form">'+f('rgA','Когда началась пауза?')+f('rgB','Сколько израсходовано к 3?')+f('rgC','На сколько изменилось от 3 до 4?')+'</div><button type="button" id="rgCheck">Проверить чтение</button><p id="modelOut" class="status" role="status"></p>';
+ const get=()=>C[Math.max(0,e('rgCase').selectedIndex-1)],keys=['rgA','rgB','rgC'];
+ function reset(){if(!e('rgCase').value)e('rgCase').selectedIndex=1;const v=get();e('rgTask').textContent=v.q;e('rgPic').innerHTML=graph(v.p,v.x,v.y);for(const k of keys)e(k).value='';say(e,'Прочитай подписи осей; горизонтальный участок означает, что величина не увеличилась.');}
+ function check(){const v=get();try{const j=v.a.findIndex((a,i)=>!eqv(e,keys[i],a));if(j>=0){say(e,['Ищи горизонтальный участок: начало там, где линия перестаёт расти.','Прочитай y для x=3, а не номер деления по оси времени.','Из значения в конце вычти значение в начале.'][j],false);return;}say(e,'Верно. Пауза начинается при '+v.a[0]+', накоплено '+v.a[1]+', прирост '+v.a[2]+'.',true);}catch(err){say(e,err.message,false);}}
+ e('rgCase').onchange=reset;e('rgCheck').onclick=check;wiring(e,keys,()=>say(e,'Ответ изменён. Сверь масштаб и подписи осей.'),check);reset();
+};
+M.directProp84=h=>{
+ const e=E(h),P=[
+ [141,'Одна единица товара стоит 4 ₸. Общая стоимость растёт без платы за вход. Формула y=4x.',4,0,'Да',['prK','prY0','prY3'],[4,0,12]],
+ [141,'Абонентская плата 3 ₸ и 2 ₸ за единицу. Формула y=2x+3.',2,3,'Нет',['prK','prY0','prY3'],[2,3,9]],
+ [142,'Каждый пакет содержит по 3 кг. x — число пакетов; y — общая масса. Найди k в y=kx.',3,0,'Да',['prK'],[3]],
+ [143,'Построй график y=2x. Введи ординаты для 0, 1 и 3.',2,0,'Да',['prY0','prY1','prY3'],[0,2,6]],
+ [144,'По графику стоимости y от количества x найди цену одной единицы, стоимость 3 единиц и количество при стоимости 8.',4,0,'Да',['prK','prY3','prX'],[4,12,2]]
+ ];
+ const labels={prK:'k: изменение y при шаге x на 1',prY0:'y при x=0',prY1:'y при x=1',prY3:'y при x=3',prX:'x при y=8'};
+ h.innerHTML=sel('prCase','Печатный КТП',P.map((a,i)=>'№'+a[0]+' · вариант '+(i+1)))+'<p id="prTask"></p><div id="prPlot"></div><div id="prFields" class="frac-form"></div><button id="prCheck" type="button">Проверить</button><p id="modelOut" class="status" role="status"></p>';
+ const get=()=>P[Math.max(0,e('prCase').selectedIndex-1)];
+ function reset(){
+  if(!e('prCase').value)e('prCase').selectedIndex=1;
+  const [n,w,k,b,yes,ids]=get();
+  e('prTask').textContent=w;
+  e('prPlot').innerHTML=n===144?graph(lin(k,b),'единицы','тенге'):graph([],'x','y');
+  e('prFields').innerHTML=(n===141?sel('prClass','Прямая пропорциональность?',['Да','Нет']):'')+ids.map(i=>f(i,labels[i])).join('');
+  wiring(e,[...ids,...(n===141?['prClass']:[])],()=>{if(n!==144)e('prPlot').innerHTML=graph([],'x','y');say(e,'Ответ изменён. Проверь отношение, начало и опорные точки.');},check);
+  say(e,n===144?'Прочитай значения по осям, не забывай единицы.':'Предскажи, пройдёт ли график через начало координат.');
+ }
+ function check(){const [n,w,k,b,x,keys,numbers]=get();try{
+  if(n===141&&e('prClass').value!==x){say(e,'Прямая пропорциональность имеет вид y=kx: добавочная константа не допускается, график проходит через начало.',false);return;}
+  if(keys.some((i,j)=>!eqv(e,i,numbers[j]))){say(e,n===144?'Прочитай y для единицы и для трёх, а потом выполни обратное чтение: сначала y=8, ищем x.':'Подставь значения в формулу. У пропорциональности y=0 при x=0.',false);return;}
+  e('prPlot').innerHTML=graph(lin(k,b),n===144?'единицы':'x',n===144?'тенге':'y');
+  say(e,n===141?'Верно. '+(x==='Да'?'Это y=kx.':'Ненулевая константа сдвинула начало: не прямая пропорциональность.'):n===144?'Верно: k=4 ₸/ед.; за 3 — 12 ₸; за 8 ₸ — 2 единицы.':'Верно: точки и формула проверены.',true);
+ }catch(err){say(e,err.message,false);}}
+ e('prCase').onchange=reset;e('prCheck').onclick=check;reset();
+};
+})();
