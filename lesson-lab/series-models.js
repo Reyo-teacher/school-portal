@@ -4749,3 +4749,93 @@ M.seqNatural95=h=>scenarios(h,[
  e('ntCheck').onclick=check;hook(e,'ntFields',()=>{e('ntPic').replaceChildren();stat(e,'Ряд изменён. Перепроверь переходы.');},check);stat(e,'Построй собственную закономерность.');
 });
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(n)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 440 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h];
+const eqv=(e,id,v)=>eq(parse(e(id).value),parse(v));
+const bars=(vals)=>{const mx=Math.max(...vals.map(x=>x[1]));return box(vals.map(([s,v],j)=>`<rect x="105" y="${10+j*43}" width="${260*v/mx}" height="28" rx="3" fill="${j?'#9edbd6':'#efa4a3'}"/>`+T(52,30+j*43,s)+T(117+260*v/mx,30+j*43,v)).join(''),18+vals.length*43);};
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+function mount(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('naMode','Печатный номер',rows.map(x=>x.name))+'<h3 id="naText"></h3><div class="frac-form" id="naFields"></div><div id="naPic"></div><button id="naCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function setup(){
+  if(!e('naMode').value)e('naMode').selectedIndex=1;a=rows[e('naMode').selectedIndex-1];
+  e('naText').textContent=a.text;e('naPic').replaceChildren();
+  if(a.custom){custom(a,e);return;}
+  e('naFields').innerHTML=a.fields.map(([l,_,o],j)=>o?S('na'+j,l,o):F('na'+j,l)).join('');
+  e('naPic').innerHTML=a.pic?.(false)||'';
+  hook(e,'naFields',()=>{e('naPic').innerHTML=a.pic?.(false)||'';stat(e,'Ввод изменён. Проверь заново.');},check);
+  e('naCheck').onclick=check;stat(e,'Сначала предскажи и объясни порядок.');
+ }
+ function check(){for(const [j,[l,v,o,h]] of a.fields.entries()){try{if(o?e('na'+j).value!==v:!eqv(e,'na'+j,v)){stat(e,h,false);return;}}catch(x){stat(e,x.message,false);return;}}e('naPic').innerHTML=a.pic?.(true)||'';stat(e,'Верно. '+a.done,true);}
+ e('naMode').onchange=setup;setup();
+}
+M.ratioLab96=h=>mount(h,[
+ {name:'№4 · чтение отношения',text:'В наборе 8 красных и 12 синих фишек. Сначала фишки первого цвета к фишкам второго.',fields:[
+ pick('Чтение','Восемь к двенадцати',['Восемь к двенадцати','Двенадцать к восьми','Восемь плюс двенадцать'],'В названном порядке сначала красные.'),
+ f('Первый член несократимого отношения',2,'Сокращай оба числа на 4.'),f('Второй член несократимого отношения',3,'Сокращай оба числа на 4.')],pic:()=>bars([['Красные',8],['Синие',12]]),done:'8:12 = 2:3. При чтении порядок сохранён.'},
+ {name:'№5 · обратное отношение',text:'8 красных и 12 синих. Найди отношение синих к красным и объясни смысл.',fields:[
+ pick('Обратное к 8:12','12:8',['8:12','12:8','20:8'],'Переставь члены, не прибавляй объекты.'),
+ f('Число синих на одну красную','3/2','Раздели 12 на 8 и запиши точный результат.')],pic:()=>bars([['Синие',12],['Красные',8]]),done:'12:8 = 3:2, то есть на одну красную в среднем 1,5 синих.'},
+ {name:'№6 · составление пропорции',text:'Смесь 2 стакана красителя на 3 стакана воды. Во втором сосуде 6 стаканов красителя. Сколько воды для той же смеси?',fields:[
+ pick('Что такое пропорция?','Равенство двух отношений',['Сумма двух чисел','Равенство двух отношений','Произведение двух процентов'],'Смысл в одинаковости отношений частей.'),
+ f('Стаканов воды',9,'Первую пару умножили на 3, вторая часть тоже умножается на 3.'),
+ pick('Запись пропорции','2:3=6:9',['2:3=9:6','2:3=6:9','2:6=9:3'],'Сравни один и тот же порядок: краситель к воде.')],pic:s=>s?bars([['Вода 1',3],['Вода 2',9]]):'',done:'Соотношение сохранено: 2:3=6:9.'},
+ {name:'№7 · крайние и средние',text:'2:3=10:x. Прочитай пропорцию и примени основное свойство.',fields:[
+ pick('Крайние члены','2 и x',['2 и x','3 и 10','2 и 10'],'Запись имеет четыре позиции: крайние — первая и последняя.'),
+ f('Произведение средних',30,'3·10=30.'),
+ f('x',15,'Из 2x=30 раздели на 2.'),
+ pick('Чтение','Два так относится к трём, как десять к x',['Два так относится к трём, как десять к x','Два плюс три равно десять плюс x'],'Читаем именно равенство отношений.')],pic:s=>s?bars([['2·15',30],['3·10',30]]):'',done:'Произведения крайних и средних равны 30.'}
+]);
+const table=(two)=>'<table style="width:100%;margin:.75rem 0;text-align:center"><tbody>'+two.map(x=>'<tr>'+x.map(s=>'<td style="padding:.35rem;border:1px solid #8caeb9">'+safe(s)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+M.jointRate96=h=>mount(h,[
+ {name:'№8 · прямая',text:'Одна тетрадь стоит 120 ₸, пять тетрадей стоят 600 ₸. Что будет с ценой покупки, если изменить число тетрадей?',custom:1},
+ {name:'№9 · обратная',text:'На работу нужно 24 машино-минуты. Машины одинаковые и работают одновременно. Что будет со временем при смене числа машин?',custom:2}
+],(a,e)=>{
+ const straight=a.custom===1;
+ e('naFields').innerHTML=(straight?N('raCount','Число тетрадей',9,1,20):S('raCount','Число машин: целые минуты',['1','2','3','4','6','8','12']))+
+ S('raKind','Вид зависимости',['Прямая','Обратная'])+F('raCost',straight?'Стоимость в тенге':'Время в минутах')+
+ F('raBack',straight?'Стоимость одной тетради после проверки':'Машино-минуты при обратной проверке');
+ if(!straight)e('raCount').value='6';
+ const val=()=>Number(e('raCount').value),valid=x=>Number.isInteger(x)&&x>=1&&x<=(straight?20:12);
+ function draw(ok){const x=val();e('naPic').innerHTML=valid(x)?table(straight?[['Число тетрадей','1','5',String(x)],['Стоимость, ₸','120','600',ok?String(120*x):'?']]:[['Число машин','3','4',String(x)],['Время, мин','8','6',ok?String(24/x):'?']]):'';}
+ function check(){const x=val();if(!valid(x)){stat(e,'Укажи допустимое количество.',false);return;}
+  if(e('raKind').value!==(straight?'Прямая':'Обратная')){stat(e,straight?'При удвоении числа тетрадей удваивается стоимость.':'При удвоении машин время уменьшается вдвое.',false);return;}
+  try{
+   if(!eqv(e,'raCost',straight?120*x:24/x)){stat(e,straight?'Умножь цену 120 на выбранное число.':'Подели 24 на число машин.',false);return;}
+   if(!eqv(e,'raBack',straight?120:24)){stat(e,straight?'Раздели стоимость на количество: цена одной тетради постоянна.':'Умножь число машин на минуты: получается 24.',false);return;}
+  }catch(err){stat(e,err.message,false);return;}
+  draw(true);stat(e,straight?'Верно. Цена каждой тетради 120 ₸.':'Верно. Объём работы 24 машино-минуты.',true);
+ }
+ e('naCheck').onclick=check;hook(e,'naFields',()=>{draw(false);stat(e,'Данные изменились. Введи новый прогноз.');},check);draw(false);stat(e,'Заполни пропуск и проверь постоянную величину.');
+});
+M.mapScale96=h=>mount(h,[
+ {name:'№13 · смысл масштаба',text:'План 1:200. Сравни 1 см на плане с реальной длиной в сантиметрах и метрах.',fields:[
+ f('Реальных сантиметров в 1 см плана',200,'В правой части масштаба — столько же единиц, сколько в левой, то есть сантиметры.'),
+ f('Реальных метров в 1 см плана',2,'В 1 м — 100 см.'),
+ pick('Вид масштаба','Уменьшение',['Увеличение','Уменьшение'],'Один сантиметр плана представляет 200 сантиметров в действительности.')],pic:s=>s?box(T(220,42,'1 см на плане ↔ 200 см = 2 м в действительности'),67):'',done:'Масштаб 1:200: 1 см на плане = 200 см = 2 м в действительности.'},
+ {name:'№14 · измерение на карте',text:'Масштаб 1:2000. Отметь на схеме длину 4 см и вычисли расстояние в метрах.',custom:1},
+ {name:'№14 · построение отрезка плана',text:'Масштаб 1:200. Реальный коридор 12 м. Вычисли и отметь длину плана.',custom:2}
+],(a,e)=>{
+ let k=0;
+ e('naFields').innerHTML='<div><button id="msL" type="button">Уменьшить на 1 см</button> <button id="msR" type="button">Увеличить на 1 см</button></div>'+F('msAns',a.custom===1?'Расстояние в метрах':'Длина на плане в сантиметрах');
+ function draw(){
+  const X=i=>37+44*i;
+  e('naPic').innerHTML=box('<path d="M37 49H402" stroke="#225873" stroke-width="2"/>'+Array.from({length:9},(_,i)=>`<path d="M${X(i)} 44v15" stroke="#225873"/>`+T(X(i),77,i)).join('')+`<path d="M37 43H${X(k)}" stroke="#087b67" stroke-width="6"/>`+T(223,24,'Сантиметры на условном плане'),94);
+ }
+ function change(d){k=Math.max(0,Math.min(8,k+d));draw();stat(e,'Отрезок изменился. Проверь новый прогноз.');}
+ function check(){const t=a.custom===1?4:6;
+  if(k!==t){stat(e,a.custom===1?'Отметь ровно 4 см.':'12 м=1200 см, раздели 1200 на 200.',false);return;}
+  try{if(!eqv(e,'msAns',a.custom===1?80:6)){stat(e,a.custom===1?'4·2000 см=8000 см; переведи в метры.':'1200 см : 200 = 6 см.',false);return;}}
+  catch(x){stat(e,x.message,false);return;}
+  stat(e,a.custom===1?'Верно: 4 см на плане соответствуют 80 м.':'Верно: 12 м соответствуют 6 см на плане.',true);
+ }
+ e('msL').onclick=()=>change(-1);e('msR').onclick=()=>change(1);
+ for(const id of ['msL','msR'])e(id).onkeydown=x=>{if(['ArrowLeft','ArrowRight'].includes(x.key)){x.preventDefault();change(x.key==='ArrowLeft'?-1:1);}};
+ e('msAns').oninput=()=>stat(e,'Ответ изменился. Проверь заново.');e('naCheck').onclick=check;draw();stat(e,'Сначала отметь длину, затем проверь единицы.');
+});
+})();
