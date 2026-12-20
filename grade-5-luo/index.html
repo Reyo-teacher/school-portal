@@ -81,7 +81,7 @@
    const saved=JSON.parse(sessionStorage.getItem(storageKey));
    sessionStorage.removeItem(storageKey);
    const ref=new URL(document.referrer);
-   if(saved&&ref.origin===base.origin&&ref.pathname===saved.path&&routes.some(r=>r.path===saved.path)){
+   if(saved&&ref.origin===base.origin&&routes.some(r=>r.path===ref.pathname)&&routes.some(r=>r.path===saved.path)&&Number.isFinite(saved.at)&&Date.now()>=saved.at&&Date.now()-saved.at<14400000){
     if(safeSection(saved.topic))stateURL.searchParams.set('topic',saved.topic);
     if(typeof saved.q==='string'&&saved.q)stateURL.searchParams.set('q',saved.q.slice(0,120));
     return saved.path;
@@ -125,7 +125,7 @@
  $('routeReset').onclick=()=>{active='';q.value='';draw();q.focus()};
  for(const {node,path} of routes)node.addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
-  try{sessionStorage.setItem(storageKey,JSON.stringify({topic:active,q:q.value.trim(),path}))}catch{}
+  try{sessionStorage.setItem(storageKey,JSON.stringify({topic:active,q:q.value.trim(),path,at:Date.now()}))}catch{}
  });
  $('dispatch').hidden=false;status.hidden=false;draw();
  if(restored){
