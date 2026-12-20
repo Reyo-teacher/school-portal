@@ -4438,3 +4438,103 @@ M.probEvents92=h=>{
  function controlsProb(){for(const x of e('pbFields').querySelectorAll('input,select')){x.oninput=()=>stat(e,'Ответ изменён. Проверь расчёт.');if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}}
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="numeric" maxlength="8"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="16">${safe(n)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 440 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const proper=['Правильная','Неправильная'];
+const integer=(e,id)=>{const s=e(id).value.trim();return /^\d+$/.test(s)?Number(s):NaN;};
+const strip=(p,q,y,label='')=>{
+ const c=Math.max(1,Math.ceil(p/q)),W=345/c,X=47;
+ return Array.from({length:c*q},(_,i)=>`<rect x="${X+i*W/q}" y="${y}" width="${W/q}" height="40" fill="${i<p?'#86dfca':'#f4f8f9'}" stroke="#1e6478" stroke-width="1"/>`).join('')+
+  Array.from({length:c},(_,i)=>`<rect x="${X+i*W}" y="${y}" width="${W}" height="40" fill="none" stroke="#124a63" stroke-width="2.4"/>`).join('')+T(220,y+65,label);
+};
+function hook(e,within,change,check){
+ for(const x of e(within).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}
+}
+M.fractionMeaning93=h=>{
+ const e=E(h),topics=['№29 · читать и записывать','№30 · основное свойство','№31 · правильная или неправильная'];
+ const words=['','одна','две','три','четыре','пять','шесть','семь','восемь','девять','десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать','двадцать'];
+ const part={2:['вторая','вторых'],3:['третья','третьих'],4:['четвёртая','четвёртых'],5:['пятая','пятых'],6:['шестая','шестых'],7:['седьмая','седьмых'],8:['восьмая','восьмых'],9:['девятая','девятых'],10:['десятая','десятых']};
+ const phrase=(a,b)=>words[a]+' '+part[b][a!==1?1:0];
+ h.innerHTML=S('ffMode','Действие',topics)+'<div class="frac-form" id="ffBounds"></div><div id="ffPic"></div><div class="frac-form" id="ffFields"></div><button id="ffCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const idx=()=>Math.max(0,e('ffMode').selectedIndex-1),read=()=>['ffP','ffQ'].map(x=>e(x).valueAsNumber);
+ function valid([p,q]){return Number.isInteger(p)&&Number.isInteger(q)&&q>=2&&q<=10&&p>=1&&p<=Math.min(20,3*q);}
+ function draw(proven=false){const v=read();if(!valid(v)){e('ffPic').replaceChildren();return;}const [p,q]=v,g=gcd(p,q),two=idx()===1&&proven;
+  e('ffPic').innerHTML=box(strip(p,q,13,proven?p+'/'+q:'Исходная закраска')+(two?strip(p/g,q/g,108,'После сокращения: '+(p/g)+'/'+(q/g)):''),
+  two?190:96);
+ }
+ function fields(){
+ const v=read(),m=idx();
+ if(!valid(v)){e('ffFields').replaceChildren();e('ffCheck').disabled=true;return;}
+ e('ffCheck').disabled=false;
+ if(m===0){
+  const [p,q]=v,a=phrase(p,q),b=phrase(p===1?2:p-1,q),c=phrase(p,q===10?9:q+1);
+  e('ffFields').innerHTML=F('ffNum','Числитель')+F('ffDen','Знаменатель')+S('ffWords','Как читается дробь?',p%2?[b,a,c]:[b,c,a]);
+ }else if(m===1)e('ffFields').innerHTML=F('ffNum','Числитель после сокращения')+F('ffDen','Знаменатель после сокращения')+F('ffBy','Общий делитель')+S('ffSame','Изменилась ли длина закрашенной части?',['Да','Нет']);
+ else e('ffFields').innerHTML=S('ffKind','Вид дроби',proper)+S('ffCmp','Сравнение с единицей',['Меньше 1','Ровно 1','Больше 1']);
+ hook(e,'ffFields',()=>{draw(false);stat(e,'Ответ изменён. Проверь снова.');},check);
+ }
+ function reset(){if(!e('ffMode').value)e('ffMode').selectedIndex=1;const m=idx();
+  e('ffBounds').innerHTML=N('ffP','Сколько долей закрасить',[3,6,7][m],1,20)+N('ffQ','Долей в одном целом',[5,8,4][m],2,10);
+  hook(e,'ffBounds',()=>{draw(false);fields();stat(e,valid(read())?'Условия изменились. Пока не проверено.':'Введи целые числа: от 2 до 10 долей в одном целом; закрась от 1 доли до трёх целых, максимум 20.');},check);draw();fields();
+  stat(e,'Считай равные доли; целое выделено более толстой рамкой.');
+ }
+ function check(){const v=read(),m=idx();if(!valid(v))return;const [p,q]=v,g=gcd(p,q);
+  if(m===0&&(integer(e,'ffNum')!==p||integer(e,'ffDen')!==q||e('ffWords').value!==phrase(p,q))){stat(e,'Знаменатель — число долей в целом. Числитель — сколько взяли. При чтении называй числитель первым.',false);return;}
+  if(m===1&&(integer(e,'ffNum')!==p/g||integer(e,'ffDen')!==q/g||integer(e,'ffBy')!==g||e('ffSame').value!=='Нет')){stat(e,'Для полного сокращения раздели оба числа на их наибольший общий делитель. Если он 1, дробь не меняется.',false);return;}
+  if(m===2&&(e('ffKind').value!==proper[p<q?0:1]||e('ffCmp').value!==(p<q?'Меньше 1':p===q?'Ровно 1':'Больше 1'))){stat(e,'Правильная дробь строго меньше 1. При равных числителе и знаменателе дробь равна 1 и считается неправильной.',false);return;}
+  draw(true);stat(e,'Верно. '+(m===0?phrase(p,q)+': '+p+'/'+q+'.':m===1?p+'/'+q+' = '+p/g+'/'+q/g+'; длина закраски осталась прежней.':p+'/'+q+' — '+proper[p<q?0:1].toLowerCase()+' дробь.'),true);
+ }
+ e('ffMode').onchange=reset;e('ffCheck').onclick=check;reset();
+};
+M.mixedNumber93=h=>{
+ const e=E(h),kinds=['№32 · части смешанного числа','№33 · неправильная в смешанное','№33 · смешанное в неправильную'];
+ h.innerHTML=S('mxMode','Действие',kinds)+'<p id="mxText"></p><div id="mxPic"></div><div class="frac-form" id="mxFields"></div><button type="button" id="mxCheck">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const rows=[[9,4],[14,5],[11,4]],ix=()=>Math.max(0,e('mxMode').selectedIndex-1);
+ function draw(s){const i=ix(),[p,q]=rows[i];e('mxPic').innerHTML=box(strip(p,q,12,s?'Целых '+Math.floor(p/q)+'; осталось '+p%q+' из '+q:'Каждая толстая рамка — одно целое'),96);}
+ function reset(){if(!e('mxMode').value)e('mxMode').selectedIndex=1;const i=ix(),[p,q]=rows[i],n=Math.floor(p/q),r=p%q;
+  e('mxText').textContent=i===0?'Запиши по полоскам целую и дробную части.':i===1?'Выдели целую часть у '+p+'/'+q+'.':'Запиши '+n+' '+r+'/'+q+' неправильной дробью.';
+  e('mxFields').innerHTML=i===2?F('mxA','Новый числитель')+F('mxB','Знаменатель'):F('mxA','Целая часть')+F('mxB','Сколько долей осталось')+F('mxC','Знаменатель дробной части');
+  hook(e,'mxFields',()=>{draw(false);stat(e,'Ответ изменён. Проверь снова.');},check);draw(false);stat(e,'Посчитай целые полоски и оставшиеся доли.');
+ }
+ function check(){const i=ix(),[p,q]=rows[i],n=Math.floor(p/q),r=p%q;
+ const a=integer(e,'mxA'),b=integer(e,'mxB');
+ if(i===2?(a!==p||b!==q):(a!==n||b!==r||integer(e,'mxC')!==q)){stat(e,i===2?'Умножь целую часть на знаменатель и прибавь числитель; знаменатель не меняется.':'Раздели с остатком: полные полоски идут в целую часть, остаток в числитель, знаменатель прежний.',false);return;}
+ draw(true);stat(e,'Верно: '+p+' = '+n+'·'+q+' + '+r+'; значит '+p+'/'+q+' = '+n+' '+r+'/'+q+'.',true);
+ }
+ e('mxMode').onchange=reset;e('mxCheck').onclick=check;reset();
+};
+M.fractionRay93=h=>{
+ const e=E(h),cases=[
+ [4,7,'№34 · отметить 7/4'],
+ [6,13,'№35 · отметить 2 1/6'],
+ [5,9,'№35 · прочитать точку']
+ ];
+ h.innerHTML=S('rfMode','Действие',cases.map(o=>o[2]))+'<p id="rfText"></p><div id="rfPic"></div><div id="rfFields" class="frac-form"></div><button type="button" id="rfCheck">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ let pos=0;
+ const ix=()=>Math.max(0,e('rfMode').selectedIndex-1),v=()=>cases[ix()];
+ function draw(s=false){const [q,p]=v(),i=ix(),max=3*q,X=n=>29+366*n/max,at=i===2?p:pos;
+  const ticks=Array.from({length:max+1},(_,n)=>`<path d="M${X(n)} ${n%q===0?40:48}V${n%q===0?66:59}" stroke="#205c70" stroke-width="${n%q===0?2.5:1}"/>`+(n%q===0?T(X(n),94,n/q):'')).join('');
+  e('rfPic').innerHTML=box('<path d="M29 54H411l-10-6m10 6-10 6" stroke="#205c70" stroke-width="2" fill="none"/>'+ticks+`<circle cx="${X(at)}" cy="54" r="7" fill="${s?'#097c67':'#ac5428'}"/>`+T(X(at),31,'P'),112);
+  if(i!==2)e('rfWhere').textContent=String(pos)+' шагов от 0';
+ }
+ function change(d){const [q]=v();pos=Math.max(0,Math.min(3*q,pos+d));draw(false);stat(e,'Положение изменено. Проверь заново.');}
+ function reset(){
+  if(!e('rfMode').value)e('rfMode').selectedIndex=1;const [q,p]=v(),i=ix();pos=0;
+  e('rfText').textContent=i===2?'Координата точки P на луче: запиши числитель и знаменатель.':`Отметь ${i===0?'7/4':'2 1/6'} на луче. Всего ${q} равных долей в единичном отрезке.`;
+  e('rfFields').innerHTML=i===2?F('rfNum','Числитель')+F('rfDen','Знаменатель'):'<div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button id="rfLeft" type="button" aria-label="На один штрих влево">←</button> <span id="rfWhere" aria-live="polite"></span> <button id="rfRight" type="button" aria-label="На один штрих вправо">→</button></div>';
+  if(i!==2){e('rfLeft').onclick=()=>change(-1);e('rfRight').onclick=()=>change(1);for(const id of ['rfLeft','rfRight'])e(id).onkeydown=k=>{if(['ArrowLeft','ArrowRight'].includes(k.key)){k.preventDefault();change(k.key==='ArrowLeft'?-1:1);}};}
+  else hook(e,'rfFields',()=>{draw(false);stat(e,'Ответ изменён. Проверь снова.');},check);
+  draw(false);stat(e,'Считай промежутки от нуля, а не отметки.');
+ }
+ function check(){const [q,p]=v(),i=ix();
+ if(i===2?(integer(e,'rfNum')!==p||integer(e,'rfDen')!==q):pos!==p){stat(e,'Знаменатель — число промежутков между 0 и 1; числитель — число шагов от 0 до точки.',false);return;}
+ draw(true);stat(e,`Верно: ${p} шагов по 1/${q} дают ${p}/${q} = ${Math.floor(p/q)} ${p%q}/${q}.`,true);
+ }
+ e('rfMode').onchange=reset;e('rfCheck').onclick=check;reset();
+};
+})();
