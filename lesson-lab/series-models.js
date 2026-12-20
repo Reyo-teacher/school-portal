@@ -2959,3 +2959,37 @@ M.logDomainEquation74=h=>{
  e('leCase').onchange=reset;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+M.logSystem75=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const z=[
+  {b:2,m:3,n:1,p:'8',r:'2',x:'4',y:'2'},
+  {b:3,m:3,n:1,p:'27',r:'3',x:'9',y:'3'},
+  {b:2,m:0,n:2,p:'1',r:'4',x:'2',y:'1/2'}
+ ];
+ const value=s=>{const [a,b]=parse(s);return Number(a)/Number(b);};
+ h.innerHTML='<label>Система<select id="lscase">'+z.map((_,i)=>'<option>Система '+(i+1)+'</option>').join('')+'</select></label><h3 id="lsEq"></h3><div class="frac-form"><label>1. ОДЗ<select id="lsDomain"><option value="">Выбери</option><option>x > 0 и y > 0</option><option>x и y любого знака</option><option>x, y ≥ 0</option></select></label><label>2. xy<input id="lsProduct"></label><label>3. x / y<input id="lsRatio"></label><label>4. x<input id="lsX"></label><label>5. y<input id="lsY"></label></div><button type="button" id="lsCheck">Проверить решение</button><div id="lsPic"></div><p class="status" role="status" id="modelOut"></p>';
+ const get=()=>z[e('lscase').selectedIndex],say=(s,ok)=>{const a=e('modelOut');a.textContent=s;if(ok===undefined)delete a.dataset.ok;else a.dataset.ok=ok;};
+ function draw(d,proof=false){
+  const r=value(d.r),p=value(d.p),x=value(d.x),y=value(d.y),k=Math.max(Math.ceil(x*1.27),Math.ceil(y*1.27),3);
+  const X=u=>234+175*u/k,Y=v=>150-119*v/k;
+  const path=(lo,hi)=>Array.from({length:61},(_,i)=>{const u=lo+(hi-lo)*i/60;return (i?'L':'M')+X(u).toFixed(2)+' '+Y(p/u).toFixed(2)}).join(' ');
+  const line=`<path d="M${X(-k)} ${Y(-k/r)} L${X(k)} ${Y(k/r)}" stroke="#116e86" fill="none" stroke-width="3"/>`;
+  const l=p/k;
+  e('lsPic').innerHTML=`<svg viewBox="0 0 470 300" role="img" aria-label="Графики xy = ${d.p}, x/y = ${d.r}. Отмечена область x и y строго положительны."><rect x="234" y="31" width="175" height="119" fill="#e5f3df"/><path d="M59 150H409 M234 31V269" stroke="#3b566d" stroke-dasharray="6 4"/><path d="${path(l,k)} ${path(-k,-l)}" stroke="#aa5832" fill="none" stroke-width="3"/>${line}<text x="418" y="154">x</text><text x="228" y="24">y</text><text x="244" y="166">0</text><text x="414" y="168">${k}</text><text x="214" y="36">${k}</text>${proof?`<circle cx="${X(x)}" cy="${Y(y)}" r="6" fill="#086d67"/><circle cx="${X(-x)}" cy="${Y(-y)}" r="6" fill="#a6443a"/>`:''}</svg>`;
+ }
+ function reset(){const d=get();e('lsEq').textContent=`log основания ${d.b}: log(x)+log(y)=${d.m}; log(x)−log(y)=${d.n}.`;for(const i of ['lsDomain','lsProduct','lsRatio','lsX','lsY'])e(i).value='';e('lsPic').replaceChildren();say('Запиши ОДЗ и уравнения для произведения и частного.');}
+ function check(){try{
+  const d=get();
+  if(e('lsDomain').selectedIndex!==1){say('Оба исходных аргумента строго положительны: первая четверть без осей.',false);return;}
+  if(!eq(parse(e('lsProduct').value),parse(d.p))||!eq(parse(e('lsRatio').value),parse(d.r))){say('Сумма логарифмов даёт логарифм произведения, разность — частного. Затем возведи основание в указанную степень.',false);return;}
+  draw(d);
+  const v=parse(e('lsX').value),w=parse(e('lsY').value);if(v[0]<=0n||w[0]<=0n){say('Отрицательные кандидаты могут удовлетворять произведению и частному, но нарушают исходную ОДЗ.',false);return;}
+  if(!eq(v,parse(d.x))||!eq(w,parse(d.y))){say('Подставь x как произведение y на найденное частное. Из квадратного уравнения выбери положительные значения.',false);return;}
+  draw(d,true);say(`Верно: (x; y) = (${d.x}; ${d.y}). Отрицательное пересечение не относится к ОДЗ.`,true);
+ }catch(e){say(e.message,false);}}
+ e('lscase').onchange=reset;e('lsCheck').onclick=check;
+ for(const i of ['lsDomain','lsProduct','lsRatio','lsX','lsY'])e(i).oninput=()=>{e('lsPic').replaceChildren();say('Ответ изменился. Перепроверь всю цепочку.');};reset();
+};
+})();
