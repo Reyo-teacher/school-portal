@@ -4929,3 +4929,65 @@ M.percentProp97=h=>lesson(h,[
  pic:s=>grid([['База','Изменение','Процент'],['4000 ₸','+1000 ₸',s?'25%':'?'],['5000 ₸','−1000 ₸',s?'20%':'?']]),done:'Базы разные: 25% от 4000 и 20% от 5000 — оба раза 1000 ₸.'}
 ]);
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="25"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v));
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Математическая схема">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+M.circleRoll98=h=>{
+ const e=E(h),mode=['№18 · полный оборот','№19 · длина обода','№20 · площадь круга','№22 · длина и площадь'];
+ const u=['см','см²','см³'];
+ h.innerHTML=S('crMode','Действие',mode)+'<p id="crTask"></p><div id="crData" class="frac-form"></div><div id="crPic"></div><div id="crFields" class="frac-form"></div><button type="button" id="crCheck">Проверить прогноз</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('crMode').selectedIndex-1),a=()=>e('crSize')?.valueAsNumber,valid=v=>Number.isInteger(v)&&v>=1&&v<=24;
+ let p=0;
+ function draw(){
+  const i=ix(),size=a();if(!valid(size)){e('crPic').replaceChildren();return;}
+  if(i===0){
+   const d=103,R=d/2,x0=56,L=Math.PI*d,y=94,C=x0+L*p/100,t=2*Math.PI*p/100;
+   const g=`<path d="M25 145.5H422" stroke="#345b73" stroke-width="2"/><path d="M${x0} 145.5H${C}" stroke="#087968" stroke-width="5"/><circle cx="${C}" cy="${y}" r="${R}" stroke="#1d6178" stroke-width="2" fill="#dcefe9"/><circle cx="${C-R*Math.sin(t)}" cy="${y+R*Math.cos(t)}" r="5" fill="#a75231"/>`;
+   const ticks=Array.from({length:4},(_,k)=>`<path d="M${x0+k*d} 145v12" stroke="#28546b"/>`+T(x0+k*d,174,k===0?'0':k===1?'d':k+'d')).join('');
+   e('crPic').innerHTML=box(g+ticks+T(220,199,'Прокатили '+p+'% оборота; d = '+size+' см'),215);return;
+  }
+  const r=i===1?size/2:size,R=58+r*1.7,depth=120,C=225;
+  const circle=`<circle cx="${C}" cy="${depth}" r="${R}" fill="${i===1?'#fff':'#ccece6'}" stroke="#0a766e" stroke-width="${i===1?5:2.5}"/><path d="M${C-R} ${depth}H${C+R}" stroke="#426582" stroke-width="2" stroke-dasharray="5 4"/>`;
+  e('crPic').innerHTML=box(circle+T(C,depth-8,'Диаметр '+2*r+' см')+T(C,depth+26,'Радиус '+r+' см'),246);
+ }
+ function reset(){
+  if(!e('crMode').value)e('crMode').selectedIndex=1;const i=ix();p=0;
+  e('crTask').textContent=['Прокати обод на полный оборот. Измерение показывает путь в диаметрах. Предскажи результат.','Дан диаметр. Найди длину обода точно.','Дан радиус. Найди площадь закрашенного круга.','Для того же радиуса вычисли и длину, и площадь.'][i];
+  e('crData').innerHTML=N('crSize',i<=1?'Диаметр, см':'Радиус, см',i<=1?10:5,1,24)+(i===0?'<label>Доля оборота, % <input type="range" id="crSlider" min="0" max="100" step="5" value="0"></label> <button id="crFull" type="button">Полный оборот</button>':'');
+  e('crFields').innerHTML=i===0?S('crRatio','C/d',['π','2π','1/π'])+F('crBetween','Скольких целых диаметров достигнет путь, но не следующего?'):(i!==2?F('crLen','Коэффициент при π в длине')+S('crLu','Единица длины',u):'')+(i>=2?F('crArea','Коэффициент при π в площади')+S('crAu','Единица площади',u):'');
+  if(i===0){e('crSlider').oninput=()=>{p=e('crSlider').valueAsNumber;draw();stat(e,'Положение изменено.');};e('crFull').onclick=()=>{p=100;e('crSlider').value=100;draw();stat(e,'Сравни конец следа с третьим диаметром.');};}
+  e('crSize').oninput=()=>{draw();stat(e,'Размер изменился. Проверь заново.');};
+  hook(e,'crFields',()=>stat(e,'Прогноз изменился. Проверь заново.'),check);e('crCheck').onclick=check;draw();stat(e,'Не перепутай диаметр и радиус.');
+ }
+ function check(){
+  const i=ix(),s=a();if(!valid(s)){stat(e,'Выбери натуральное число от 1 до 24.',false);return;}
+  try{
+   if(i===0){
+    if(e('crRatio').value!=='π'||!eqv(e,'crBetween',3)){stat(e,'Полный оборот длиннее трёх диаметров и короче четырёх. Отношение длины обода к диаметру равно π.',false);return;}
+    p=100;e('crSlider').value=100;draw();stat(e,'Верно. C/d=π≈3,14, поэтому след чуть длиннее 3d.',true);return;
+   }
+   if(i!==2&&(!eqv(e,'crLen',i===1?s:2*s)||e('crLu').value!=='см')){stat(e,'Длина C=πd=2πr, единица — сантиметры.',false);return;}
+   if(i>=2&&(!eqv(e,'crArea',s*s)||e('crAu').value!=='см²')){stat(e,'Площадь S=πr², единица — квадратные сантиметры.',false);return;}
+  }catch(err){stat(e,err.message,false);return;}
+  stat(e,'Верно. '+(i===1?'C='+s+'π см.':i===2?'S='+s*s+'π см².':'C='+2*s+'π см, S='+s*s+'π см².'),true);
+ }
+ e('crMode').onchange=reset;reset();
+};
+M.sphereShell98=h=>{
+ const e=E(h),kinds=['Внутри шара','На сфере и в шаре','Вне шара и сферы'],opts=['Да','Нет'];
+ h.innerHTML='<div id="ssSetup" class="frac-form">'+N('ssR','Радиус R',5,1,12)+N('ssD','Расстояние до центра',3,0,15)+'</div><div id="ssPic"></div><div id="ssFields" class="frac-form">'+S('ssClass','Положение',kinds)+S('ssSph','Точка на сфере?',opts)+S('ssBall','Точка принадлежит шару?',opts)+'</div><button id="ssCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const v=()=>['ssR','ssD'].map(x=>e(x).valueAsNumber),valid=([r,d])=>Number.isInteger(r)&&Number.isInteger(d)&&r>=1&&r<=12&&d>=0&&d<=15;
+ function draw(s=false){const z=v();if(!valid(z)){e('ssPic').replaceChildren();return;}const [r,d]=z,k=Math.min(100/r,187/Math.max(d,1)),C=207,Y=126,rr=k*r,x=C+k*d;
+ e('ssPic').innerHTML=box(`<circle cx="${C}" cy="${Y}" r="${rr}" fill="${s?'#d4efe9':'#f0f7f7'}" stroke="#146879" stroke-width="2.5"/><ellipse cx="${C}" cy="${Y}" rx="${rr}" ry="${rr/3}" fill="none" stroke="#739da7" stroke-dasharray="6 4"/><path d="M${C} ${Y}H${x}" stroke="#325d74"/><circle cx="${C}" cy="${Y}" r="4" fill="#235e71"/><circle cx="${x}" cy="${Y}" r="5" fill="#a64e27"/>`+T(C,145,'O')+T(x+6,Y-10,'P')+T(C,246,'R = '+r+'; OP = '+d),258);}
+ function check(){const z=v();if(!valid(z)){stat(e,'Радиус от 1 до 12, расстояние от 0 до 15. Используй целые числа.',false);return;}const [r,d]=z,k=d===r?1:d>r?2:0;
+ if(e('ssClass').value!==kinds[k]||e('ssSph').value!==opts[d===r?0:1]||e('ssBall').value!==opts[d<=r?0:1]){stat(e,'Сфера: только OP=R. Шар: OP≤R, граница тоже входит.',false);return;}
+ draw(true);stat(e,'Верно. Точка P '+kinds[k].toLowerCase()+'.',true);
+ }
+ for(const i of ['ssSetup','ssFields'])hook(e,i,()=>{draw(false);stat(e,'Ответ изменён. Сравни радиус и расстояние.');},check);e('ssCheck').onclick=check;draw();stat(e,'Сравни расстояние до центра с радиусом.');
+};
+})();
