@@ -374,11 +374,13 @@ globalThis.SERIES_MODELS.percent5=host=>miniModel(host,[['pct','Проценты
  const svg=Array.from({length:100},(_,i)=>'<rect x="'+(110+i%10*27)+'" y="'+(12+Math.floor(i/10)*19)+'" width="24" height="16" rx="2" fill="'+(i<n?'#2b9b89':'#edf3f6')+'" stroke="#5a7886"/>').join('');
  return {view:'0 0 480 210',svg,label:n+' клеток из 100 выделены.',text:n+'% = '+n+'/100 = '+PortalFraction.ratText(PortalFraction.parse(n+'/100'))+'.'};
 });
-globalThis.SERIES_MODELS.inequ6=host=>miniModel(host,[['ineqA','Первое число',-2,-5,5],['ineqB','Второе число',3,-5,5],['ineqK','Множитель',-2,-3,3]],(a,b,k)=>{
+globalThis.SERIES_MODELS.inequ6=host=>miniModel(host,[['ineqA','Первое число',-2,-5,5],['ineqB','Второе число',3,-5,5],['ineqK','Множитель или делитель',-2,-3,3],['ineqMode','Действие',0,0,1,['Умножить','Разделить']]],(a,b,k,m)=>{
  const cmp=(x,y)=>x<y?'<':x>y?'>':'=';
- const sx=x=>238+x*12;
- const svg='<path d="M35 75H440" stroke="#27475c" stroke-width="2"/><path d="M238 62V88" stroke="#27475c"/><text x="238" y="107" text-anchor="middle">0</text>'+[[a*k,'A','#087b71',34],[b*k,'B','#a7531b',57]].map(([x,t,c,y])=>'<path d="M'+sx(x)+' '+(y+4)+'V75" stroke="'+c+'"/><text x="'+sx(x)+'" y="'+y+'" text-anchor="middle" fill="'+c+'">'+t+'='+x+'</text>').join('');
- return {view:'0 0 475 120',svg,label:'Образы чисел на прямой после умножения.',text:a+' '+cmp(a,b)+' '+b+'; после ×('+k+'): '+a*k+' '+cmp(a*k,b*k)+' '+b*k+'.'};
+ if(m&&!k)throw Error('На ноль делить нельзя.');
+ const u=m?a/k:a*k,v=m?b/k:b*k,x=m?ratText(rat(BigInt(a),BigInt(k))):String(a*k),y=m?ratText(rat(BigInt(b),BigInt(k))):String(b*k),sx=n=>238+n*12;
+ const svg='<path d="M35 75H440" stroke="#27475c" stroke-width="2"/><path d="M238 62V88" stroke="#27475c"/><text x="238" y="107" text-anchor="middle">0</text>'+[[u,'A','#087b71',33],[v,'B','#a7531b',57]].map(([n,t,c,r])=>`<circle cx="${sx(n)}" cy="75" r="5" fill="${c}"/><text x="${sx(n)}" y="${r}" text-anchor="middle" fill="${c}">${t}</text>`).join('');
+ const help=!k?'Обе части стали нулём.':k<0?'Отрицательное число меняет направление строгого неравенства.':'Положительное число сохраняет направление.';
+ return {view:'0 0 475 120',svg,label:'Образы чисел на прямой.',text:`${a} ${cmp(a,b)} ${b}; после ${m?':':'×'}(${k}): ${x} ${cmp(u,v)} ${y}. ${a===b&&k?'Равенство сохраняется.':help}`};
 });
 globalThis.SERIES_MODELS.input6=function(host){
  host.innerHTML='<p>Модель ограничена учебными примерами: обычные десятичные целые без подчёркиваний, до 12 знаков.</p><label>Строка ввода<input id="inRaw" maxlength="12" value="7"></label><button type="button" id="inRun">Сравнить действия</button><p id="inText" role="status"></p><p id="inNum" role="status"></p>';
@@ -2330,4 +2332,65 @@ M.powerGraph62=h=>miniModel(h,[['pwP','Первый показатель p',5,0,
  (k?`; y₂ ${values(z).startsWith('≈')?'':'= '}${values(z)}`:'')+`. Первое значение ${word} ${k?(cmp===1?'второму значению':'второго значения'):'1'}. `+mon+` Шкала y: до ${fmt(top)}, деление ${fmt(step)}. Обе кривые при сравнении используют одну шкалу.`;
  return {view:'0 0 540 289',svg:head+grid+curves+marks+second+T(270,277,caption,15),text,ok:p===cmp};
 },'pwR');
+})();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+M.expressionChain64=host=>{
+ const examples=[
+  {story:'Три одинаковых набора. В каждом x карандашей и 2 ручки. Отдельно купили ещё 4 предмета. Сколько предметов всего?',menu:['3(x + 2) + 4','3x + 2 + 4','3(x + 2 + 4)'],c:3,d:10,x:4,short:'3x + 10',why:'В каждом из трёх наборов есть 2 ручки; дополнительные 4 предмета считают один раз.',full:'3·(4 + 2) + 4'},
+  {story:'В четырёх коробках было по (x + 1) фишке. Всего убрали 3 фишки. Сколько осталось?',menu:['4(x + 1 − 3)','4(x + 1) − 3','4x + 1 − 3'],c:4,d:1,x:2,short:'4x + 1',why:'По одной добавочной фишке в каждой коробке, а 3 убрали один раз.',full:'4·(2 + 1) − 3'},
+  {story:'Купили два набора, в каждом по (x + 5) наклеек. Потом подарили 8 наклеек из всей покупки. Сколько осталось?',menu:['2x + 5 − 8','2(x + 5 − 8)','2(x + 5) − 8'],c:2,d:2,x:3,short:'2x + 2',why:'Двойка относится к двум частям каждого набора. Восемь вычитают из общего числа один раз.',full:'2·(3 + 5) − 8'}
+ ];
+ host.innerHTML='<label>Условие<select id="chainCase"><option>Наборы канцтоваров</option><option>Фишки в коробках</option><option>Наклейки</option></select></label><p id="chainStory"></p><div id="chainS1"><h3>1. Составь выражение</h3><label>Выражение по условию<select id="chainChoice"></select></label><button type="button" id="chainCheck1">Проверить выражение</button></div><div id="chainS2" hidden><h3>2. Преобразуй до ax + b</h3><div class="frac-form"><label>Коэффициент a<input type="number" id="chainA" step="1"></label><label>Постоянное слагаемое b<input type="number" id="chainB" step="1"></label></div><button type="button" id="chainCheck2">Проверить преобразование</button></div><div id="chainS3" hidden><h3 id="chainX"></h3><div class="frac-form"><label>Значение исходного выражения<input type="number" id="chainRaw"></label><label>Значение упрощённого выражения<input type="number" id="chainSimple"></label></div><button type="button" id="chainCheck3">Проверить оба значения</button></div><p class="clue status" id="modelOut" role="status"></p>';
+ const $=id=>host.querySelector('#'+id),report=(s,b)=>{const o=$('modelOut');o.textContent=s;o.dataset.ok=b};
+ let e,j;
+ const reset=()=>{
+  j=$('chainCase').selectedIndex;e=examples[j];$('chainStory').textContent=e.story;$('chainChoice').innerHTML='<option value="">Выбери</option>'+e.menu.map((x,i)=>`<option value="${i}">${x}</option>`).join('');
+  $('chainS2').hidden=$('chainS3').hidden=true;clear();$('modelOut').textContent='Назови переменную и отличи повторяющиеся части от разовых.';
+ };
+ function clear(){for(const id of ['chainA','chainB','chainRaw','chainSimple'])$(id).value='';}
+ $('chainCase').onchange=reset;
+ $('chainChoice').onchange=()=>{$('chainS2').hidden=$('chainS3').hidden=true;clear();$('modelOut').textContent='Проверь выбранное выражение.'};
+ $('chainCheck1').onclick=()=>{
+  if($('chainChoice').value===''||+$('chainChoice').value!==j){report('Пока не совпало. '+e.why,false);return;}
+  $('chainS2').hidden=false;report('Выражение верно. Раскрой скобки и собери постоянные слагаемые.',true);$('chainA').focus();
+ };
+ for(const id of ['chainA','chainB'])$(id).addEventListener('input',()=>{$('chainS3').hidden=true;$('chainRaw').value=$('chainSimple').value=''});
+ $('chainCheck2').onclick=()=>{
+  if($('chainA').valueAsNumber!==e.c||$('chainB').valueAsNumber!==e.d){report('Проверь, что множитель умножает каждое слагаемое в скобках. Затем учти разовое слагаемое с его знаком.',false);return;}
+  $('chainS3').hidden=false;$('chainX').textContent=`3. Подставь x = ${e.x} в обе записи`;report(`Верно: ${e.short}. Теперь сверь значения обеих записей.`,true);$('chainRaw').focus();
+ };
+ $('chainCheck3').onclick=()=>{
+  const a=$('chainRaw').valueAsNumber,b=$('chainSimple').valueAsNumber,n=e.x*e.c+e.d;
+  if(a!==n||b!==n){report(a===b?'Одинаковое, но неверное значение не подтверждает решение. Сначала вычисли скобки в исходной записи.':'Пока ответы различаются. Подставь одно и то же x в обе записи, затем проверь порядок действий.',false);return;}
+  report(`Цепочка верна. Исходная запись: ${e.full} = ${n}; упрощённая: ${e.c}·${e.x} + ${e.d} = ${n}. Подстановка проверяет этот пример, а тождественность следует из преобразований.`,true);
+ };
+ for(const [inputs,id] of [[['chainChoice'],'chainCheck1'],[['chainA','chainB'],'chainCheck2'],[['chainRaw','chainSimple'],'chainCheck3']])for(const i of inputs)$(i).addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();$(id).click()}});
+ reset();
+};
+M.rawFrequency7=host=>{
+ const names=[1,2,3],entries=names.map(i=>`<tr><th scope="row">${i}</th><td><label>Сколько раз<input id="fqC${i}" type="number" min="0" max="24" step="1" aria-label="Абсолютная частота для ${i}"></label></td><td><label>Доля<input id="fqP${i}" inputmode="text" aria-label="Относительная частота для ${i}"></label></td></tr>`).join('');
+ host.innerHTML='<p>Доставай бумажные жетоны с числами 1, 2 или 3 и записывай их по одному. Не вводи имена и другие сведения об учениках.</p><div class="row">'+names.map(i=>`<button type="button" data-fq="${i}">Записать жетон ${i}</button>`).join('')+'<button type="button" id="fqUndo">Убрать последний</button><button type="button" id="fqReset">Начать сбор заново</button></div><p id="fqLog" aria-live="polite"></p><h3>Таблица по журналу</h3><table style="width:100%;table-layout:fixed;overflow-wrap:anywhere;font-size:.86em"><colgroup><col style="width:20%"><col style="width:40%"><col style="width:40%"></colgroup><thead><tr><th scope="col">Значение</th><th scope="col">Абсолютная</th><th scope="col">Относительная</th></tr></thead><tbody>'+entries+'</tbody></table><button type="button" id="fqCheck">Проверить таблицу</button><p class="status clue" id="modelOut" role="status"></p>';
+ const $=id=>host.querySelector('#'+id),vals=[];
+ function msg(s,b){$('modelOut').textContent=s;$('modelOut').dataset.ok=b}
+ function draw(m=''){ $('fqLog').textContent=vals.length?`Собрано ${vals.length}. Журнал по порядку: ${vals.join(', ')}.`:'Журнал пока пуст.';msg(m,false); }
+ function empty(){names.forEach(i=>{ $('fqC'+i).value='';$('fqP'+i).value=''; });}
+ host.querySelectorAll('[data-fq]').forEach(btn=>btn.onclick=()=>{if(vals.length>=24){msg('В учебном журнале не больше 24 наблюдений.',false);return;}vals.push(+btn.dataset.fq);empty();draw('Журнал обновлён. Подсчитай частоты заново.');});
+ $('fqUndo').onclick=()=>{vals.pop();empty();draw();};$('fqReset').onclick=()=>{vals.length=0;empty();draw();};
+ function check(){
+  const n=vals.length;if(!n){msg('Сначала собери наблюдения; у пустого списка относительная частота не определена.',false);return;}
+  const c=names.map(i=>$('fqC'+i).valueAsNumber);
+  if(c.some(x=>!Number.isInteger(x)||x<0)){msg('Для каждой категории введи целую неотрицательную абсолютную частоту.',false);return;}
+  const s=c.reduce((a,b)=>a+b,0);if(s!==n){msg(`Сумма частот ${s}, в журнале ${n}. Проверь, не пропустил ли ты жетон.`,false);return;}
+  for(const i of names)if(c[i-1]!==vals.filter(x=>x===i).length){msg(`Общая сумма совпала, но пересчитай жетоны с числом ${i}.`,false);return;}
+  let r;try{r=names.map(i=>parse($('fqP'+i).value));}catch(e){msg('Запиши все доли как дроби или точные десятичные числа. '+e.message,false);return;}
+  const sum=r.reduce((a,b)=>rat(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),[0n,1n]);
+  if(!eq(sum,[1n,1n])){msg(`Доли в сумме дают ${ratText(sum)}, а должны 1. Знаменатель — число всех наблюдений (${n}).`,false);return;}
+  for(const i of names)if(!eq(r[i-1],rat(BigInt(c[i-1]),BigInt(n)))){msg(`Проверь долю для ${i}: в числителе его частота, в знаменателе объём журнала.`,false);return;}
+  msg(`Таблица верна. Частоты: ${c.join(', ')}; доли: ${r.map(ratText).join(', ')}. Сумма частот ${n}; сумма долей 1.`,true);
+ }
+ $('fqCheck').onclick=check;host.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();check()}});
+ draw();
+};
 })();
