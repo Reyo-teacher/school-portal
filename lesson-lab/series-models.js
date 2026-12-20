@@ -3198,3 +3198,69 @@ M.enumeration78=h=>{
  e('enCase').onchange=reset;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>id=>h.querySelector('#'+id),S=(id,n,choices)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+choices.map(v=>'<option>'+safe(v)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="25"></label>';
+function msg(e,s,b){const o=e('modelOut');o.textContent=s;if(b===undefined)delete o.dataset.ok;else o.dataset.ok=b;}
+const inputWire=(e,ids,clear,check)=>ids.forEach(i=>{const a=e(i);a.oninput=clear;a.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing&&a.tagName==='INPUT'){k.preventDefault();check();}};});
+const EQ=(e,id,v)=>eq(parse(e(id).value),parse(v));
+const D=[
+ [77,'(x + 1)/(x² − 4)',true,['−2 и 2','Только 2','Ограничений нет'],'−2 и 2','x²−4=(x−2)(x+2). Запрещены оба корня.'],
+ [77,'x + 1/(x − 3)',false,['Только 3','Ограничений нет','−3 и 3'],'Только 3','Это сумма, а не одна дробь в данной записи. Знаменатель дробной части не равен нулю.'],
+ [79,'(x² + 1)/5',true,['Ограничений нет','Только 5','Только 0'],'Ограничений нет','Знаменатель — ненулевая константа.'],
+ [79,'(x − 3)/(x − 3)²',true,['Только 3','Только −3','Ограничений нет'],'Только 3','Нуль исходного знаменателя нельзя вернуть даже после сокращения.'],
+ [79,'x² − 1',false,['Ограничений нет','−1 и 1','Только 0'],'Ограничений нет','В данной записи это многочлен. Нули числителя сами по себе не запрещены.']
+];
+M.fractionDomain79=h=>{
+ const e=E(h);
+ h.innerHTML=S('adCase','Печатный КТП',D.map((d,j)=>'№'+d[0]+' · пример '+(j+1)))+'<h3 id="adTitle"></h3><p>Сначала распознай запись, затем проверь знаменатель исходного выражения.</p><div id="adFields" class="frac-form"></div><button type="button" id="adCheck">Проверить</button><p id="modelOut" class="status" role="status"></p>';
+ const get=()=>D[e('adCase').selectedIndex-1];
+ function reset(){if(!e('adCase').value)e('adCase').selectedIndex=1;const c=get();e('adTitle').textContent=c[1];e('adFields').innerHTML=S('adKind','Записано одной алгебраической дробью?',['Да','Нет'])+S('adODZ','Какие x исключить?',c[3]);inputWire(e,['adKind','adODZ'],()=>msg(e,'Выбор изменился. Перепроверь вид и ОДЗ.'),check);msg(e,'Посмотри, что записано над и под чертой, если она есть.');}
+ function check(){const c=get();if(e('adKind').value!==(c[2]?'Да':'Нет')){msg(e,'Распознай именно данную запись: одна черта дроби или сумма выражений?',false);return;}
+  if(e('adODZ').value!==c[4]){msg(e,'Исключай нули исходного знаменателя, а не числителя.',false);return;}
+  msg(e,'Верно. '+c[5],true);}
+ e('adCase').onchange=reset;e('adCheck').onclick=check;reset();
+};
+M.fractionProperty79=h=>{
+ const e=E(h),a=[
+ ['((x − 2)(x + 3))/(x − 2)',['x + 3','x − 2','1'],'x + 3','2','x−2 — множитель числителя и знаменателя. Сократить можно только при x≠2.'],
+ ['(x² − 9)/(x − 3)',['x − 3','x + 3','x² + 3'],'x + 3','3','Сначала разложи x²−9=(x−3)(x+3). После сокращения x=3 всё равно запрещено.'],
+ ['(x + 2)/(x + 5)',['2/5','x + 2','Не сокращается'],'Не сокращается','-5','Одинаковое x входит как слагаемое, а не как общий множитель.']
+ ];
+ const get=()=>a[e('apCase').selectedIndex-1];
+ h.innerHTML=S('apCase','Пример',a.map((_,i)=>'Пример '+(i+1)))+'<h3 id="apText"></h3><div id="apFields" class="frac-form"></div><button id="apCheck" type="button">Проверить</button><p id="modelOut" class="status" role="status"></p>';
+ function reset(){if(!e('apCase').value)e('apCase').selectedIndex=1;const c=get();e('apText').textContent=c[0];e('apFields').innerHTML=S('apForm','Равносильная запись на исходной ОДЗ',c[1])+F('apD','Исключённое x');inputWire(e,['apForm','apD'],()=>msg(e,'Запись изменена. Проверь множитель и ограничения.'),check);msg(e,'Определи, общий ли объект — множитель или только слагаемое.');}
+ function check(){const c=get();try{if(!EQ(e,'apD',c[3])){msg(e,'Сначала исключи корень исходного знаменателя. Это ограничение сохраняется.',false);return;}if(e('apForm').value!==c[2]){msg(e,'Сокращать можно общий ненулевой множитель у всего числителя и знаменателя.',false);return;}msg(e,'Верно. '+c[4],true);}catch(err){msg(e,err.message,false);}}
+ e('apCase').onchange=reset;e('apCheck').onclick=check;reset();
+};
+M.centralAngle79=h=>{
+ const e=E(h),p=(g,r)=>[240+r*Math.cos(g*Math.PI/180),150-r*Math.sin(g*Math.PI/180)];
+ h.innerHTML='<label>Положение B, ° <input type="range" id="caSlider" min="30" max="165" step="5" value="70"></label><p id="caPos"></p><div class="svgframe"><svg id="caGraph" viewBox="0 0 480 300" role="img"></svg></div><div class="frac-form">'+S('caVertex','Вершина центрального угла',['A','B','O'])+F('caSmall','Меньшая дуга, °')+F('caLarge','Большая дуга, °')+'</div><button type="button" id="caCheck">Проверить прогноз</button><p class="status" id="modelOut" role="status"></p>';
+ const ng=()=>e('caSlider').valueAsNumber;
+ function out(show){
+  const t=ng(),[ax,ay]=p(0,105),[bx,by]=p(t,105);
+  e('caPos').textContent='Даны луч OA и поворот OB на '+t+'° против часовой стрелки.';
+  e('caSlider').setAttribute('aria-valuetext','Поворот на '+t+' градусов');
+  e('caGraph').innerHTML=`<circle cx="240" cy="150" r="105" fill="#e8f5fa" stroke="#163e59" stroke-width="2"/><path d="M${ax} ${ay}A105 105 0 0 0 ${bx} ${by}" stroke="#09796f" stroke-width="6" fill="none"/><path d="M${ax} ${ay}L240 150L${bx} ${by}" fill="none" stroke="#a8532a" stroke-width="3"/><circle cx="240" cy="150" r="4"/><text x="222" y="168">O</text><text x="${ax+9}" y="${ay+7}">A</text><text x="${bx+6}" y="${by-7}">B</text>`+(show?`<text x="12" y="281">Меньшая дуга: ${t}° · большая: ${360-t}°</text>`:'');
+  e('caGraph').setAttribute('aria-label','Окружность с радиусами OA и OB. Взаимный поворот '+t+' градусов.');
+ }
+ function change(){out(false);msg(e,'Предскажи величины дуг. У них общие концы, но разные градусные меры.');}
+ function check(){const t=ng();try{if(e('caVertex').value!=='O'){msg(e,'Вершина центрального угла должна совпадать с центром окружности.',false);return;}if(!EQ(e,'caSmall',t)||!EQ(e,'caLarge',360-t)){msg(e,'Мера меньшей дуги равна центральному углу; вместе две дуги дают 360°.',false);return;}out(true);msg(e,`Верно: центральный угол ${t}°, меньшая дуга ${t}°, большая ${360-t}°.`,true);}catch(err){msg(e,err.message,false);}}
+ e('caSlider').oninput=change;e('caCheck').onclick=check;inputWire(e,['caVertex','caSmall','caLarge'],change,check);change();
+};
+M.diameterChord79=h=>{
+ const e=E(h),cases=[
+ [5,3,4,'Прямое доказательство: диаметр перпендикулярен хорде.', 'Гипотенуза и общий катет'],
+ [13,5,12,'Обратное доказательство: диаметр проходит через середину хорды, не являющейся диаметром.', 'Три стороны']
+ ];
+ h.innerHTML=S('dcCase','Случай',['Прямое утверждение','Обратное утверждение'])+'<p id="dcText"></p><div class="svgframe"><svg id="dcPlot" viewBox="0 0 440 310" role="img"></svg></div><div class="frac-form">'+S('dcRadii','Первый аргумент',['OA = OB — радиусы','OA = OM — радиусы','AM = OA — радиусы'])+S('dcProof','Почему треугольники AOM и BOM равны?', ['Гипотенуза и общий катет','Три стороны','Достаточно общего угла'])+F('dcHalf','Длина AM')+F('dcFull','Длина AB')+'</div><button id="dcCheck" type="button">Проверить доказательство и длины</button><p class="status" role="status" id="modelOut"></p>';
+ const get=()=>cases[e('dcCase').selectedIndex-1];
+ function paint(proof){
+  const [r,d,l]=get(),s=103/r,Y=145-d*s,x=220,M=x,C=145;
+  e('dcPlot').innerHTML=`<circle cx="${x}" cy="${C}" r="103" fill="#e9f6fc" stroke="#22425c" stroke-width="2"/><path d="M${x} 42V248 M${M-l*s} ${Y}H${M+l*s}" stroke="#245873" stroke-width="2.5"/><path d="M${M-l*s} ${Y}L${x} ${C}L${M+l*s} ${Y}" stroke="#087d73" stroke-width="3" fill="none"/><text x="${M-l*s-17}" y="${Y+5}">A</text><text x="${M+l*s+5}" y="${Y+5}">B</text><text x="227" y="${Y-5}">M</text><text x="227" y="157">O</text>`+(proof?`<path d="M220 ${Y+11}h11v-11" fill="none" stroke="#a34324" stroke-width="2"/><text x="45" y="280">AM = MB = ${l}; AB = ${2*l}</text>`:'');
+  e('dcPlot').setAttribute('aria-label','Круг с центром O; диаметр через M, хорда AB проходит через M.');
+ }
+ function reset(){if(!e('dcCase').value)e('dcCase').selectedIndex=1;const [r,d,l,t]=get();for(const i of ['dcRadii','dcProof','dcHalf','dcFull'])e(i).value='';e('dcText').textContent=t+` R=${r}, OM=${d}.`+(e('dcCase').selectedIndex===2?` AM=MB=${l} (по условию).`:'');paint(false);msg(e,'Выбери основание равенства треугольников, затем вычисли длину.');}
+ function check(){const [r,d,l,t,q]=get();try{if(e('dcRadii').selectedIndex!==1){msg(e,'Равны два радиуса OA и OB. OM — общий отрезок, а не радиус.',false);return;}if(e('dcProof').value!==q){msg(e,e('dcCase').selectedIndex===1?'Оба треугольника прямоугольные, радиусы — гипотенузы, OM — общий катет.':'Радиусы равны, OM общий, AM=MB по условию. Поэтому равны три пары сторон.',false);return;}if(!EQ(e,'dcHalf',l)||!EQ(e,'dcFull',2*l)){msg(e,'AM²=R²−OM². Полная хорда равна двум половинам.',false);return;}paint(true);msg(e,e('dcCase').selectedIndex===1?'Верно: треугольники равны по гипотенузе и катету, поэтому AM=MB.':'Верно: треугольники равны по трём сторонам. Смежные углы при M равны, значит оба по 90°.',true);}catch(err){msg(e,err.message,false);}}
+ e('dcCase').onchange=reset;e('dcCheck').onclick=check;inputWire(e,['dcRadii','dcProof','dcHalf','dcFull'],()=>{paint(false);msg(e,'Перепроверь основание доказательства и длины.');},check);reset();
+};
+})();
