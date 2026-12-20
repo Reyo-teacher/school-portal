@@ -2510,3 +2510,71 @@ M.linearIneqChain67=h=>{
 
 const SOLIDS=[["Тетраэдр","равносторонние треугольники",[[0.57735,0.57735,0.57735],[-0.57735,-0.57735,0.57735],[-0.57735,0.57735,-0.57735],[0.57735,-0.57735,-0.57735]],[[1,0,2],[3,0,1],[3,1,2],[2,0,3]]],["Куб","квадраты",[[-0.57735,-0.57735,-0.57735],[-0.57735,-0.57735,0.57735],[-0.57735,0.57735,-0.57735],[-0.57735,0.57735,0.57735],[0.57735,-0.57735,-0.57735],[0.57735,-0.57735,0.57735],[0.57735,0.57735,-0.57735],[0.57735,0.57735,0.57735]],[[6,4,0,2],[1,0,4,5],[5,4,6,7],[3,2,0,1],[7,6,2,3],[3,1,5,7]]],["Октаэдр","равносторонние треугольники",[[-1.0,0.0,0.0],[1.0,0.0,0.0],[0.0,-1.0,0.0],[0.0,1.0,0.0],[0.0,0.0,-1.0],[0.0,0.0,1.0]],[[2,0,4],[4,1,2],[5,0,2],[2,1,5],[3,1,4],[4,0,3],[5,1,3],[3,0,5]]],["Додекаэдр","правильные пятиугольники",[[-0.57735,-0.57735,-0.57735],[-0.57735,-0.57735,0.57735],[-0.57735,0.57735,-0.57735],[-0.57735,0.57735,0.57735],[0.57735,-0.57735,-0.57735],[0.57735,-0.57735,0.57735],[0.57735,0.57735,-0.57735],[0.57735,0.57735,0.57735],[0.0,-0.356822,-0.934172],[0.0,-0.356822,0.934172],[0.0,0.356822,-0.934172],[0.0,0.356822,0.934172],[-0.934172,0.0,-0.356822],[0.934172,0.0,-0.356822],[-0.934172,0.0,0.356822],[0.934172,0.0,0.356822],[-0.356822,-0.934172,0.0],[-0.356822,0.934172,0.0],[0.356822,-0.934172,0.0],[0.356822,0.934172,0.0]],[[14,12,0,16,1],[3,17,2,12,14],[5,9,1,16,18],[18,16,0,8,4],[6,13,4,8,10],[10,8,0,12,2],[5,18,4,13,15],[6,10,2,17,19],[15,13,6,19,7],[3,14,1,9,11],[11,9,5,15,7],[19,17,3,11,7]]],["Икосаэдр","равносторонние треугольники",[[0.0,-0.525731,-0.850651],[0.0,-0.525731,0.850651],[0.0,0.525731,-0.850651],[0.0,0.525731,0.850651],[-0.850651,0.0,-0.525731],[0.850651,0.0,-0.525731],[-0.850651,0.0,0.525731],[0.850651,0.0,0.525731],[-0.525731,-0.850651,0.0],[-0.525731,0.850651,0.0],[0.525731,-0.850651,0.0],[0.525731,0.850651,0.0]],[[4,0,8],[9,2,4],[5,0,2],[2,0,4],[10,1,8],[10,0,5],[8,0,10],[9,4,6],[6,4,8],[8,1,6],[6,1,3],[6,3,9],[9,3,11],[11,2,9],[5,2,11],[10,5,7],[3,1,7],[7,1,10],[11,3,7],[7,5,11]]],["Не является правильным","квадрат и равносторонние треугольники",[[-0.693375,-0.693375,-0.196116],[-0.693375,0.693375,-0.196116],[0.693375,-0.693375,-0.196116],[0.693375,0.693375,-0.196116],[0.0,0.0,0.784465]],[[4,0,2],[1,0,4],[4,2,3],[3,1,4],[2,0,1,3]]]];
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const cases=[
+ ['x > −2',-2,Infinity,false,false,['x ≥ −2','x > −2','x < −2']],
+ ['x ≤ 1',-Infinity,1,false,true,['x ≤ 1','x < 1','x ≥ 1']],
+ ['−3 ≤ x < 2',-3,2,true,false,['−3 ≤ x ≤ 2','−3 < x < 2','−3 ≤ x < 2']],
+ ['−1 < x ≤ 3',-1,3,false,true,['−1 ≤ x ≤ 3','−1 < x ≤ 3','−1 < x < 3']],
+ ['x ≥ 0',0,Infinity,true,false,['x > 0','x ≥ 0','x ≤ 0']],
+ ['x < −1',-Infinity,-1,false,false,['x < −1','x ≤ −1','x > −1']]
+ ];
+ const shown=n=>n===Infinity?'+∞':n===-Infinity?'−∞':String(n).replace('-','−');
+ const interval=(l,r,lc,rc)=>(lc?'[':'(')+shown(l)+'; '+shown(r)+(rc?']':')');
+ function draw(l,r,lc,rc){
+  const X=n=>n===-Infinity?40:n===Infinity?440:240+36*n;
+  const left=X(l),right=X(r),has=Number.isFinite(l)||Number.isFinite(r);
+  const line=has?`<path d="M ${left} 58 H ${right}" stroke="#0b827a" stroke-width="6"/>`:'';
+  const edge=(n,closed,dir)=>Number.isFinite(n)?`<circle cx="${X(n)}" cy="58" r="6.5" fill="${closed?'#0b827a':'white'}" stroke="#0b827a" stroke-width="2.4"/>`:
+   `<polygon points="${X(n)},58 ${X(n)+dir*14},50 ${X(n)+dir*14},66" fill="#0b827a"/>`;
+  const ticks=Array.from({length:11},(_,i)=>i-5).map(n=>`<path d="M ${X(n)} 54 v 9" stroke="#385269"/><text x="${X(n)}" y="85" text-anchor="middle" fill="#17344a" font-size="14">${shown(n)}</text>`).join('');
+  return `<div class="svgframe"><svg viewBox="0 0 480 100" role="img" aria-label="${has?'Отмечен промежуток '+interval(l,r,lc,rc)+'.':'Пустая числовая прямая от минус пяти до пяти.'}"><path d="M28 58 H451" stroke="#385269" stroke-width="1.5"/><path d="M451 58l-7 -4v8z" fill="#385269"/>${ticks}${line}${has?edge(l,lc,1)+edge(r,rc,-1):''}</svg></div>`;
+ }
+ const values='<option value="">Выбери</option><option value="-Infinity">−∞</option>'+Array.from({length:11},(_,j)=>`<option value="${j-5}">${shown(j-5)}</option>`).join('')+'<option value="Infinity">+∞</option>';
+ const delay='Ответ изменился. Проверь стороны и границы заново.';
+ function lesson(h,mode){
+  const e=k=>h.querySelector('#'+k);
+  const endpoints='<div class="frac-form"><label>Левая граница <select id="il">'+values+'</select></label><label>Тип левой границы<select id="ilc"><option value="">Выбери</option><option value="0">Исключена</option><option value="1">Включена</option></select></label><label>Правая граница<select id="ir">'+values+'</select></label><label>Тип правой границы<select id="irc"><option value="">Выбери</option><option value="0">Исключена</option><option value="1">Включена</option></select></label></div>';
+  h.innerHTML='<label>Пример<select id="icase">'+cases.map((_,i)=>'<option>Пример '+(i+1)+'</option>').join('')+'</select></label>'+(mode?'<label>Направление перевода<select id="imode"><option>Неравенство → промежуток</option><option>Промежуток → неравенство</option></select></label>':'')+'<h3 id="istart"></h3><div id="ivis"></div><div id="iwork"></div><button id="igo" type="button">Проверить</button><p class="status" role="status" id="modelOut"></p>';
+  const state=()=>cases[e('icase').selectedIndex];
+  const reverse=()=>mode&&e('imode').selectedIndex===1;
+  const status=(msg,ok)=>{const s=e('modelOut');s.textContent=msg;if(ok===undefined)delete s.dataset.ok;else s.dataset.ok=ok;};
+  const update=()=>{status(delay);
+   const [,l,r,lc,rc]=state();if(!mode){
+    const a=e('il').value,b=e('ir').value;
+    const x=Number(a),y=Number(b),flagsA=e('ilc').value==='1',flagsB=e('irc').value==='1';
+    e('ivis').innerHTML=a&&b&&x<y&&!(flagsA&&!Number.isFinite(x)||flagsB&&!Number.isFinite(y))?draw(x,y,flagsA,flagsB):draw(-Infinity,Infinity,false,false);
+   }else if(!reverse()) e('ivis').innerHTML='';
+  };
+  function rebuild(){
+   const [v,l,r,lc,rc,options]=state();
+   e('istart').textContent=reverse()?'Промежуток: '+interval(l,r,lc,rc):'Условие: '+v;
+   e('ivis').innerHTML=!mode?draw(-Infinity,Infinity,false,false):reverse()?draw(l,r,lc,rc):'';
+   e('iwork').innerHTML=!mode?endpoints:reverse()?'<label>Неравенство<select id="ians"><option value="">Выбери</option>'+options.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>':'<label>Запиши промежуток<input id="ians" maxlength="30" placeholder="Например: (−∞; 3]"></label>';
+   status(reverse()?'Квадратная скобка включает границу.':mode?'Сначала запиши промежуток и выбери тип скобок.':'Поставь обе границы. Если промежуток продолжается без конца, выбери соответствующую бесконечность и исключённый тип.');
+   e('iwork').querySelectorAll('input,select').forEach(x=>{x.oninput=update;x.onchange=update;x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}}});
+  }
+  function from(s){
+   const m=s.toLowerCase().replace(/[−–]/g,'-').replace(/\s+/g,'').match(/^([[(])([+-]?∞|[+-]?\d+)[;,]([+-]?∞|[+-]?\d+)([\])])$/);
+   if(!m)return null;
+   const cv=n=>n==='-∞'?-Infinity:n.endsWith('∞')?Infinity:Number(n);
+   return [cv(m[2]),cv(m[3]),m[1]==='[',m[4]===']'];
+  }
+  function check(){
+   const [ine,l,r,lc,rc]=state();
+   if(reverse()){
+    if(e('ians').value!==ine){status('Сверь направление знака и включение каждого конечного края.',false);return;}
+    status('Верно: '+interval(l,r,lc,rc)+' означает '+ine+'.',true);return;
+   }
+   const a=mode?from(e('ians').value):[e('il').value,e('ir').value,e('ilc').value,e('irc').value].every(z=>z!=='')?[Number(e('il').value),Number(e('ir').value),e('ilc').value==='1',e('irc').value==='1']:null;
+   if(!a){status(mode?'Нужны две скобки и два края, разделённые точкой с запятой. Например: (−∞; 3].':'Выбери оба края и тип каждого края.',false);return;}
+   if((a[2]&&!Number.isFinite(a[0]))||(a[3]&&!Number.isFinite(a[1]))){status('Бесконечность не является числом. У неё всегда круглая скобка и нет закрашенной точки.',false);return;}
+   if(a[0]>=a[1]||a[0]!==l||a[1]!==r){status('Проверь, в какую сторону уходят подходящие числа и какая граница слева.',false);return;}
+   if(a[2]!==lc||a[3]!==rc){status('Проверь, входит ли сама граница: строгий знак — пустая точка и круглая скобка.',false);return;}
+   e('ivis').innerHTML=draw(l,r,lc,rc);status('Верно: '+ine+' соответствует '+interval(l,r,lc,rc)+'.',true);
+  }
+  e('igo').onclick=check;e('icase').onchange=rebuild;if(mode)e('imode').onchange=rebuild;rebuild();
+ }
+ M.ineqRay68=h=>lesson(h,false);M.intervalNotation68=h=>lesson(h,true);
+})();
