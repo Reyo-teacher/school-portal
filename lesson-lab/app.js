@@ -86,7 +86,7 @@ if(typeof document!=='undefined'){
  const paramsNow=()=>new URLSearchParams(liveSearch);
  const navURL=(sp,hash='')=>'?'+sp.toString()+hash;
  const catalogURL=()=>{const sp=paramsNow();sp.delete('lesson');sp.delete('stage');return navURL(sp,'#find')};
- const lessonURL=k=>{const sp=paramsNow();sp.set('lesson',k);sp.delete('stage');return navURL(sp)};
+ const lessonURL=(k,stage)=>{const sp=paramsNow();sp.set('lesson',k);if(stage)sp.set('stage',stage);else sp.delete('stage');return navURL(sp)};
  $('catalogSize').textContent=rows.length+' материалов прежнего каталога и '+(all.length-rows.length)+' автономных занятий.';
  const quickOpen=()=>{const k=$('quickPick').value;if(Object.hasOwn(lessons,k))route(k,'quickGo');else $('quickPick').focus()};
  $('quickGo').onclick=quickOpen;
@@ -162,10 +162,10 @@ if(typeof document!=='undefined'){
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
     const star=favorites.has(v.id);
     return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span><div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
-   }).join('')+relatedPractice(group,byId,exactLabIds).map(v=>'<aside class="result-actions" aria-label="Тематическая рекомендация"><span class="availability available">Дополнительная практика · без номера КТП</span><p class="muted">'+safe(v.t)+'</p><a class="button" data-open="'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab))+'">Ещё практика по этой теме</a><p class="muted">Не входит в точные результаты поиска.</p></aside>').join('')+'</div></article>';
+   }).join('')+relatedPractice(group,byId,exactLabIds).map(v=>'<aside class="result-actions" aria-label="Тематическая рекомендация"><span class="availability available">Дополнительная практика · без номера КТП</span><p class="muted">'+safe(v.t)+'</p><a class="button" data-open="'+safe(v.lab)+'" data-open-stage="practice" id="related-'+safe(r.id)+'-'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab,'practice'))+'">Ещё практика по этой теме</a> <a class="button" data-open="'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab))+'">Начать урок с начала</a><p class="muted">Не входит в точные результаты поиска.</p></aside>').join('')+'</div></article>';
   }).join(''):'<p class="muted">Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.</p>';
   $('more').hidden=groups.length<=limit;
-  document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open));
+  document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open,a.dataset.openStage));
  }
  function refreshSearch(){limit=20;savePrefs();report($('searchNotice'),'');renderSearch();recents()}
  ['query','subject','grade','quarter'].forEach(id=>$(id).addEventListener(id==='query'?'input':'change',refreshSearch));
@@ -385,19 +385,20 @@ if(typeof document!=='undefined'){
   });
  }
  window.addEventListener('pagehide',()=>rememberCatalog());
- function route(k,opener){
+ function route(k,opener,stage){
   if(!k&&history.state?.labFromCatalog){history.back();return}
-  const target=k?lessonURL(k):catalogURL();
+  const target=k?lessonURL(k,stage):catalogURL();
   const fromCatalog=!catalog.hidden;
   if(fromCatalog)rememberCatalog(opener);
-  if(k)liveSearch.set('lesson',k);else liveSearch.delete('lesson');liveSearch.delete('stage');
+  if(k)liveSearch.set('lesson',k);else liveSearch.delete('lesson');
+  if(k&&stage)liveSearch.set('stage',stage);else liveSearch.delete('stage');
   try{if(new URL(target,location.href).href!==location.href)history.pushState({labFromCatalog:fromCatalog},'',target)}catch{}
   displayLesson(k);
-  if(k){window.scrollTo(0,0);$('stage0').focus({preventScroll:true})}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
+  if(k){const n=incomingStage();if(n)showStep(n);else{window.scrollTo(0,0);$('stage0').focus({preventScroll:true})}}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest('a,button');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  if(a.dataset.open){e.preventDefault();route(a.dataset.open,a.dataset.open)}
+  if(a.dataset.open){e.preventDefault();route(a.dataset.open,a.id||a.dataset.open,a.dataset.openStage)}
   if(a.hasAttribute('data-catalog')){e.preventDefault();route('')}
   if(a.dataset.legacy){rememberCatalog(a.dataset.legacy);const r=byId.get(a.dataset.legacy);if(r)put('last',selection(r))}
   if(a.dataset.today){const r=byId.get(a.dataset.today);if(r){if(put('today',selection(r))){recents();report($('searchNotice'),'Выбран на сегодня: '+r.t+(r.offline?' (автономный урок).':' (прежний каталог).'));}else report($('searchNotice'),'Локальное сохранение недоступно.');}}

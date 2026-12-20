@@ -1745,7 +1745,7 @@ M.orderedSample7=h=>{
  const by=i=>h.querySelector('#'+i);let start=0;
  function show(ids,random){
   const items=ids.map(i=>values[i]), sorted=[...items].sort((a,b)=>a-b);
-  const legend='Совокупность: 6 · выборка: 3 · различных вариант: '+new Set(items).size;
+  const legend='Совокупность: 6 · выборка: 3 · Число различных значений: '+new Set(items).size;
   const state=(random?'Случайный отбор без возвращения. ':'Три соседние позиции определены заранее. ')+legend+'. Ряд: '+sorted.join(', ')+'. Повторы сохранены.';
   const svg= t(270,27,'Совокупность: все шесть позиций')+values.map((v,i)=>box(22+84*i,52,69,58,ids.includes(i)?'#a9ddcd':'#eaf1f2')+t(57+i*84,88,v,24)+t(57+i*84,127,'№'+(i+1),15)).join('')+t(270,163,'Выборка: '+items.join(', '),22)+t(270,210,'Вариационный ряд: '+sorted.join(', '),22);
   by('modelSvg').innerHTML=svg;by('modelSvg').setAttribute('aria-label',state);by('modelOut').textContent=state;
