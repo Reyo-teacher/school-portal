@@ -1724,3 +1724,43 @@ M.fractionSteps5=h=>miniModel(h,[['fsDen','Части целого: знамен
  return V(T(270,38,`Старт ${f(s,d)} л · Одна доливка ${f(a,d)} л`,23)+bar+cuts+T(270,162,seq,k>4?16:21)+T(270,216,`№${k+1}: ${s}/${d} + ${k} · ${a}/${d} = ${f(n,d)} л`,23),`Измерение №${k+1} соответствует ${k} доливкам. Всего ${f(n,d)} л; первое измерение было ещё до первой доливки.`);
 });
 })();
+
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const t=(x,y,s,size=20)=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" fill="#173549">${esc(s)}</text>`;
+const box=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}"/>`;
+const T=(svg,text,ok)=>({svg,text,view:'0 0 540 245',ok});
+const fmt=(n,d=1)=>ratText(rat(BigInt(n),BigInt(d))).replace('-','−');
+M.valueAndDomain6=h=>miniModel(h,[['vdB','Число a в числителе x+a',2,-10,10],['vdC','Число b в знаменателе x−b',3,-10,10],['vdN','Числитель x',1,-24,24],['vdD','Знаменатель x',2,1,12]],(a,b,n,d)=>{
+ const p=n+a*d,q=n-b*d;
+ const num='x '+(a<0?'− ':'+ ')+Math.abs(a), den='x '+(b<0?'+ ':'− ')+Math.abs(b);
+ const flow=t(270,34,'x = '+fmt(n,d)+' · запрет x = '+fmt(b),22)+box(36,65,218,94,'#d9f3ed')+box(285,65,218,94,q?'#dcecf8':'#ffe4d8')+t(145,94,'Числитель: '+num)+t(394,94,'Знаменатель: '+den)+t(145,136,fmt(p,d),28)+t(394,136,fmt(q,d),28);
+ if(!q)return T(flow+t(270,207,'Значение не определено',24),'Запрещённая подстановка: знаменатель равен нулю. Даже 0/0 не определено.',false);
+ const text=fmt(p,q);return T(flow+t(270,207,'Значение = '+text,24),p?'Знаменатель ненулевой. Подстановка допустима; после деления: '+text+'.':'Числитель нулевой, знаменатель нет: значение действительно равно 0.',true);
+});
+M.orderedSample7=h=>{
+ const values=[6,3,6,2,5,4];
+ h.innerHTML='<div class="row"><button type="button" id="sampleLeft">← Сдвинуть окно</button><button type="button" id="sampleRight">Сдвинуть окно →</button><button type="button" id="sampleRandom">Случайные три позиции</button></div><div class="svgframe"><svg id="modelSvg" viewBox="0 0 540 245" role="img"></svg></div><p id="modelOut" class="clue status" role="status"></p>';
+ const by=i=>h.querySelector('#'+i);let start=0;
+ function show(ids,random){
+  const items=ids.map(i=>values[i]), sorted=[...items].sort((a,b)=>a-b);
+  const legend='Совокупность: 6 · выборка: 3 · различных вариант: '+new Set(items).size;
+  const state=(random?'Случайный отбор без возвращения. ':'Три соседние позиции определены заранее. ')+legend+'. Ряд: '+sorted.join(', ')+'. Повторы сохранены.';
+  const svg= t(270,27,'Совокупность: все шесть позиций')+values.map((v,i)=>box(22+84*i,52,69,58,ids.includes(i)?'#a9ddcd':'#eaf1f2')+t(57+i*84,88,v,24)+t(57+i*84,127,'№'+(i+1),15)).join('')+t(270,163,'Выборка: '+items.join(', '),22)+t(270,210,'Вариационный ряд: '+sorted.join(', '),22);
+  by('modelSvg').innerHTML=svg;by('modelSvg').setAttribute('aria-label',state);by('modelOut').textContent=state;
+ }
+ function ordered(){show([start,start+1,start+2],false)}
+ by('sampleLeft').onclick=()=>{start=(start+3)%4;ordered()};
+ by('sampleRight').onclick=()=>{start=(start+1)%4;ordered()};
+ by('sampleRandom').onclick=()=>{const indices=[0,1,2,3,4,5];for(let i=0;i<3;i++){const j=i+Math.floor(Math.random()*(indices.length-i));[indices[i],indices[j]]=[indices[j],indices[i]]} show(indices.slice(0,3).sort((a,b)=>a-b),true)};
+ ordered();
+};
+M.radicalSystem11=h=>miniModel(h,[['rsA','a в √(x+y)=a',3,-8,8],['rsB','b в √(x−y)=b',1,-8,8],['rsP','Прогноз: число решений (0 или 1)',null,0,1]],(a,b,g)=>{
+ const u=a*a,v=b*b,correct=a>=0&&b>=0, xf=fmt(u+v,2),yf=fmt(u-v,2),lim=Math.max(4,u,v),S=166/lim,x=109+u*S,y=199-v*S;
+ const lines=t(270,34,`√u = ${a} · √v = ${b}; u = x+y, v = x−y`,22)+`<path d="M109 33V199H284" fill="none" stroke="#1b4860" stroke-width="3"/>`+t(280,220,'u',17)+t(91,47,'v',17);
+ if(g===null)return T(lines+t(389,120,'Сначала прогноз',22),'Оба квадратных корня неотрицательны. Введи 0 или 1.');
+ const svg=lines+`<path d="M${x} 199V${y}H109" stroke="#9b621a" fill="none" stroke-dasharray="5 4" stroke-width="2"/><circle cx="${x}" cy="${y}" r="7" fill="${correct?'#007c69':'#ac411c'}"/>`+box(294,70,212,99,correct?'#d8f1e8':'#ffe8de')+t(400,98,`u = ${u}, v = ${v}`,20)+t(400,133,`x = ${xf}, y = ${yf}`,20)+t(400,209,correct?'Кандидат подходит':'Кандидат не подходит',18);
+ return T(svg,(g===Number(correct)?'Прогноз верен. ':'Прогноз не совпал. ')+`Подстановка: √${u} = ${Math.abs(a)} и √${v} = ${Math.abs(b)}. `+(correct?`Одна пара: (${xf}; ${yf}).`:'Отрицательная правая часть не может равняться квадратному корню: решений нет.'),g===Number(correct));
+},'rsP');
+})();
