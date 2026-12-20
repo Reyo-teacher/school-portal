@@ -4324,3 +4324,117 @@ M.integralWork91=h=>model(h,applied.map(([n,name,text,f,a,b,k,bad,v,done])=>{
  done:done+' Ответ: '+v+(name==='вращение'?'π куб. ед.':name==='работа'?' Дж.':' м.')};
 }));
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="32"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="14">${safe(n)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 440 ${n}" role="img" aria-label="Чертёж проверки">${g}</svg></div>`;
+const pick=(a,b,opts,help)=>[a,b,opts,help],f=(a,b,help)=>[a,b,null,help];
+function axis(l,r,ticks){
+ const X=x=>50+340*(x+1)/9,L=45,R=391,Y=57;
+ let s='<path d="M45 57H397l-9-5m9 5-9 5" fill="none" stroke="#1f4e6b" stroke-width="2"/>';
+ s+=ticks.map(([x,b])=>`<path d="M${X(x)} 50v15" stroke="#1f4e6b"/>`+T(X(x),87,b)).join('');
+ s+=`<path d="M${l===null?L:X(l[0])} ${Y}H${r===null?R:X(r[0])}" stroke="#067c70" stroke-width="5"/>`;
+ for(const q of [l,r])if(q)s+=`<circle cx="${X(q[0])}" cy="${Y}" r="5" fill="${q[1]?'#067c70':'white'}" stroke="#067c70" stroke-width="2"/>`;
+ return box(s,105);
+}
+function candidate(list){
+ return box(list.map(([a,s,b],i)=>`<rect x="${15+142*i}" y="17" width="127" height="68" rx="11" fill="${b?'#d1efe3':'#f9eadc'}"/>`+T(79+142*i,43,a)+T(79+142*i,67,s)).join(''),108);
+}
+function study(h,rows){
+ const e=E(h);
+ h.innerHTML=S('ebRow','Печатный номер и случай',rows.map(v=>'№'+v.n+(v.name?' · '+v.name:'')))+'<h3 id="ebText"></h3><div class="frac-form" id="ebFields"></div><button id="ebCheck" type="button">Проверить цепочку</button><div id="ebPic"></div><p id="modelOut" role="status" class="status"></p>';
+ let a;
+ function reset(){
+ if(!e('ebRow').value)e('ebRow').selectedIndex=1;a=rows[e('ebRow').selectedIndex-1];e('ebText').textContent=a.text;
+ e('ebFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('eb'+i,l,o):F('eb'+i,l)).join('');
+ e('ebPic').replaceChildren();stat(e,'Начни с допустимых значений, а не с ответа.');
+ for(const x of e('ebFields').querySelectorAll('input,select')){
+  x.oninput=()=>{e('ebPic').replaceChildren();stat(e,'Прогноз изменён. Проверь заново.');};
+  if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};
+ }
+ }
+ function check(){
+ for(const [i,[l,v,o,why]] of a.fields.entries()){
+ const raw=e('eb'+i).value;if(!raw.trim()){stat(e,'Заполни: '+l+'.',false);return;}
+ try{if(o?raw!==v:!eq(parse(raw),parse(v))){stat(e,why,false);return;}}
+ catch(err){stat(e,err.message,false);return;}}
+ e('ebPic').innerHTML=a.pic();stat(e,'Верно. '+a.done,true);
+ }
+ e('ebRow').onchange=reset;e('ebCheck').onclick=check;reset();
+}
+M.equationDomains92=h=>study(h,[
+ {n:128,name:'квадрат',text:'√(x+2)=x. Какие условия необходимы для исходного равенства?',fields:[
+ pick('Допустимость для равенства','x≥0',['x≥−2','x≥0','x>2'],'Не только подкоренное, но и правая часть задаёт знак.'),
+ pick('Уравнение после возведения в квадрат','x²−x−2=0',['x²−x−2=0','x²+x+2=0','x−2=0'],'После квадрата x+2=x².'),
+ pick('Кандидаты','−1 и 2',['−1 и 2','1 и −2','−2 и 0'],'Разложи (x−2)(x+1).'),
+ f('Корень исходного уравнения',2,'Вариант −1 не может быть равен неотрицательному корню.')],
+ pic:()=>candidate([['−1','правая часть < 0',false],['2','√4 = 2',true]]),done:'−1 не проходит отбор, 2 возвращает исходное равенство.'},
+ {n:128,name:'куб',text:'∛(x+1)=−2. Проверь, допустим ли отрицательный аргумент и знак ответа.',fields:[
+ pick('Допустимость','Все x∈ℝ',['x≥−1','Все x∈ℝ','x>1'],'Нечётный корень определён и для отрицательных чисел.'),
+ f('Значение подкоренного выражения',-8,'Возведи −2 в куб, сохрани знак.'),
+ f('Корень уравнения',-9,'Из x+1=−8 вычти 1.')],
+ pic:()=>candidate([['−9','∛(−8) = −2',true]]),done:'Кубирование на ℝ равносильно; x=−9 подходит.'},
+ {n:129,text:'Система √(2x+3)=y и y=x+1. Сначала вырази неизвестную, затем проверь обе строки.',fields:[
+ pick('Необходимое условие после подстановки','x≥−1',['x≥−3/2','x≥−1','x>1'],'y=x+1 должно быть неотрицательным.'),
+ pick('Преобразованное уравнение','x²=2',['x²=2','x²=3','x=±2'],'(x+1)²=2x+3, сократи одинаковые линейные члены.'),
+ pick('Упорядоченная пара','(√2; 1+√2)',['(−√2; 1−√2)','(√2; 1+√2)','Обе пары'],'Отрицательный кандидат −√2 меньше −1 и даёт y<0.')],
+ pic:()=>candidate([['−√2','y < 0',false],['√2','оба условия',true]]),done:'2√2+3=(1+√2)² и 1+√2>0, поэтому обе строки выполнены.'},
+ {n:130,text:'log₂(x−1)+log₂(x+1)=3. Реши объединением логарифмов.',fields:[
+ pick('ОДЗ','x>1',['x>−1','x>1','x<−1 или x>1'],'В исходной записи каждый аргумент отдельно положителен.'),
+ pick('Равносильное уравнение','x²−1=8',['x²−1=8','2x=8','x²−1=3'],'Сумма логарифмов даёт логарифм произведения, затем 2³=8.'),
+ f('Корень исходного уравнения',3,'Из ±3 только 3 удовлетворяет x>1.')],
+ pic:()=>candidate([['−3','не в ОДЗ',false],['3','log₂2+log₂4=3',true]]),done:'x=3, все аргументы положительны и сумма равна 3.'},
+ {n:131,text:'Система y=log₂(x−1), log₂(x+3)−y=1. Реши подстановкой.',fields:[
+ pick('ОДЗ','x>1',['x>−3','x>1','x≠1'],'Нужны x−1>0 и x+3>0.'),
+ pick('Соотношение аргументов после подстановки','(x+3)/(x−1)=2',['(x+3)/(x−1)=2','(x+3)−(x−1)=2','(x+3)/(x−1)=1'],'Разность логарифмов превращается в логарифм частного.'),
+ f('x',5,'Реши x+3=2(x−1).'),f('y',2,'Вычисли log₂(5−1).')],
+ pic:()=>candidate([['x=5, y=2','log₂4 = 2',true],['Вторая строка','log₂8 − 2 = 1',true]]),done:'Пара (5;2) выполняет оба уравнения.'}
+]);
+M.logBounds92=h=>study(h,[
+ {n:132,name:'основание больше 1',text:'Реши log₂(x−1)≤2. Назови ОДЗ и границы.',fields:[
+ pick('ОДЗ','x>1',['x≥1','x>1','x>0'],'Аргумент положителен, не равен нулю.'),
+ pick('Сравнение аргументов','x−1≤4',['x−1≥4','x−1≤4','x−1≤2'],'При основании 2 логарифм возрастает.'),
+ pick('Ответ','(1;5]',['[1;5]','(1;5]','[5;+∞)'],'Объедини ограничения пересечением; x=1 вне ОДЗ.')],
+ pic:()=>axis([1,false],[5,true],[[1,'1'],[5,'5']]),done:'x=1 исключается, x=5 входит по равенству.'},
+ {n:132,name:'основание между 0 и 1',text:'Реши log₁⸝₂(x−1)≤2. Что меняется относительно основания 2?',fields:[
+ pick('ОДЗ','x>1',['x≥1','x>1','x≥5/4'],'ОДЗ зависит от аргумента, не от знака сравнения.'),
+ pick('Сравнение аргументов','x−1≥1/4',['x−1≤1/4','x−1≥1/4','x−1≥4'],'(1/2)²=1/4; функция убывает.'),
+ pick('Ответ','[5/4;+∞)',['(1;5/4]','[5/4;+∞)','(5/4;+∞)'],'Нестрогое сравнение допускает равенство при 5/4.')],
+ pic:()=>axis([1.25,true],null,[[1.25,'5/4']]),done:'Неравенство аргументов обращается, нижний конец включён.'},
+ {n:132,name:'система',text:'Реши одновременно log₂(x−1)≤2 и log₁⸝₂(x−1)≤2.',fields:[
+ pick('Первая область решения','(1;5]',['[1;5]','(1;5]','[5;+∞)'],'ОДЗ x>1, из возрастающего логарифма x≤5.'),
+ pick('Вторая область решения','[5/4;+∞)',['(1;5/4]','[5/4;+∞)','(5/4;+∞)'],'Для убывающего логарифма x−1≥1/4.'),
+ pick('Ответ системы','[5/4;5]',['(1;+∞)','[5/4;5]','(5/4;5)'],'Пересечение, а не объединение. Оба конца удовлетворяют.')],
+ pic:()=>axis([1.25,true],[5,true],[[1.25,'5/4'],[5,'5']]),done:'Пересечение от 5/4 до 5 включительно.'}
+]);
+M.probEvents92=h=>{
+ const e=E(h),names=['Делится на 2','Делится на 4','Номер больше 6','Делится на 3'];
+ const tests=[k=>k%2===0,k=>k%4===0,k=>k>6,k=>k%3===0];
+ const nums=Array.from({length:12},(_,k)=>k+1);
+ const intersection='Отметить пересечение',union='Отметить объединение';
+ h.innerHTML='<div class="frac-form">'+S('pbA','Событие A',names)+S('pbB','Событие B',names)+S('pbMode','Что сейчас отмечаем?',[intersection,union])+'</div><p>Исходы от 1 до 12 равновозможны. Кнопки доступны с клавиатуры.</p><div id="pbGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"></div><div class="frac-form" id="pbFields">'+F('pbI','P(A∩B)')+F('pbU','P(A∪B)')+F('pbC','P(B|A)')+S('pbIndependent','События независимы?',['Да','Нет'])+'</div><button id="pbCheck" type="button">Проверить отметки и вероятности</button><p class="status" role="status" id="modelOut"></p>';
+ let sets;
+ function draw(){const s=e('pbMode').value===union?1:0;
+  e('pbGrid').innerHTML=nums.map(k=>`<button type="button" data-n="${k}" aria-pressed="${sets[s].has(k)}" style="min-height:44px;color:#163c55;background:${sets[s].has(k)?'#9cdfd4':'#eaf4f7'}">${k}</button>`).join('');
+ }
+ function reset(){if(!e('pbA').value)e('pbA').selectedIndex=1;if(!e('pbB').value)e('pbB').selectedIndex=4;if(!e('pbMode').value)e('pbMode').selectedIndex=1;
+ sets=[new Set(),new Set()];for(const id of ['pbI','pbU','pbC','pbIndependent'])e(id).value='';draw();stat(e,'Отметь оба множества по очереди. Пустой набор допустим.');}
+ e('pbGrid').onclick=x=>{const b=x.target.closest('button');if(!b)return;const s=e('pbMode').value===union?1:0,n=Number(b.dataset.n);if(sets[s].has(n))sets[s].delete(n);else sets[s].add(n);draw();e('pbGrid').querySelector('[data-n="'+n+'"]').focus();stat(e,'Отметки изменены. Снова проверь оба множества.');};
+ function check(){const A=tests[e('pbA').selectedIndex-1],B=tests[e('pbB').selectedIndex-1],n=nums.filter(A).length,m=nums.filter(B).length,I=nums.filter(k=>A(k)&&B(k)),U=nums.filter(k=>A(k)||B(k));
+ const good=(s,h)=>s.size===h.length&&h.every(k=>s.has(k));
+ if(!good(sets[0],I)){stat(e,'В пересечение входят только исходы, выполняющие оба условия.',false);return;}
+ if(!good(sets[1],U)){stat(e,'В объединение входят исходы хотя бы одного события. Совпавшие отметь один раз.',false);return;}
+ const r=(i,n,d)=>eq(parse(e(i).value),rat(BigInt(n),BigInt(d)));
+ try{
+  if(!r('pbI',I.length,12)||!r('pbU',U.length,12)){stat(e,'Для безусловной вероятности дели число отмеченных исходов на 12.',false);return;}
+  if(!r('pbC',I.length,n)){stat(e,'Для P(B|A) знаменатель равен числу исходов A, а не 12.',false);return;}
+ }catch(err){stat(e,err.message,false);return;}
+ if(e('pbIndependent').value!==(12*I.length===n*m?'Да':'Нет')){stat(e,'Сравни P(B|A) и P(B). Если равны, события независимы.',false);return;}
+ stat(e,'Верно. В пересечении '+I.length+', в объединении '+U.length+'. P(B|A) = '+ratText(rat(BigInt(I.length),BigInt(n)))+'.',true);
+ }
+ e('pbA').onchange=reset;e('pbB').onchange=reset;e('pbMode').onchange=()=>{if(!e('pbMode').value)e('pbMode').selectedIndex=1;draw();};
+ controlsProb();e('pbCheck').onclick=check;reset();
+ function controlsProb(){for(const x of e('pbFields').querySelectorAll('input,select')){x.oninput=()=>stat(e,'Ответ изменён. Проверь расчёт.');if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}}
+};
+})();
