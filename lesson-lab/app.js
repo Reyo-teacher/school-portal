@@ -256,6 +256,8 @@ if(typeof document!=='undefined'){
   refreshSearch();
  }
  const publicVideos={
+  interval6:{slug:'interval-runner-6',len:'23 с',pause:6,title:'Бегунок и открытая граница',steps:['Поставь бегунок в x = 3 для [−2; 3). Спрогнозируй, входит ли точка, прежде чем идти дальше.','Круглая скобка справа и пустой кружок исключают x = 3. Точка x = 1 между концами входит.','Выбери [−2; 3] с той же точкой x = 3. Теперь правая скобка квадратная, кружок закрашен: точка входит.']},
+  exterior7:{slug:'exterior-angle-7',len:'23 с',pause:6,title:'Два дальних угла в одном внешнем',steps:['Возьми A = 45°, B = 55°. Продли BC за C. Предскажи внешний угол между CA и продолжением BC.','Перенеси сектора A и B к вершине C. Вместе они дают 45° + 55° = 100°.','Проверь другим способом: внутренний угол C = 80°. Смежные углы дают 180°, поэтому внешний угол равен 100°.']},
   planeSphere11:{slug:'plane-sphere-11',len:'24 с',title:'Сечение сферы: окружность, касание, нет пересечения',steps:['Возьми R = 5 и d = 3. Радиус сечения: r² = 25 − 9 = 16, то есть r = 4.','Выбери d = 4 и сначала предскажи радиус. Затем проверь: r² = 25 − 16 = 9, значит r = 3. В подробной модели сравни высоты z = 4 и z = −4: расстояние d = |z| одинаковое.','Сравни два случая. При d = 5 плоскость касается сферы в одной точке. При d = 6 общих точек нет.']},
   lineGraph57:{slug:'line-graph-57',len:'24 с',title:'Как k и b меняют прямую',steps:['При b = 0 измените k: сначала 1, затем 2, затем −2. Меняется наклон; все три прямые проходят через начало координат.','При k = −2, b = 0 и x = 3 получаем y = (−2) × 3 = −6.','Поднимите b от 0 до 3, не меняя k. Прямая параллельно сдвинется вверх; при том же x = 3 получим y = −3.']},
   math5review:{slug:'math5review',len:'25 с',title:'Порции и остаток: 7/8 л по 1/4 л',steps:['Перепиши размер порции в тех же долях: 1/4 л = 2/8 л.','В 7/8 л выдели по две восьмых подряд, пока хватает на полный стакан.','Три стакана полны, осталась 1/8 л. Проверь: 3 × 1/4 + 1/8 = 7/8.']},
@@ -279,6 +281,17 @@ if(typeof document!=='undefined'){
    const video=document.createElement('source');video.src='visual-media/'+v.slug+'.mp4';video.type='video/mp4';player.append(video);
    const track=document.createElement('track');track.src='visual-media/'+v.slug+'.vtt';track.kind='captions';track.srclang='ru';track.label='Русские субтитры';track.default=true;player.append(track);
    note.after(player);
+   if(v.pause){
+    let stopped=false;
+    const resume=document.createElement('button');resume.type='button';resume.className='button';resume.hidden=true;resume.textContent='Продолжить после прогноза';
+    const prompt=document.createElement('p');prompt.setAttribute('role','status');resume.after(prompt);player.after(resume,prompt);
+    resume.onclick=()=>{resume.hidden=true;prompt.textContent='';player.play().catch(()=>{prompt.textContent='Нажми кнопку воспроизведения в плеере.'})};
+    player.addEventListener('timeupdate',()=>{
+     if(player.currentTime<v.pause-1){stopped=false;resume.hidden=true;prompt.textContent=''}
+     if(!stopped&&!player.paused&&player.currentTime>=v.pause&&player.currentTime<v.pause+1.2){stopped=true;player.pause();resume.hidden=false;prompt.textContent='Пауза для прогноза. Обсуди ответ и продолжи ролик.'}
+    });
+    player.addEventListener('play',()=>{resume.hidden=true;prompt.textContent=''});
+   }
    box.addEventListener('toggle',()=>{if(!box.open)player.pause()});
   }
   box.addEventListener('toggle',init);
