@@ -2772,3 +2772,72 @@ M.symmetryLab71=h=>{
  e('syMode').onchange=setup;e('syCheck').onclick=check;setup();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS;
+function wire3(h){
+ const e=k=>h.querySelector('#'+k),v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+ const faces=[
+ [[0,1,2,3],[0,0,-1]],[[4,5,6,7],[0,0,1]],[[0,1,5,4],[0,-1,0]],[[3,2,6,7],[0,1,0]],[[0,3,7,4],[-1,0,0]],[[1,2,6,5],[1,0,0]]
+ ];
+ const edges=new Map();
+ for(const [f,n] of faces)f.forEach((a,i)=>{const b=f[(i+1)%4],key=[a,b].sort((x,y)=>x-y).join(',');if(!edges.has(key))edges.set(key,[]);edges.get(key).push(n);});
+ h.innerHTML='<div class="frac-form"><label>Фигура<select id="wKind"><option>Квадрат на плоскости</option><option>Куб</option><option>Прямоугольный параллелепипед</option></select></label><label>Ракурс<select id="wYaw"><option>Слева</option><option>Справа</option><option>Низкий боковой</option></select></label></div><div class="svgframe"><svg id="wPlot" viewBox="0 0 500 290" role="img"></svg></div><p id="wHint"></p><div class="frac-form"><label>Фигура плоская или объёмная?<select id="wDimension"><option value="">Выбери</option><option>Плоская</option><option>Объёмная</option></select></label><label>Сколько линий штриховать?<input id="wHidden" type="number" min="0" max="12"></label></div><button id="wCheck" type="button">Проверить предположение</button><p class="status" id="modelOut" role="status"></p>';
+ function say(msg,ok){const o=e('modelOut');o.textContent=msg;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;}
+ function paint(reveal=false){
+  const mode=e('wKind').selectedIndex, rots=[[-.62,.58],[.7,.5],[1.17,-.36]], [yaw,tilt]=rots[e('wYaw').selectedIndex];
+  const rotate=([x,y,z])=>{const u=x*Math.cos(yaw)+z*Math.sin(yaw),w=-x*Math.sin(yaw)+z*Math.cos(yaw);return [u,y*Math.cos(tilt)-w*Math.sin(tilt),y*Math.sin(tilt)+w*Math.cos(tilt)];};
+  if(!mode){
+   e('wPlot').innerHTML='<rect x="170" y="60" width="160" height="160" fill="#d9f1eb" stroke="#176c63" stroke-width="4"/>';
+   e('wPlot').setAttribute('aria-label','Плоская фигура: контур из четырёх сторон.');
+   return 0;
+  }
+  const points=v.map(p=>rotate(p.map((x,i)=>mode===2?x*[1.52,.7,1][i]:x)));
+  const groups=[[],[]];let hidden=0;
+  for(const [k,ns] of edges){
+   const [a,b]=k.split(',').map(Number),cover=!ns.some(n=>rotate(n)[2]>0);
+   if(cover)hidden++;
+   if(cover&&!reveal)continue;
+   const [x,y]=points[a],[u,w]=points[b];
+   groups[cover?0:1].push(`<path d="M ${250+x*72} ${146-y*72} L ${250+u*72} ${146-w*72}" stroke="${cover?'#718498':'#095e58'}" stroke-width="${cover?2:3.5}" fill="none"${cover?' stroke-dasharray="8 5"':''}/>`);
+  }
+  e('wPlot').innerHTML=groups.flat().join('');
+  e('wPlot').setAttribute('aria-label',reveal?`Проекция тела; видимые рёбра сплошными, ${hidden} невидимых штрихами.`:'Проекция тела; видимые рёбра показаны. Невидимые нужно предсказать.');
+  return hidden;
+ }
+ function reset(){e('wDimension').value=e('wHidden').value='';e('wHint').textContent='Сначала посмотри на контур. У объёмного тела часть рёбер закрыта гранями.';paint();say('Предскажи число невидимых рёбер до проверки.');}
+ function check(){
+  const h=paint(),mode=e('wKind').selectedIndex,kind=mode?'Объёмная':'Плоская',a=e('wDimension').value,n=e('wHidden').valueAsNumber;
+  if(!a||!Number.isInteger(n)||n<0||n>12){say('Выбери вид фигуры и введи целое число линий.',false);return;}
+  if(a!==kind||n!==h){say(a!==kind?'Смотри, показан ли один плоский контур или тело с гранями на разной глубине.':mode?'Не считай видимые рёбра. Найди скрытую вершину и продолжи три ребра к ней.':'У квадрата на плоскости все четыре стороны видимы.',false);return;}
+  paint(true);say(mode?'Верно: это тело. Три скрытых ребра показаны штрихом.':'Верно: это плоский квадрат. Штрихов нет.',true);
+ }
+ e('wKind').onchange=e('wYaw').onchange=reset;e('wCheck').onclick=check;
+ for(const key of ['wDimension','wHidden']){e(key).oninput=()=>{paint();say('Прогноз изменился. Перепроверь вид фигуры и штрихи.');};e(key).onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};}
+ reset();
+}
+M.wireBody72=wire3;
+M.vectorStep72=h=>{
+ const e=k=>h.querySelector('#'+k),coords=[
+ [[-3,1],[-1,-2],[0,3]],[[2,-1],[-1,1],[2,-2]],[[1,2],[1,2],[-3,-2]], [[-3,-1],[1,1],[-2,0]]
+ ];
+ const X=x=>240+24*x,Y=y=>149-24*y;
+ h.innerHTML='<label>Чертёж<select id="veCase">'+coords.map((_,i)=>'<option>Чертёж '+(i+1)+'</option>').join('')+'</select></label><div class="svgframe"><svg id="vePlot" viewBox="0 0 480 295" role="img"></svg></div><p>Из точки C построй такой же вектор, как из A в B. Укажи координаты новой конечной точки D.</p><div class="frac-form"><label>x точки D<input id="veX" type="number" min="-5" max="5"></label><label>y точки D<input id="veY" type="number" min="-5" max="5"></label></div><button id="veCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const s=()=>coords[e('veCase').selectedIndex];
+ const grid=Array.from({length:11},(_,i)=>i-5).map(i=>`<path d="M${X(i)} ${Y(5)}V${Y(-5)} M${X(-5)} ${Y(i)}H${X(5)}" stroke="${i?'#d5e0e6':'#43657d'}"/><text x="${X(i)}" y="166" text-anchor="middle" font-size="12">${i||''}</text><text x="224" y="${Y(i)-2}" text-anchor="end" font-size="12">${i}</text>`).join('');
+ const dot=(p,label,col)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="${col}"/><text x="${X(p[0])+8}" y="${Y(p[1])-6}" fill="${col}" font-weight="700">${label}</text>`;
+ const arrow=(a,b,col)=>{
+  let x=X(b[0]),y=Y(b[1]),u=x-X(a[0]),v=y-Y(a[1]),d=Math.hypot(u,v);if(!d)return '';
+  u/=d;v/=d;
+  return `<path d="M${X(a[0])} ${Y(a[1])}L${x} ${y}" fill="none" stroke="${col}" stroke-width="3"/><polygon points="${x},${y} ${x-15*u+6*v},${y-15*v-6*u} ${x-15*u-6*v},${y-15*v+6*u}" fill="${col}"/>`;
+ };
+ const draw=(d)=>{const [a,b,c]=s(),zero=a.every((z,i)=>z===b[i]),col='#145e83',red='#ac532c';e('vePlot').innerHTML=grid+arrow(a,b,col)+dot(a,zero?'A = B':'A',col)+(zero?'':dot(b,'B',col))+dot(c,d&&d.every((z,i)=>z===c[i])?'C = D':'C',red)+(d&&d.some((z,i)=>z!==c[i])?arrow(c,d,red)+dot(d,'D',red):'');e('vePlot').setAttribute('aria-label',`A (${a.join('; ')}), B (${b.join('; ')}), C (${c.join('; ')}).`);};
+ function say(s,ok){const t=e('modelOut');t.textContent=s;if(ok===undefined)delete t.dataset.ok;else t.dataset.ok=ok;}
+ function reset(){e('veX').value=e('veY').value='';draw();say('Найди отдельно сдвиг по x и по y.');}
+ function check(){const [a,b,c]=s(),dx=b[0]-a[0],dy=b[1]-a[1],d=[c[0]+dx,c[1]+dy],x=e('veX').valueAsNumber,y=e('veY').valueAsNumber;
+  if(!Number.isInteger(x)||!Number.isInteger(y)||Math.abs(x)>5||Math.abs(y)>5){say('Введи обе координаты целыми числами от −5 до 5.',false);return;}
+  if(x!==d[0]||y!==d[1]){say(x===c[0]-dx&&y===c[1]-dy?'Ты перенёс противоположный вектор. Стрелка должна идти от A к B, а не от B к A.':'Считай сдвиг от A к B по каждой оси, не считывай точку B как готовый ответ для D.',false);return;}
+  draw(d);say(dx||dy?`Верно: D(${d.join('; ')}). Оба направленных отрезка дают сдвиг (${dx}; ${dy}).`:'Верно: C и D совпадают. Это нулевой вектор, у него нет выделенного направления.',true);
+ }
+ e('veCase').onchange=reset;e('veCheck').onclick=check;for(const id of ['veX','veY']){e(id).oninput=()=>{draw();say('Точка изменена. Перепроверь сдвиг.');};e(id).onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};}reset();
+};
+})();
