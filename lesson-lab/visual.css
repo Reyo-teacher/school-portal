@@ -107,3 +107,16 @@ body.lv-reading #main>.nav{display:none}
  .lv-menu-items [aria-label="Таймер этапа"]{min-width:0}
 }
 @media print{.lv-compact-nav,.lv-goal,.pct-media{display:none!important}}
+
+#lesson .lv-front-study{border-color:var(--lv-edge,#bac9e1);background:#fff;padding:clamp(.65rem,2vw,1rem)}
+#lesson .lv-front-study>h2{font-size:clamp(1.23rem,3.1vw,1.7rem);margin:.1em 0 .3em}
+.lv-front-study>.kicker{font-size:.76rem;margin:0}
+.lv-front-study>.lv-context{border-color:var(--lv-edge,#cad7e9);padding:.2rem .55rem;margin:.26rem 0 .55rem}
+.lv-front-study>.lv-context>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:710}
+@media(max-width:640px){
+ .lv-front-study>.lv-intro{font-size:.91rem;margin:.25rem 0}
+ #lesson .lv-front-study .robot-work{gap:.39rem}
+ #lesson .lv-front-study #robotSvg{display:block;width:100%;height:auto;max-height:145px}
+ #lesson .lv-front-study .robot-work .svgframe{margin:.35rem 0;padding:.15rem}
+ #lesson .lv-front-study p.muted{font-size:.82rem}
+}
