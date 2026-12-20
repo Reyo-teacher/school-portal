@@ -55,3 +55,55 @@
  .lv-art,.lv-label,.lv-legacy-map,.lv-choices,.lv-topics,.lv-path,#lesson .lv-first{display:none!important}
  .lv-legacy .lv-legacy-title{display:block!important;border:0!important;padding:0!important;background:none!important;color:#111!important}
 }
+
+.lm-panel{background:#fff;border:1px solid var(--lv-edge,#cbd9e9);border-radius:1rem;margin:.65rem 0;padding:clamp(.65rem,2vw,1rem);overflow-wrap:anywhere}
+.lm-top,.lm-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:.5rem 1rem;align-items:center}
+.lm-panel h2{margin:.13em 0;color:var(--lv-ink,#21354d);font-size:clamp(1.18rem,3vw,1.7rem);line-height:1.12}
+.lm-panel p{margin:.28rem 0}
+.lm-panel select,.lm-panel input:not([type=checkbox]){display:block;width:100%;min-width:0;font:inherit}
+.lm-panel button{min-height:44px}
+.lm-picture{min-width:0}
+.lm-picture svg{display:block;width:100%;height:auto;max-height:192px;font-family:system-ui,sans-serif}
+.lm-guess{margin:0;min-width:0}
+.lm-guess [role=status]{min-height:1.3em;color:#582623}
+.lm-guess [data-ok=true]{color:#075c42}
+.lm-tools{display:flex;flex-wrap:wrap;gap:.36rem;align-items:center}
+.lm-reduce{display:flex;align-items:center;gap:.32rem;min-height:44px}
+.lm-reduce input{min-width:1rem;width:1rem;height:1rem}
+.lm-step{font-size:.92rem;color:var(--lv-ink,#21354d)}
+.board .lm-panel .lm-top,.board .lm-panel .lm-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:640px){.lm-top,.lm-grid,.board .lm-panel .lm-top,.board .lm-panel .lm-grid{grid-template-columns:minmax(0,1fr)}.lm-panel button{padding:.32rem .55rem}.lm-tools{font-size:.86rem}}
+@media print{.lm-panel{display:none!important}}
+
+.lm-video{background:#fff;border:1px solid var(--lv-edge,#d2def4);border-radius:.85rem;padding:.4rem .85rem;margin:.55rem 0;color:var(--lv-ink,#25354b)}.lm-video summary{cursor:pointer;min-height:44px;line-height:1.25;padding:.57rem 0;font-weight:750}.lm-video video{display:block;width:100%;height:auto;max-width:640px;border-radius:.65rem;background:#eaf3ff;margin:.4rem 0}.lm-video details summary{font-weight:650}.lm-video p{margin:.4rem 0}@media print{.lm-video{display:none!important}}
+
+body.lv-reading #main>.nav{display:none}
+#lesson .lv-compact-nav{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin:.4rem 0}
+.lv-compact-nav>button,.lv-compact-nav>a,.lv-menu>summary{min-height:42px}
+.lv-menu{display:block;position:relative;flex:1 0 auto;margin:0;padding:0;background:none;border:0}
+.lv-menu>summary{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;border:1px solid var(--lv-edge,#bed2ea);border-radius:.55rem;background:var(--lv-soft,#eff3fc);color:var(--lv-ink,#25334d);font-weight:750;padding:.35rem .7rem}
+.lv-menu>summary::after{content:'⌄'}
+.lv-menu[open]>summary::after{content:'⌃'}
+.lv-menu-items{display:flex;flex-wrap:wrap;gap:.4rem;padding:.55rem;border:1px solid var(--lv-edge,#bed2ea);border-radius:.6rem;background:#fff;margin-top:.35rem}
+.lv-menu[open]{flex-basis:100%}
+.lv-menu-items>[aria-label="Таймер этапа"]{flex-basis:100%;margin:0}
+.lv-goal{margin:.2rem 0;padding:0;border:0;background:transparent}
+.lv-goal summary{cursor:pointer;font-size:.83rem;color:var(--lv-strong,#4336a5)}
+.lv-action-link,.lv-action-link.button{display:inline-flex;align-items:center;min-height:44px;margin:.3rem 0;color:#fff;background:#704096;border-color:#704096;font-weight:820}
+.lv-action-link.button:hover{background:#572f78;color:#fff}
+.pct-media{margin-top:.25rem}
+.pct-media p{font-size:.83rem}
+@media(max-width:640px){
+ #lesson .hero[data-lv-grade] h1{font-size:clamp(1.25rem,5.55vw,1.9rem)}
+ #lesson .hero[data-lv-grade] .kicker{font-size:.69rem;letter-spacing:.035em}
+ #lesson .hero[data-lv-grade]{padding:.52rem .68rem}
+ #lesson .lv-goal{margin:.08rem 0}
+ #lesson .lv-first{min-height:40px;font-size:.86rem}
+ #lesson .lm-panel{margin:.42rem 0;padding:.58rem .65rem}
+ .lm-picture svg{max-height:134px}
+ .lm-guess button{margin-top:.15rem}
+ .lm-top{gap:.29rem}
+ .lv-compact-nav>button,.lv-compact-nav>a,.lv-menu>summary{padding:.35rem .45rem;font-size:.82rem;min-height:44px}
+ .lv-menu-items [aria-label="Таймер этапа"]{min-width:0}
+}
+@media print{.lv-compact-nav,.lv-goal,.pct-media{display:none!important}}
