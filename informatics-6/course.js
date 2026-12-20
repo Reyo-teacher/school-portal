@@ -141,7 +141,7 @@
  const originalHash=token.get('hash')||'';
  function clean(raw){
   const src=new URLSearchParams(raw),dst=new URLSearchParams();
-  const valid={subject:/^(math|inf|alg|geo)$/,grade:/^(5|6|7|8|9|10|11)$/,quarter:/^[1-4]$/,fav:/^1$/};
+  const valid={subject:/^(math|inf|alg|geo)$/,grade:/^(5|6|7|8|9|10|11)$/,quarter:/^[1-4]$/,fav:/^1$/,topic:/^[a-z][a-z0-9]{1,20}$/i};
   for(const [key,pattern] of Object.entries(valid)){
    const v=src.get(key); if(pattern.test(v??''))dst.set(key,v);
   }
@@ -175,3 +175,5 @@
   next.hash=params.toString();link.href=next.href;
  }
 })();
+
+;(()=>{if(typeof document==="undefined"||!/\/informatics-6\/(?:index\.html|lesson-\d{2}\.html)?$/.test(location.pathname))return;const s=document.createElement("script");s.src=new URL("../lesson-lab/visual.js?v=114",location.href).href;document.head.append(s)})();

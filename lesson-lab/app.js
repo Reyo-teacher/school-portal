@@ -33,6 +33,48 @@ const labMeta={
  alg7:['Алгебра',7,2,[]], geo7:['Геометрия',7,2,[]],
  alg11:['Алгебра',11,2,[]], geo11:['Геометрия',11,2,[]]
 };
+const topicLabels={
+ review5:['Вспоминаем и повторяем','↺'],natural5:['Натуральные числа','123'],divisible5:['Делимость','÷'],introFractions5:['Устройство дроби','½'],fractions5:['Действия с дробями','×'],word5:['Текстовые задачи','?'],decimal5:['Десятичные дроби','0,1'],sets5:['Множества','∪'],pct5:['Проценты','%'],geo5:['Углы и многоугольники','∠'],charts5:['Диаграммы','▥'],solids5:['Развёртки и фигуры','◇'],assessment5:['Материалы к проверочным и разбору','✓'],
+ it6:['Компьютерные системы','▤'],vector6:['Векторная графика','◈'],python6:['Python и алгоритмы','{ }'],present6:['Презентации и инфографика','▣'],
+ ratio6:['Отношения, пропорции и величины','∶'],number6:['Рациональные числа','±'],equation6:['Выражения и уравнения','x'],ineq6:['Неравенства и промежутки','<'],point6:['Координаты и геометрия','⊕'],data6:['Статистика и вероятность','▥'],
+ exp7:['Выражения и многочлены','x²'],identity7:['Формулы и разложение','±'],graph7:['Функции, графики и системы','↗'],data7:['Частоты и статистика','▥'],tri7:['Треугольники','△'],line7:['Прямые, отрезки и углы','∠'],circle7:['Окружности и построения','◯'],
+ real11:['Степени и иррациональные выражения','√'],complex11:['Комплексные числа','i'],log11:['Показательные функции и логарифмы','log'],calc11:['Производная и интеграл','∫'],prob11:['Вероятность и статистика','▥'],space11:['Прямые, плоскости и сечения','∠'],poly11:['Многогранники и объёмы','◇'],rotation11:['Тела вращения','◯'],
+ scale7:['Масштаб и измерения','↔'],measure7:['Приближения и погрешность','≈'],trig11:['Тригонометрия','∿'],
+ other5:['Другие темы математики 5','·'],other6:['Другие темы математики 6','·'],other7:['Другие темы 7 класса','·'],other11:['Другие темы 11 класса','·']
+};
+const oldTopics={"math5":{"1":"review5","2":"review5","3":"review5","4":"natural5","5":"natural5","6":"natural5","7":"natural5","8":"natural5","9":"natural5","10":"natural5","11":"natural5","12":"natural5","13":"natural5","14":"natural5","15":"divisible5","16":"divisible5","17":"divisible5","18":"divisible5","19":"divisible5","20":"divisible5","21":"divisible5","22":"divisible5","23":"divisible5","24":"divisible5","25":"divisible5","26":"divisible5","27":"divisible5","28":"divisible5","29":"introFractions5","30":"introFractions5","31":"introFractions5","32":"introFractions5","33":"introFractions5","34":"introFractions5","35":"introFractions5","36":"introFractions5","37":"introFractions5","38":"assessment5","39":"introFractions5","40":"fractions5","41":"fractions5","42":"fractions5","43":"fractions5","44":"fractions5","45":"fractions5","46":"fractions5","47":"fractions5","48":"fractions5","49":"fractions5","50":"fractions5","51":"fractions5","52":"fractions5","53":"fractions5","54":"fractions5","55":"fractions5","56":"fractions5","57":"fractions5","58":"fractions5","59":"fractions5","60":"fractions5","61":"fractions5","62":"fractions5","63":"fractions5","64":"fractions5","65":"fractions5","66":"fractions5","67":"fractions5","68":"fractions5","69":"fractions5","70":"fractions5","71":"fractions5","72":"fractions5","73":"fractions5","74":"fractions5","75":"fractions5","76":"assessment5","77":"assessment5","78":"fractions5","79":"fractions5","80":"word5","81":"word5","82":"word5","83":"word5","84":"word5","85":"word5","86":"word5","87":"decimal5","88":"decimal5","89":"decimal5","90":"decimal5","91":"decimal5","92":"decimal5","93":"decimal5","94":"decimal5","95":"decimal5","96":"decimal5","97":"decimal5","98":"decimal5","99":"decimal5","100":"decimal5","101":"decimal5","102":"decimal5","103":"decimal5","104":"decimal5","105":"decimal5","106":"decimal5","107":"decimal5","108":"decimal5","109":"decimal5","110":"decimal5","111":"decimal5","112":"decimal5","113":"decimal5","114":"decimal5","115":"decimal5","116":"sets5","117":"sets5","118":"sets5","119":"sets5","120":"sets5","121":"sets5","122":"sets5","123":"sets5","124":"sets5","125":"sets5","126":"assessment5","127":"assessment5","128":"decimal5","129":"decimal5","130":"pct5","131":"pct5","132":"pct5","133":"pct5","134":"pct5","135":"pct5","136":"pct5","137":"pct5","138":"pct5","139":"pct5","140":"pct5","141":"pct5","142":"pct5","143":"geo5","144":"geo5","145":"geo5","146":"geo5","147":"geo5","148":"charts5","149":"charts5","150":"charts5","151":"charts5","152":"charts5","153":"charts5","154":"charts5","155":"charts5","156":"charts5","157":"solids5","158":"solids5","159":"solids5","160":"solids5","161":"solids5","162":"solids5","163":"charts5","164":"charts5","165":"assessment5","166":"assessment5","167":"review5","168":"review5","169":"review5","170":"review5"},"inf6":{"1":"it6","2":"it6","3":"it6","4":"it6","5":"it6","6":"it6","7":"it6","8":"it6","9":"vector6","10":"vector6","11":"vector6","12":"vector6","13":"vector6","14":"vector6","15":"vector6","16":"vector6","17":"python6","18":"python6","19":"python6","20":"python6","21":"python6","22":"python6","23":"python6","24":"python6","25":"python6","26":"python6","27":"present6","28":"present6","29":"present6","30":"present6","31":"present6","32":"present6","33":"present6"}};
+const editorialTopics={
+ scale7:'scale7',parallel7:'line7',mentalForm7:'identity7',budgetIneq7:'exp7',
+ fixRadical11:'real11',mixedOperations66:'fractions5',coordinatePoint70:'point6',
+ wireBody72:'point6',vectorStep72:'point6',cubeVector73:'point6',statsValues78:'data6',
+ averageSpeed78:'ratio6',enumeration78:'data6',circCompass81:'geo5',circleSector81:'geo5',
+ chartRead82:'charts5',cutFold83:'solids5',realGraphs84:'point6',locus85:'circle7',
+ solveSystem86:'equation6',combineSolids88:'poly11',harmonic89:'calc11',trigSlope91:'trig11',
+ boundArea91:'calc11',sphereShell98:'point6',powerScale102:'scale7',sciNumbers103:'measure7',
+ errorCalc103:'measure7',intParts108:'calc11',infoChart6:'present6',infoAnim6:'vector6'
+};
+const rules={
+ math5:[
+  ['sets5',/множеств|эйлер|венн|подмнож/],['pct5',/процент|скидк|из сотни/],['decimal5',/десятич|округл|запят|разряд|сотых/],['solids5',/разв[её]ртк|пространств|куб|параллелепипед/],['charts5',/диаграмм/],['geo5',/угол|углы|многоугольник|периметр|площадь/],['divisible5',/делимост|н[оо]д|нок|простые и состав|делител.*кратн/],['word5',/совместная работа|обратные задач|запас воды|текстов.*задач/],['fractions5',/(?:действ|слож|вычит|умнож|делен|размен|смешан).*дроб|дроб.*(?:действ|слож|вычит|умнож|делен)|взаимно обрат|дробь от числа|занимаем единицу/],['introFractions5',/дроб|координатный луч/],['natural5',/натуральн|нуль|числовое выражение/],['review5',/повторен|мониторинг/]
+ ],
+ inf6:[['vector6',/вектор|слои|группиров|эмблем|контур|анимаци|трансформац|растров/],['python6',/python|оператор|интерпретатор|строк[аиу]|код|алгоритм|цикл|перемен|программ|ввод|вывод|тестирован/],['present6',/слайд|диаграмм|инфографик|презентац|проект/],['it6',/.+/]],
+ math6:[['ineq6',/неравенств|промежут/],['ratio6',/отношен|пропорц|масштаб|процент|величин|прямо.*обрат/],['point6',/координатн.*плоск|симметри|параллел|перпендикуляр|прямых|отрезк/],['data6',/данн|медиан|размах|частот|диаграмм|вероятност/],['equation6',/уравнен|выражен|формул|подобн|скоб|равенств|смета/],['number6',/рациональ|прямой|модул|чисел|числа|дроб|числов/]],
+ alg7:[['data7',/частот|выборк|статист|наблюден|данн|медиан/],['graph7',/функц|график|систем|зависимост|обратная|модел.*задач/],['identity7',/тождеств|разлож|формул|квадрат.*(?:сумм|разност)|куб.*(?:сумм|разност)|быстрый счёт/],['exp7',/выражен|одночлен|многочлен|степен|дроб|уравнен/]],
+ geo7:[['tri7',/треугольн|катет|гипотен|медиан|биссектрис|внешний угол|высот|стержня/],['circle7',/окружн|касательн|геометрические построен/],['line7',/прям|секущ|отрез|наклон|смежн|вертикальн|угол|углы|масштаб/]],
+ alg11:[['complex11',/комплекс|сопряж|корн.*кратн|дискриминант|степен.*\bi\b|основная теорем/],['prob11',/вероят|выборк|данн|частот|случайн|статист|размещен|сочетани/],['calc11',/производн|интеграл|первообраз|дифференц/],['log11',/логариф|показательн|aˣ|экспонент/],['real11',/иррац|рациональн|степен|корн|радикал|област.*определ/]],
+ geo11:[['rotation11',/цилиндр|конус|сфер|\bшар|тел.*вращен/],['poly11',/пирамид|призм|многогран|объ[её]м|разв[её]ртк|параллелепипед/],['space11',/прям|плоскост|сечен|вектор|угл|нормал|расстоян|прямоугольн.*координат/]]
+};
+function assignTopics(records){
+ for(const x of records){
+  const family=x.sid+x.g;
+  const key=x.offline?null:oldTopics[family]?.[x.n];
+  const hay=norm([x.t,...x.schoolTitles||[]].join(' '));
+  x.topic=key||editorialTopics[x.lab]||(rules[family]||[]).find(([,r])=>r.test(hay))?.[0]||'other'+x.g;
+ }
+ const byId=new Map(records.map(x=>[x.id,x]));
+ for(const x of records)if(x.pair&&byId.has(x.pair))x.topic=byId.get(x.pair).topic;
+}
+
 const subjectIds={'Математика':'math','Информатика':'inf','Алгебра':'alg','Геометрия':'geo'};
 function phraseText(s){return norm(s).replace(/[^а-яa-z0-9]+/g,' ').trim()}
 const isMath=s=>s==='math'||s==='alg'||s==='geo';
@@ -47,6 +89,7 @@ function searchIndex(rows,lessons){
   const d=lessons[k],pair=d.legacy?originals.find(r=>r.u===d.legacy):null;
   return {id:'lab-'+k,s,sid:subjectIds[s],g,q,t:d.title,o:d.goal,schoolTitles:d.schoolTitles||[],aliases:d.aliases||[],nums:pair?[pair.n]:refs,ktpNums:(d.ktpNumbers||[]).filter(n=>Number.isSafeInteger(n)&&n>0),refs,n:pair?.n,offline:true,lab:k,pair:pair?.id};
  });
+ assignTopics([...labs,...originals]);
  return {all:[...labs,...originals],byId:new Map([...labs,...originals].map(r=>[r.id,r]))};
 }
 function lessonTokens(s){return norm(s).match(/[а-яa-z]+|\d+(?:\.\d+)*/giu)||[]}
@@ -66,13 +109,13 @@ function lessonLexicon(r){
  x={tokens:lessonTokens(raw),words:new Set(lessonTokens(raw).map(lessonStem)),titles:lessonTokens(title),titleStems:new Set(lessonTokens(title).map(lessonStem)),slopes:/(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/u.test(norm(title))};
  searchLexicon.set(r,x);return x;
 }
-function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new Set()}={}){
+function findLessons(all,{input='',sub='',gr='',qu='',topic='',only=false,favorites=new Set()}={}){
  input=norm(input).replace(/[\u2010-\u2015\u2212]/gu,'-').trim();
  const typedGrade=input.match(/(?:^|\s)(\d{1,2})\s*(?:-й\s*)?класс(?:а|е)?(?=\s|$)/);
  const typedQuarter=input.match(/(?:^|\s)([1-4])\s*(?:-я\s*)?четверт[ьи](?=\s|$)/);
  for(const m of [typedGrade,typedQuarter])if(m)input=input.replace(m[0],' ');
  const words=lessonTokens(input), onlyNumbers=words.filter(w=>/^\d/u.test(w));
- const scope=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q));
+ const scope=all.filter(r=>(!topic||r.topic===topic)&&(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q));
  const eligible=new Map(scope.map(r=>[r.id,r])),partners=new Map();
  // Only the explicit, confirmed legacy URL links the title sets in both directions.
  for(const r of scope)if(r.pair&&eligible.has(r.pair)){
@@ -176,8 +219,52 @@ if(typeof document!=='undefined'){
    if(id==='today')p.innerHTML+=' <button type="button" id="clearToday">Убрать выбор</button>';
   }
  }
- function filtered(){return findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,only,favorites});}
+ const activeTopic=()=>Object.hasOwn(topicLabels,liveSearch.get('topic'))?liveSearch.get('topic'):'';
+ function filtered(){return findLessons(all,{input:$('query').value,sub:$('subject').value,gr:$('grade').value,qu:$('quarter').value,topic:activeTopic(),only,favorites});}
+ function stampCatalog(){
+  const g=$('grade').value,sub=$('subject').value,q=$('quarter').value,topic=activeTopic();
+  const v=globalThis.LessonVisual;
+  const theme=v.scene(g,sub),marker=g&&['5','6','7','11'].includes(g)?g:'0';
+  $('find').dataset.lvGrade=marker;
+  $('lvKicker').textContent=theme.tag;
+  $('findTitle').textContent=g&&marker!=='0'?theme.name:'Поиск по урокам';
+  $('lvDesc').textContent=theme.desc;$('lvArt').innerHTML=v.art(marker,sub);
+  const scope=all.filter(x=>(!sub||sub===x.sid||(sub==='math'&&isMath(x.sid)))&&(!q||q===String(x.q)));
+  const gradeOptions=[...new Set(scope.map(x=>x.g))].sort((a,b)=>a-b);
+  $('lvGrades').innerHTML=gradeOptions.map(n=>'<button type="button" data-lv-class="'+n+'" aria-pressed="'+(String(n)===g)+'">'+n+' класс</button>').join('');
+  const groupBy={};
+  if(g)for(const x of scope){if(String(x.g)!==g)continue;const a=groupBy[x.topic]||=( [0,0] );a[x.offline?1:0]++}
+  const classes=$('lvTopics');classes.hidden=!g||!Object.keys(groupBy).length;
+  $('lvTopicTitle').textContent='Разделы класса · '+Object.keys(groupBy).length;
+  $('lvTopicGrid').innerHTML=Object.entries(topicLabels).filter(([k])=>groupBy[k]).map(([k,[title,icon]])=>{
+   const [old,local]=groupBy[k];
+   return '<button type="button" data-lv-topic="'+k+'" aria-pressed="'+(topic===k)+'"><span class="lv-topicicon" aria-hidden="true">'+safe(icon)+'</span><span class="lv-topicname">'+safe(title)+'<small class="lv-count">'+(old?'Каталог '+old:'')+(old&&local?' · ':'')+(local?'Без сети '+local:'')+'</small></span></button>';
+  }).join('');
+  $('lvTopicReset').hidden=!topic;
+  const subname=$('subject').selectedOptions[0]?.textContent||'';
+  $('lvPath').textContent=[sub?subname:'Все предметы',g?g+' класс':'Все классы',topic?topicLabels[topic][0]:null,q?q+' четверть':null].filter(Boolean).join(' → ');
+  classes.open=!(topic||$('query').value.trim());
+  if(topic)$('lvTopicTitle').textContent='Раздел: '+topicLabels[topic][0]+' · сменить';
+ }
+ function pickTopic(key){
+  if(key&&(!Object.hasOwn(topicLabels,key)||!$('grade').value))return;
+  if(key)liveSearch.set('topic',key);else liveSearch.delete('topic');
+  refreshSearch();
+ }
+ function decorateLesson(k){
+  const record=byId.get('lab-'+k),ill=globalThis.LessonVisual;
+  if(!record||!ill)return;
+  const hero=lesson.querySelector('header.hero'),g=String(record.g),desc=hero.querySelector('.kicker');
+  lesson.dataset.lvGrade=g;hero.dataset.lvGrade=g;
+  const copy=document.createElement('div');copy.className='lv-hero-copy';
+  if(desc&&topicLabels[record.topic])desc.textContent=record.g+' класс · '+topicLabels[record.topic][0];
+  while(hero.firstChild)copy.append(hero.firstChild);
+  hero.append(copy);hero.insertAdjacentHTML('beforeend',ill.art(g,record.sid));
+  const button=document.createElement('button');button.className='lv-first primary';button.type='button';button.textContent='К исследованию →';
+  button.onclick=()=>showStep(1);copy.append(button);
+ }
  function renderSearch(){
+  stampCatalog();
   const {legacy,offline,groups}=filtered(), previous=$('quickPick').value;
   const exactLabIds=new Set(groups.flat().filter(r=>r.offline).map(r=>r.id));
   $('quickPick').innerHTML='<option value="">Выберите урок</option>'+groups.flat().filter(r=>r.offline).map(r=>'<option value="'+r.lab+'">'+safe(lessons[r.lab].label+' · '+r.t)+'</option>').join('');
@@ -205,10 +292,13 @@ if(typeof document!=='undefined'){
   document.querySelectorAll('#catalog a[data-open]').forEach(a=>a.href=lessonURL(a.dataset.open,a.dataset.openStage));
  }
  function refreshSearch(){limit=20;savePrefs();report($('searchNotice'),'');renderSearch();recents()}
- ['query','subject','grade','quarter'].forEach(id=>$(id).addEventListener(id==='query'?'input':'change',refreshSearch));
+ ['query','subject','grade','quarter'].forEach(id=>$(id).addEventListener(id==='query'?'input':'change',()=>{if(id==='subject'||id==='grade')liveSearch.delete('topic');refreshSearch()}));
+ $('lvTopicReset').onclick=()=>{pickTopic('');$('lvTopicTitle').focus()};
+ $('lvGrades').onclick=e=>{const b=e.target.closest('[data-lv-class]');if(!b)return;$('grade').value=b.dataset.lvClass;liveSearch.delete('topic');refreshSearch();$('lvGrades').querySelector('[aria-pressed=true]')?.focus();};
+ $('lvTopicGrid').onclick=e=>{const b=e.target.closest('[data-lv-topic]');if(!b)return;pickTopic(activeTopic()===b.dataset.lvTopic?'':b.dataset.lvTopic);$('lvTopicTitle').focus();};
  $('more').onclick=()=>{limit+=20;renderSearch()};
  $('onlyfav').onclick=()=>{only=!only;$('onlyfav').setAttribute('aria-pressed',only);refreshSearch()};
- $('clearFilters').onclick=()=>{['query','subject','grade','quarter'].forEach(id=>$(id).value='');$('onlyfav').setAttribute('aria-pressed','false');only=false;refreshSearch();$('query').focus()};
+ $('clearFilters').onclick=()=>{liveSearch.delete('topic');['query','subject','grade','quarter'].forEach(id=>$(id).value='');$('onlyfav').setAttribute('aria-pressed','false');only=false;refreshSearch();$('query').focus()};
  function sensor(el){const m=Math.floor(seconds/60),s=seconds%60;el.textContent=m+':'+String(s).padStart(2,'0')}
  function stopTimer(){clearInterval(interval);interval=0}
  function pauseTimer(){seconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));stopTimer();sensor($('clock'))}
@@ -353,7 +443,7 @@ if(typeof document!=='undefined'){
   $('practiceTool').hidden=true;
   current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;
   if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
-  if(Object.hasOwn(series,k)){displaySeries(k,d);return}
+  if(Object.hasOwn(series,k)){displaySeries(k,d);decorateLesson(k);return}
   const math=k==='math';
   document.title=d.title+' · Школьный портал';put('last',{t:d.title,lab:k});
   const chunks=[
@@ -377,6 +467,7 @@ if(typeof document!=='undefined'){
    catch(e){report(s,e.message,false)}
   }));
   (math?initFraction:initRobot)();mountStageSharing();initTimer();showStep(0,false);
+  decorateLesson(k);
  }
  function displaySeries(k,d){
   document.title=d.title+' · Школьный портал';put('last',{t:d.title,lab:k});
