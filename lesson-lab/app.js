@@ -480,7 +480,7 @@ if(typeof document!=='undefined'){
   $('resetTimer').onclick=resetTimer;
  }
  function boardView(on){
-  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';sphereLayout?.();if(board&&step===1&&sphereLayout)window.scrollTo(0,0);
+  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';sphereLayout?.();if(board)window.scrollTo(0,0);
  }
  function wireCheck(form,check){
   form.onsubmit=e=>e.preventDefault();
@@ -704,7 +704,11 @@ if(typeof document!=='undefined'){
   if(a.dataset.fav){const id=a.dataset.fav;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const persisted=put('favorites',[...favorites]);renderSearch();recents();(document.querySelector('[data-fav="'+id+'"]')||$('onlyfav')).focus();if(!persisted)report($('searchNotice'),'Избранное доступно до закрытия страницы.')}
  });
  document.addEventListener('keydown',e=>{
-  if(current&&board&&e.key==='Escape'){boardView(false);$('board').focus();return}
+  if(current&&board&&e.key==='Escape'){
+   const goal=e.target.closest('.lv-goal[open]');
+   if(goal){goal.open=false;goal.querySelector('summary').focus();return}
+   boardView(false);$('board').focus();return
+  }
   if(!current||!board||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,summary,a'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showStep(step+(e.key==='ArrowRight'?1:-1))}
  });

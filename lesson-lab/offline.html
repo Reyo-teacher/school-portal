@@ -162,7 +162,7 @@ body.lv-reading #main>.nav{display:none}
  .board #lesson[data-sphere-board] .hero[data-lv-grade]{
   display:block; padding:.56rem .95rem; margin:0 0 .35rem; min-height:0;
  }
- .board #lesson[data-sphere-board] .hero .lv-art,.board #lesson[data-sphere-board] .hero .lv-goal,
+ .board #lesson[data-sphere-board] .hero .lv-art,
  .board #lesson[data-sphere-board] #stage1>.kicker {display:none}
  .board #lesson[data-sphere-board] .hero h1{font-size:clamp(22px,2.55vw,35px);margin:.08em 0 .12em;line-height:1.08}
  .board #lesson[data-sphere-board] .steps{margin:.25rem 0;padding:.35rem .7rem}
@@ -185,6 +185,43 @@ body.lv-reading #main>.nav{display:none}
  .board #lesson[data-sphere-board] #seriesModel #modelControls .frac-form{grid-template-columns:minmax(0,1fr)}
  .board #lesson[data-sphere-board] #seriesModel .svgframe{grid-column:2;grid-row:1 / span 2}
  .board #lesson[data-sphere-board] #seriesModel #modelOut{grid-column:1;grid-row:2;align-self:start}
+}
+
+/* The same board masthead serves both the original and the newer lessons. */
+@media screen {
+ .board #lesson .hero[data-lv-grade]{
+  display:block; padding:.48rem clamp(.62rem,2vw,1rem); margin:0 0 .35rem; min-height:0;
+ }
+ .board #lesson .hero[data-lv-grade]>.lv-art,.board #lesson .hero[data-lv-grade] .lv-first{display:none}
+ .board #lesson .hero .lv-hero-copy{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8rem;align-items:center}
+ .board #lesson .hero .kicker{grid-column:1;grid-row:1;font-size:clamp(.67rem,1.15vw,.84rem);margin:0;line-height:1.15}
+ .board #lesson .hero h1{grid-column:1;grid-row:2;font-size:clamp(20px,2.5vw,35px);margin:.12em 0 .1em;line-height:1.1;overflow-wrap:anywhere}
+ .board #lesson .hero .lv-goal{display:block;grid-column:2;grid-row:1 / span 2;margin:0}
+ .board #lesson .hero .lv-goal summary{display:block;min-height:44px;display:flex;align-items:center;padding:.25rem .6rem;background:#fff;border:1px solid var(--lv-edge,#adbfd6);border-radius:.6rem;font-weight:750}
+ .board #lesson .hero .lv-goal summary::after{content:'⌄';margin-left:.38rem}
+ .board #lesson .hero .lv-goal[open] summary::after{content:'⌃'}
+ .board #lesson .hero .lv-goal p{position:absolute;inset-inline-end:0;top:100%;max-width:min(100%,42rem);z-index:3;margin:.15rem 0 0;padding:.65rem .85rem;line-height:1.38;font-size:clamp(16px,1.55vw,22px);color:#152f45;background:white;border:2px solid var(--lv-edge,#adbfd6);border-radius:.7rem;box-shadow:0 4px 12px #152f4533}
+ .board #lesson .lm-panel{margin:.4rem 0;padding:.55rem .8rem}
+ .board #lesson .lm-panel .lm-top{gap:.4rem .85rem}
+ .board #lesson .lm-panel .lm-top p{font-size:.88em;line-height:1.3}
+ .board #lesson .lm-picture svg{max-height:300px}
+ .board #lesson .lv-front-study>.kicker{display:none}
+ .board #lesson .lv-front-study>.svgframe svg{max-height:340px}
+}
+@media screen and (min-width:850px){
+ .board #lesson .lm-panel .lm-grid{grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1rem}
+ .board #lesson .steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+ .board #lesson .steps #stepChoice{max-width:28ch}
+}
+@media screen and (max-width:640px){
+ .board #lesson .hero .lv-hero-copy{gap:0 .32rem}
+ .board #lesson .hero .lv-goal summary{font-size:.75rem;line-height:1.12;padding:.22rem .34rem;max-width:6.4rem}
+ .board #lesson .lm-picture svg{max-height:180px}
+}
+@media screen and (max-width:640px){
+ .board #lesson .hero[data-lv-grade] .lv-hero-copy h1{grid-column:1/-1;font-size:clamp(20px,5.55vw,25px);line-height:1.08}
+ .board #lesson .hero[data-lv-grade] .lv-goal{grid-row:1}
+ .board #lesson .hero .lv-goal summary{max-width:none;gap:.1rem;padding:.16rem .32rem;line-height:1.05}
 }
 </style>
 <style id="catalog-media-style">
@@ -7007,15 +7044,29 @@ const versions={
   hint:(o,s)=>rational(s)===o[1]+o[2]?'Ты прибавил b. При вычитании прибавляют число с противоположным знаком.':'Сначала встань в a. Второй шаг равен −b: положительный направо, отрицательный налево.',
   labels:['Отмечаем ноль','Идём в a','Делаем противоположный шаг −b'],
   draw:(o,p)=>{
-   const x=n=>220+39*n,u=o[1]*Math.min(1,p),v=u-o[2]*Math.max(0,p-1);
-   let s='<path d="M30 76H410l-9 -6m9 6 -9 6" stroke="#3b5e87" fill="none" stroke-width="2"/>';
-   for(let n=-4;n<=4;n++)s+=`<path d="M${x(n)} 72v8" stroke="#3b5e87"/>`+t(x(n),101,f(n),{size:15});
-   if(p>0)s+=`<path d="M220 54H${x(u)}" stroke="#7753b3" stroke-width="5"/>`;
-   if(p>1)s+=`<path d="M${x(u)} 116H${x(v)}" stroke="#168770" stroke-width="5"/>`;
-   s+=`<circle cx="${x(v)}" cy="76" r="7" fill="#f5ad49" stroke="#794b28"/>`;
-   if(p>=2)s+=t(220,144,f(o[1])+' + ('+f(-o[2])+') = '+f(o[1]-o[2]),{size:19});
-   return svg('Числовая ось: сначала шаг к a, затем шаг на −b',s);
-  },report:(o,p)=>p===2?'Робот в точке '+f(o[1]-o[2])+'.':p?'Старт второго шага: '+f(o[1])+'.':'Первый шаг начинается от нуля.'
+   const x=n=>220+44*n,u=o[1]*Math.min(1,p),v=u-o[2]*Math.max(0,p-1),Y=104;
+   let s='<defs><pattern id="axis-step-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(35)"><rect width="6" height="6" fill="#e5d9f7"/><path d="M0 0V6" stroke="#53328d" stroke-width="3"/></pattern></defs>';
+   const arrow=(a,b,y,fill,stroke)=>{
+    const A=x(a),B=x(b),d=Math.sign(B-A),w=Math.abs(B-A);if(w<2)return '';
+    const head=Math.min(16,w*.55),h=Math.min(9,w*.32);
+    return `<path class="axis-travel-arrow" d="M${A} ${y-4}H${B-d*head}V${y-h}L${B} ${y} ${B-d*head} ${y+h}V${y+4}H${A}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>`;
+   };
+   if(p>0)s+=arrow(0,u,18,'url(#axis-step-hatch)','#53328d');
+   if(p>1)s+=arrow(u,v,41,'#16866e','#104d43');
+   s+=`<path d="M24 ${Y}H418" stroke="#244967" fill="none" stroke-width="3"/><path d="M418 96l12 8 -12 8Z" fill="#244967"/>`;
+   for(let n=-4;n<=4;n++)s+=`<path d="M${x(n)} 96v17" stroke="#244967" stroke-width="2.4"/>`+t(x(n),141,f(n),{size:23});
+   s+=`<g class="axis-robot" aria-hidden="true" transform="translate(${x(v)} 70)">
+    <path d="M0 24v8" stroke="#73421c" stroke-width="3"/>
+    <path d="M0 25l-7 9 7 8 7-8Z" fill="#ffbf47" stroke="#73421c" stroke-width="2"/>
+    <path d="M0 -16v-6m-17 8-6 5v7m40-12 6 5v7" fill="none" stroke="#183b5b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-24" r="3.5" fill="#ffbd47" stroke="#183b5b" stroke-width="2"/>
+    <rect x="-19" y="-15" width="38" height="25" rx="7" fill="#f8c568" stroke="#183b5b" stroke-width="2.5"/>
+    <rect x="-12" y="9" width="24" height="12" rx="4" fill="#62cbd4" stroke="#183b5b" stroke-width="2"/>
+    <circle cx="-7" cy="-5" r="3.1" fill="#183b5b"/><circle cx="7" cy="-5" r="3.1" fill="#183b5b"/>
+    <path d="M-5 2q5 4 10 0M-7 21v3h-5m19-3v3h5" fill="none" stroke="#183b5b" stroke-width="2.2" stroke-linecap="round"/>
+   </g>`;
+   return svg('Робот у ромба на числовой оси. Штрихованная стрелка: шаг к a; сплошная: шаг на −b.',s);
+  },report:(o,p)=>p===2?'Робот в точке '+f(o[1]-o[2])+': '+f(o[1])+' + ('+f(-o[2])+') = '+f(o[1]-o[2])+'.':p?'Штрихованная стрелка ведёт к '+f(o[1])+'. Дальше идём на −b.':'Ромб отмечает положение робота. Первый шаг начинается в нуле.'
  },
  flowScheme6:{
   heading:'Выбери ветку в схеме выдачи книги',lead:'Условие в ромбе: есть хотя бы один экземпляр? Проверяй условие до выполнения действия.',
@@ -8206,7 +8257,7 @@ if(typeof document!=='undefined'){
   $('resetTimer').onclick=resetTimer;
  }
  function boardView(on){
-  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';sphereLayout?.();if(board&&step===1&&sphereLayout)window.scrollTo(0,0);
+  board=on;document.body.classList.toggle('board',board);$('board').setAttribute('aria-pressed',board);$('board').textContent=board?'Выйти с доски':'На доску';sphereLayout?.();if(board)window.scrollTo(0,0);
  }
  function wireCheck(form,check){
   form.onsubmit=e=>e.preventDefault();
@@ -8430,7 +8481,11 @@ if(typeof document!=='undefined'){
   if(a.dataset.fav){const id=a.dataset.fav;if(favorites.has(id))favorites.delete(id);else favorites.add(id);const persisted=put('favorites',[...favorites]);renderSearch();recents();(document.querySelector('[data-fav="'+id+'"]')||$('onlyfav')).focus();if(!persisted)report($('searchNotice'),'Избранное доступно до закрытия страницы.')}
  });
  document.addEventListener('keydown',e=>{
-  if(current&&board&&e.key==='Escape'){boardView(false);$('board').focus();return}
+  if(current&&board&&e.key==='Escape'){
+   const goal=e.target.closest('.lv-goal[open]');
+   if(goal){goal.open=false;goal.querySelector('summary').focus();return}
+   boardView(false);$('board').focus();return
+  }
   if(!current||!board||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,summary,a'))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();showStep(step+(e.key==='ArrowRight'?1:-1))}
  });

@@ -244,15 +244,29 @@ const versions={
   hint:(o,s)=>rational(s)===o[1]+o[2]?'Ты прибавил b. При вычитании прибавляют число с противоположным знаком.':'Сначала встань в a. Второй шаг равен −b: положительный направо, отрицательный налево.',
   labels:['Отмечаем ноль','Идём в a','Делаем противоположный шаг −b'],
   draw:(o,p)=>{
-   const x=n=>220+39*n,u=o[1]*Math.min(1,p),v=u-o[2]*Math.max(0,p-1);
-   let s='<path d="M30 76H410l-9 -6m9 6 -9 6" stroke="#3b5e87" fill="none" stroke-width="2"/>';
-   for(let n=-4;n<=4;n++)s+=`<path d="M${x(n)} 72v8" stroke="#3b5e87"/>`+t(x(n),101,f(n),{size:15});
-   if(p>0)s+=`<path d="M220 54H${x(u)}" stroke="#7753b3" stroke-width="5"/>`;
-   if(p>1)s+=`<path d="M${x(u)} 116H${x(v)}" stroke="#168770" stroke-width="5"/>`;
-   s+=`<circle cx="${x(v)}" cy="76" r="7" fill="#f5ad49" stroke="#794b28"/>`;
-   if(p>=2)s+=t(220,144,f(o[1])+' + ('+f(-o[2])+') = '+f(o[1]-o[2]),{size:19});
-   return svg('Числовая ось: сначала шаг к a, затем шаг на −b',s);
-  },report:(o,p)=>p===2?'Робот в точке '+f(o[1]-o[2])+'.':p?'Старт второго шага: '+f(o[1])+'.':'Первый шаг начинается от нуля.'
+   const x=n=>220+44*n,u=o[1]*Math.min(1,p),v=u-o[2]*Math.max(0,p-1),Y=104;
+   let s='<defs><pattern id="axis-step-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(35)"><rect width="6" height="6" fill="#e5d9f7"/><path d="M0 0V6" stroke="#53328d" stroke-width="3"/></pattern></defs>';
+   const arrow=(a,b,y,fill,stroke)=>{
+    const A=x(a),B=x(b),d=Math.sign(B-A),w=Math.abs(B-A);if(w<2)return '';
+    const head=Math.min(16,w*.55),h=Math.min(9,w*.32);
+    return `<path class="axis-travel-arrow" d="M${A} ${y-4}H${B-d*head}V${y-h}L${B} ${y} ${B-d*head} ${y+h}V${y+4}H${A}Z" fill="${fill}" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>`;
+   };
+   if(p>0)s+=arrow(0,u,18,'url(#axis-step-hatch)','#53328d');
+   if(p>1)s+=arrow(u,v,41,'#16866e','#104d43');
+   s+=`<path d="M24 ${Y}H418" stroke="#244967" fill="none" stroke-width="3"/><path d="M418 96l12 8 -12 8Z" fill="#244967"/>`;
+   for(let n=-4;n<=4;n++)s+=`<path d="M${x(n)} 96v17" stroke="#244967" stroke-width="2.4"/>`+t(x(n),141,f(n),{size:23});
+   s+=`<g class="axis-robot" aria-hidden="true" transform="translate(${x(v)} 70)">
+    <path d="M0 24v8" stroke="#73421c" stroke-width="3"/>
+    <path d="M0 25l-7 9 7 8 7-8Z" fill="#ffbf47" stroke="#73421c" stroke-width="2"/>
+    <path d="M0 -16v-6m-17 8-6 5v7m40-12 6 5v7" fill="none" stroke="#183b5b" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="0" cy="-24" r="3.5" fill="#ffbd47" stroke="#183b5b" stroke-width="2"/>
+    <rect x="-19" y="-15" width="38" height="25" rx="7" fill="#f8c568" stroke="#183b5b" stroke-width="2.5"/>
+    <rect x="-12" y="9" width="24" height="12" rx="4" fill="#62cbd4" stroke="#183b5b" stroke-width="2"/>
+    <circle cx="-7" cy="-5" r="3.1" fill="#183b5b"/><circle cx="7" cy="-5" r="3.1" fill="#183b5b"/>
+    <path d="M-5 2q5 4 10 0M-7 21v3h-5m19-3v3h5" fill="none" stroke="#183b5b" stroke-width="2.2" stroke-linecap="round"/>
+   </g>`;
+   return svg('Робот у ромба на числовой оси. Штрихованная стрелка: шаг к a; сплошная: шаг на −b.',s);
+  },report:(o,p)=>p===2?'Робот в точке '+f(o[1]-o[2])+': '+f(o[1])+' + ('+f(-o[2])+') = '+f(o[1]-o[2])+'.':p?'Штрихованная стрелка ведёт к '+f(o[1])+'. Дальше идём на −b.':'Ромб отмечает положение робота. Первый шаг начинается в нуле.'
  },
  flowScheme6:{
   heading:'Выбери ветку в схеме выдачи книги',lead:'Условие в ромбе: есть хотя бы один экземпляр? Проверяй условие до выполнения действия.',

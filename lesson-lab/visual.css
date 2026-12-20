@@ -126,7 +126,7 @@ body.lv-reading #main>.nav{display:none}
  .board #lesson[data-sphere-board] .hero[data-lv-grade]{
   display:block; padding:.56rem .95rem; margin:0 0 .35rem; min-height:0;
  }
- .board #lesson[data-sphere-board] .hero .lv-art,.board #lesson[data-sphere-board] .hero .lv-goal,
+ .board #lesson[data-sphere-board] .hero .lv-art,
  .board #lesson[data-sphere-board] #stage1>.kicker {display:none}
  .board #lesson[data-sphere-board] .hero h1{font-size:clamp(22px,2.55vw,35px);margin:.08em 0 .12em;line-height:1.08}
  .board #lesson[data-sphere-board] .steps{margin:.25rem 0;padding:.35rem .7rem}
@@ -149,4 +149,41 @@ body.lv-reading #main>.nav{display:none}
  .board #lesson[data-sphere-board] #seriesModel #modelControls .frac-form{grid-template-columns:minmax(0,1fr)}
  .board #lesson[data-sphere-board] #seriesModel .svgframe{grid-column:2;grid-row:1 / span 2}
  .board #lesson[data-sphere-board] #seriesModel #modelOut{grid-column:1;grid-row:2;align-self:start}
+}
+
+/* The same board masthead serves both the original and the newer lessons. */
+@media screen {
+ .board #lesson .hero[data-lv-grade]{
+  display:block; padding:.48rem clamp(.62rem,2vw,1rem); margin:0 0 .35rem; min-height:0;
+ }
+ .board #lesson .hero[data-lv-grade]>.lv-art,.board #lesson .hero[data-lv-grade] .lv-first{display:none}
+ .board #lesson .hero .lv-hero-copy{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .8rem;align-items:center}
+ .board #lesson .hero .kicker{grid-column:1;grid-row:1;font-size:clamp(.67rem,1.15vw,.84rem);margin:0;line-height:1.15}
+ .board #lesson .hero h1{grid-column:1;grid-row:2;font-size:clamp(20px,2.5vw,35px);margin:.12em 0 .1em;line-height:1.1;overflow-wrap:anywhere}
+ .board #lesson .hero .lv-goal{display:block;grid-column:2;grid-row:1 / span 2;margin:0}
+ .board #lesson .hero .lv-goal summary{display:block;min-height:44px;display:flex;align-items:center;padding:.25rem .6rem;background:#fff;border:1px solid var(--lv-edge,#adbfd6);border-radius:.6rem;font-weight:750}
+ .board #lesson .hero .lv-goal summary::after{content:'⌄';margin-left:.38rem}
+ .board #lesson .hero .lv-goal[open] summary::after{content:'⌃'}
+ .board #lesson .hero .lv-goal p{position:absolute;inset-inline-end:0;top:100%;max-width:min(100%,42rem);z-index:3;margin:.15rem 0 0;padding:.65rem .85rem;line-height:1.38;font-size:clamp(16px,1.55vw,22px);color:#152f45;background:white;border:2px solid var(--lv-edge,#adbfd6);border-radius:.7rem;box-shadow:0 4px 12px #152f4533}
+ .board #lesson .lm-panel{margin:.4rem 0;padding:.55rem .8rem}
+ .board #lesson .lm-panel .lm-top{gap:.4rem .85rem}
+ .board #lesson .lm-panel .lm-top p{font-size:.88em;line-height:1.3}
+ .board #lesson .lm-picture svg{max-height:300px}
+ .board #lesson .lv-front-study>.kicker{display:none}
+ .board #lesson .lv-front-study>.svgframe svg{max-height:340px}
+}
+@media screen and (min-width:850px){
+ .board #lesson .lm-panel .lm-grid{grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:1rem}
+ .board #lesson .steps{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+ .board #lesson .steps #stepChoice{max-width:28ch}
+}
+@media screen and (max-width:640px){
+ .board #lesson .hero .lv-hero-copy{gap:0 .32rem}
+ .board #lesson .hero .lv-goal summary{font-size:.75rem;line-height:1.12;padding:.22rem .34rem;max-width:6.4rem}
+ .board #lesson .lm-picture svg{max-height:180px}
+}
+@media screen and (max-width:640px){
+ .board #lesson .hero[data-lv-grade] .lv-hero-copy h1{grid-column:1/-1;font-size:clamp(20px,5.55vw,25px);line-height:1.08}
+ .board #lesson .hero[data-lv-grade] .lv-goal{grid-row:1}
+ .board #lesson .hero .lv-goal summary{max-width:none;gap:.1rem;padding:.16rem .32rem;line-height:1.05}
 }
