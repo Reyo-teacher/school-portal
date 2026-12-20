@@ -3672,3 +3672,118 @@ M.directProp84=h=>{
  e('prCase').onchange=reset;e('prCheck').onclick=check;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="35"></label>';
+const out=(e,s,b)=>{const o=e('modelOut');o.textContent=s;if(b===undefined)delete o.dataset.ok;else o.dataset.ok=b;};
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#22465f" font-size="15">${safe(s)}</text>`;
+function fractions(h,rows){
+ const e=E(h);
+ h.innerHTML=S('afRow','Печатный номер',[...new Set(rows.map(o=>o.n))].map(n=>'№'+n))+'<div id="afOps"></div><h3 id="afTask"></h3><div class="frac-form" id="afFields"></div><button type="button" id="afCheck">Проверить ОДЗ, запись и подстановку</button><div id="afDiagram"></div><p role="status" class="status" id="modelOut"></p>';
+ let c;
+ function cases(){if(!e('afRow').value)e('afRow').selectedIndex=1;return rows.filter(a=>'№'+a.n===e('afRow').value);}
+ function setup(){
+  const r=cases();e('afOps').innerHTML=S('afOp','Действие',r.map(a=>a.op));e('afOp').selectedIndex=1;e('afOp').onchange=reset;reset();
+ }
+ function reset(){
+  if(!e('afOp').value)e('afOp').selectedIndex=1;c=cases()[e('afOp').selectedIndex-1];e('afTask').textContent=c.problem;e('afDiagram').replaceChildren();
+  const a=[...c.wrong];a.splice((e('afOp').selectedIndex+e('afRow').selectedIndex)%3,0,c.result);
+  e('afFields').innerHTML=F('afDomain','Запрещённые x, через точку с запятой')+S('afForm','Равносильная запись на исходной ОДЗ',a)+F('afValue','Точная проверка: значение при x=0');
+  for(const x of e('afFields').querySelectorAll('input,select')){x.oninput=()=>{e('afDiagram').replaceChildren();out(e,'Ответ изменён. Проверь заново все три шага.');};x.onkeydown=k=>{if(k.key==='Enter'&&x.tagName==='INPUT'&&!k.isComposing){k.preventDefault();check();}};}
+  out(e,'Сначала предскажи исходные запреты. Подставляй нуль только после выбора равносильной записи.');
+ }
+ function drawing(c){
+  const boxes=['Исходная ОДЗ','Преобразование','Проверка x=0'];
+  e('afDiagram').innerHTML=`<div class="svgframe"><svg viewBox="0 0 480 110" role="img" aria-label="ОДЗ, равносильное преобразование, точная проверка.">`+boxes.map((s,i)=>`<rect x="${12+i*155}" y="14" width="144" height="62" rx="12" fill="${['#f4e5cf','#dceff1','#d9f1e5'][i]}"/>`+T(84+i*155,39,s)+T(84+i*155,61,i===0?c.root.join('; '):i===1?c.op:ratText(parse(c.value)))).join('')+'</svg></div>';
+ }
+ function check(){try{
+  const q=e('afDomain').value.trim().replace(/[−–]/g,'-').split(/[;,\s]+/).filter(Boolean);
+  if(!q.length||q.some(x=>!/^[-+]?\d+$/.test(x))||q.length!==c.root.length||c.root.some(x=>!q.some(a=>Number(a)===x))){out(e,c.op==='Деление'?'Исключи нули двух исходных знаменателей и, если есть, нули числителя делителя.':'Исключи нули всех исходных знаменателей. После превращения записи область не расширяется.',false);return;}
+  if(e('afForm').value!==c.result){out(e,c.hint,false);return;}
+  if(!eq(parse(e('afValue').value),parse(c.value))){out(e,'Подставь x=0 и в исходное выражение, и в новую запись. Сравни оба точных результата.',false);return;}
+  drawing(c);out(e,'Верно. Проверка при x=0 даёт '+ratText(parse(c.value))+'. '+c.hint,true);
+ }catch(err){out(e,err.message,false);}}
+ e('afRow').onchange=setup;e('afCheck').onclick=check;setup();
+}
+M.locus85=h=>{
+ const e=E(h),C=[
+ ['Расстояние до O(0;0) равно 5','Окружность радиуса 5',['Круг радиуса 5','Перпендикулярная прямая'],0],
+ ['Расстояния до A(−2;0) и B(2;0) равны','Серединный перпендикуляр',['Окружность радиуса 2','Сам отрезок AB'],1]
+ ];
+ h.innerHTML=S('lcCase','Условие',C.map(x=>x[0]))+'<p id="lcTask"></p><div class="frac-form" id="lcFields"></div><button id="lcCheck" type="button">Проверить фигуру и точку</button><div id="lcPic"></div><p id="modelOut" class="status" role="status"></p>';
+ const cur=()=>C[Math.max(0,e('lcCase').selectedIndex-1)];
+ function reset(){
+  if(!e('lcCase').value)e('lcCase').selectedIndex=1;const z=cur();
+  e('lcTask').textContent='Укажи всё множество и приведи одну его точку. Для окружности проверь также, почему центр не подходит.';
+  e('lcFields').innerHTML=S('lcShape','Геометрическое место точек',[z[2][0],z[1],z[2][1]])+F('lcX','Координата x')+F('lcY','Координата y');
+  e('lcPic').replaceChildren();out(e,'Геометрическое место содержит все и только точки, которые выполняют условие.');
+  for(const v of e('lcFields').querySelectorAll('input,select'))v.oninput=()=>{e('lcPic').replaceChildren();out(e,'Ответ изменён. Проверь фигуру и пример точки.');};
+ }
+ function check(){const z=cur();try{
+  const a=parse(e('lcX').value),b=parse(e('lcY').value),x=Number(a[0])/Number(a[1]),y=Number(b[0])/Number(b[1]);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>6||Math.abs(y)>6){out(e,'Чтобы точка была видна, возьми координаты между −6 и 6.',false);return;}
+  if(e('lcShape').value!==z[1]){out(e,z[3]?'Все точки одинаково удалены от концов, если лежат на прямой через середину AB под 90°.':'Точки на расстоянии ровно 5 лежат на границе. Внутри круга расстояние меньше.',false);return;}
+  const sum=rat(a[0]*a[0]*b[1]*b[1]+b[0]*b[0]*a[1]*a[1],a[1]*a[1]*b[1]*b[1]);
+  if(z[3]?a[0]!==0n:!eq(sum,[25n,1n])){out(e,'Проверь прямым расчётом расстояния. Для окружности x²+y²=25, для A и B сравни квадраты двух расстояний.',false);return;}
+  e('lcPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 480 265" role="img" aria-label="Проверенная точка принадлежит выбранному геометрическому месту."><path d="M85 131H395 M240 13V254" stroke="#92aebd"/>`+(z[3]?'<path d="M240 16V244" stroke="#087b71" stroke-width="3"/><circle cx="200" cy="131" r="4"/><circle cx="280" cy="131" r="4"/>'+T(198,155,'A')+T(280,155,'B'):'<circle cx="240" cy="131" r="100" fill="none" stroke="#087b71" stroke-width="3"/>')+`<circle cx="${240+20*x}" cy="${131-20*y}" r="6" fill="#a8512a"/>`+T(240,251,'Проверенная точка P')+'</svg></div>';
+  out(e,'Верно: '+z[1].toLowerCase()+'. Точка P('+ratText(a)+'; '+ratText(b)+') подходит.',true);
+ }catch(err){out(e,err.message,false);}}
+ e('lcCase').onchange=reset;e('lcCheck').onclick=check;reset();
+};
+M.circleMutual85=h=>{
+ const e=E(h),a=['Нет общих точек','Одна общая точка','Две общие точки','Совпадают: бесконечно много'],t=['Касательная','Секущая','Прямая вне окружности'];
+ h.innerHTML=S('cmMode','Действие',['№57 · прямая и окружность','№57 · две окружности','№58 · касательная или секущая'])+'<div id="cmInputs" class="frac-form"></div><div id="cmPic"></div><button id="cmCheck" type="button">Проверить прогноз</button><p id="modelOut" class="status" role="status"></p>';
+ const ix=()=>Math.max(0,e('cmMode').selectedIndex-1);
+ const vals=()=>[e('cmR').valueAsNumber,e('cmD').valueAsNumber,ix()===1?e('cmOther').valueAsNumber:0];
+ function result([r,d,b]){
+  if(!d&&b===r&&ix()===1)return 3;
+  if(ix()===1)return (d===r+b||d===Math.abs(r-b))?1:(d>r+b||d<Math.abs(r-b))?0:2;
+  return d===r?1:d>r?0:2;
+ }
+ function redraw(show=false){
+  const mode=ix(),v=vals(),[r,d,b]=v;if(v.some(x=>!Number.isInteger(x)||x<0||x>14)||r<1||mode===1&&b<1){e('cmPic').replaceChildren();return;}
+  const z=Math.min(217/Math.max(10,2*r+2,d+b+r+2),105/Math.max(r,d,b,1)),x=135,y=130,R=r*z,C=(x,y,r,col,d='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="3"${d?'stroke-dasharray="6 4"':''}/>`;
+  const dot=(q,w)=>`<circle cx="${q}" cy="${w}" r="5" fill="#a24d2b"/>`;
+  let g=C(x,y,R,'#08776d');
+  if(mode===1){
+   g+=C(x+d*z,y,b*z,'#315b8a',true);
+   if(show&&d&&[1,2].includes(result(v))){const q=(r*r-b*b+d*d)/(2*d),s=Math.sqrt(Math.max(0,r*r-q*q));g+=dot(x+q*z,y+s*z)+(s?dot(x+q*z,y-s*z):'');}
+   g+=T(240,244,'R₁='+r+'; R₂='+b+'; d='+d);
+  }else{const Y=y-d*z;g+=`<path d="M23 ${Y}H416" stroke="#355981" stroke-width="3"/>`;
+   if(show&&d<=r){const s=z*Math.sqrt(Math.max(0,r*r-d*d));g+=dot(x-s,Y)+(s?dot(x+s,Y):'');}
+   g+=T(240,244,'Радиус '+r+'; расстояние до прямой '+d);
+  }
+  e('cmPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 480 258" role="img" aria-label="${mode===1?'Две окружности':'Прямая и окружность'}, указаны радиусы и расстояние.">${g}</svg></div>`;
+ }
+ function reset(){
+  if(!e('cmMode').value)e('cmMode').selectedIndex=1;const z=ix();
+  e('cmInputs').innerHTML='<label>Радиус первой окружности<input id="cmR" type="number" min="1" max="14" value="5"></label><label>'+ (z===1?'Расстояние между центрами':'Расстояние от центра до прямой')+'<input id="cmD" type="number" min="0" max="14" value="4"></label>'+(z===1?'<label>Радиус второй<input id="cmOther" type="number" min="1" max="14" value="3"></label>':'')+S('cmAns',z===2?'Как называется прямая?':'Число общих точек',z===2?t:a);
+  for(const x of e('cmInputs').querySelectorAll('select,input'))x.oninput=()=>{redraw(false);out(e,'Условия или прогноз изменились. Сверь расстояние с радиусом.');};
+  redraw(false);out(e,'Предскажи результат, затем проверь по радиусу и расстоянию.');
+ }
+ function check(){const z=ix(),v=vals(),[r,d,b]=v;if(v.some(x=>!Number.isInteger(x)||x<0||x>14)||r<1||z===1&&b<1){out(e,'Радиусы должны быть целыми положительными числами, расстояние — неотрицательным.',false);return;}
+  const k=result(v),wanted=z===2?[t[2],t[0],t[1]][k]:a[k];
+  if(e('cmAns').value!==wanted){out(e,z===1?'Сравни расстояние с суммой и модулем разности радиусов. При совпавших центрах сначала сравни радиусы.':z===2?'Касательная имеет одну общую точку, секущая две. Сравни радиус с расстоянием до прямой.':'Если расстояние меньше радиуса, есть две точки. При равенстве одна, при превышении ни одной.',false);return;}
+  redraw(true);out(e,'Верно: '+wanted.toLowerCase()+'.',true);
+ }
+ e('cmMode').onchange=reset;e('cmCheck').onclick=check;reset();
+};
+M.tangent85=h=>{
+ const e=E(h),Q=[[3,5,4],[5,13,12],[6,10,8]];
+ h.innerHTML=S('tnCase','Упражнение',Q.map((_,i)=>'Упражнение '+(i+1)))+'<p id="tnTask"></p><div id="tnPic"></div><div class="frac-form">'+S('tnAngle','Как расположен радиус OT к касательной PT?',['Перпендикулярен','Параллелен','Любой угол'])+F('tnLeg','Длина PT')+F('tnOther','Длина второй касательной PU')+'</div><button id="tnCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>Q[Math.max(0,e('tnCase').selectedIndex-1)];
+ function draw(show){const [r,d,l]=get(),s=210/(d+r),x=112,y=130,R=r*s,P=x+d*s,V=x+r*r*s/d,q=r*Math.sqrt(d*d-r*r)*s/d;
+  e('tnPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 470 262" role="img" aria-label="Из внешней точки P проведены две касательные к окружности, центр O."><circle cx="${x}" cy="${y}" r="${R}" fill="#e5f4f4" stroke="#27617c" stroke-width="2"/><path d="M${V} ${y-q}L${P} ${y}L${V} ${y+q} M${V} ${y-q}L${x} ${y}L${V} ${y+q} M${x} ${y}H${P}" stroke="#08786f" stroke-width="2.5" fill="none"/>${T(x,y+21,'O')}${T(P+15,y+5,'P')}${T(V,y-q-7,'T')}${T(V,y+q+17,'U')}${show?T(235,247,'PT = PU = '+l):''}</svg></div>`;
+ }
+ function reset(){if(!e('tnCase').value)e('tnCase').selectedIndex=1;const [r,d]=get();e('tnTask').textContent=`OT=${r}, OP=${d}. P вне окружности. Найди длины двух касательных из P.`;for(const z of ['tnAngle','tnLeg','tnOther'])e(z).value='';draw(false);out(e,'Предскажи прямой угол и сравни длины касательных.');}
+ function check(){const [r,d,l]=get();try{
+  if(e('tnAngle').selectedIndex!==1){out(e,'Радиус, проведённый в точку касания, перпендикулярен касательной.',false);return;}
+  if(!eqv(e,'tnLeg',l)){out(e,'OP — гипотенуза; по Пифагору PT²=OP²−OT².',false);return;}
+  if(!eqv(e,'tnOther',l)){out(e,'Две касательные из одной внешней точки равны: треугольники OTP и OUP равны по гипотенузе и катету.',false);return;}
+  draw(true);out(e,'Верно: прямой угол в T, обе касательные имеют длину '+l+'.',true);
+ }catch(err){out(e,err.message,false);}}
+ e('tnCase').onchange=reset;e('tnCheck').onclick=check;
+ for(const i of ['tnAngle','tnLeg','tnOther'])e(i).oninput=()=>{draw(false);out(e,'Ответ изменён. Проверь прямой угол и длины.');};
+ reset();
+};
+const eqv=(e,id,n)=>eq(parse(e(id).value),parse(n));
+M.fractionOps85=h=>fractions(h,[{"n":80,"op":"Сложение","problem":"2/(x − 1) + 3/(x + 3)","result":"(2(x + 3) + 3(x − 1))/((x − 1)(x + 3))","wrong":["5/((x − 1)+(x + 3))","5/((x − 1)(x + 3))"],"root":[1,-3],"value":"-1","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":80,"op":"Вычитание","problem":"7/(x − 1) − 3/(x + 3)","result":"(7(x + 3) − 3(x − 1))/((x − 1)(x + 3))","wrong":["(7(x + 3) + 3(x − 1))/((x − 1)(x + 3))","4/((x − 1)(x + 3))"],"root":[1,-3],"value":"-8","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":80,"op":"Умножение","problem":"2/(x − 1) · (x − 1)/(x + 3)","result":"2/(x + 3)","wrong":["2/((x − 1)(x + 3))","2/(x − 1)"],"root":[1,-3],"value":"2/3","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":80,"op":"Деление","problem":"6/(x − 1) : 3/(x + 3)","result":"2(x + 3)/(x − 1)","wrong":["2(x − 1)/(x + 3)","2/((x − 1)(x + 3))"],"root":[1,-3],"value":"-6","hint":"При делении переворачивают только вторую дробь. Оба исходных знаменателя остаются в проверке."},{"n":80,"op":"Степень","problem":"(2/(x − 1))²","result":"4/(x − 1)²","wrong":["4/(x − 1)","2/(x − 1)²"],"root":[1],"value":"4","hint":"Возведи в квадрат весь числитель и весь знаменатель."},{"n":81,"op":"Сложение","problem":"3/(x − 2) + 4/(x + 4)","result":"(3(x + 4) + 4(x − 2))/((x − 2)(x + 4))","wrong":["7/((x − 2)+(x + 4))","7/((x − 2)(x + 4))"],"root":[2,-4],"value":"-1/2","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":81,"op":"Вычитание","problem":"8/(x − 2) − 4/(x + 4)","result":"(8(x + 4) − 4(x − 2))/((x − 2)(x + 4))","wrong":["(8(x + 4) + 4(x − 2))/((x − 2)(x + 4))","4/((x − 2)(x + 4))"],"root":[2,-4],"value":"-5","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":81,"op":"Умножение","problem":"3/(x − 2) · (x − 2)/(x + 4)","result":"3/(x + 4)","wrong":["3/((x − 2)(x + 4))","3/(x − 2)"],"root":[2,-4],"value":"3/4","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":81,"op":"Деление","problem":"8/(x − 2) : 4/(x + 4)","result":"2(x + 4)/(x − 2)","wrong":["2(x − 2)/(x + 4)","2/((x − 2)(x + 4))"],"root":[2,-4],"value":"-4","hint":"При делении переворачивают только вторую дробь. Оба исходных знаменателя остаются в проверке."},{"n":81,"op":"Степень","problem":"(3/(x − 2))²","result":"9/(x − 2)²","wrong":["9/(x − 2)","3/(x − 2)²"],"root":[2],"value":"9/4","hint":"Возведи в квадрат весь числитель и весь знаменатель."},{"n":82,"op":"Сложение","problem":"4/(x − 3) + 5/(x + 5)","result":"(4(x + 5) + 5(x − 3))/((x − 3)(x + 5))","wrong":["9/((x − 3)+(x + 5))","9/((x − 3)(x + 5))"],"root":[3,-5],"value":"-1/3","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":82,"op":"Вычитание","problem":"9/(x − 3) − 5/(x + 5)","result":"(9(x + 5) − 5(x − 3))/((x − 3)(x + 5))","wrong":["(9(x + 5) + 5(x − 3))/((x − 3)(x + 5))","4/((x − 3)(x + 5))"],"root":[3,-5],"value":"-4","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":82,"op":"Умножение","problem":"4/(x − 3) · (x − 3)/(x + 5)","result":"4/(x + 5)","wrong":["4/((x − 3)(x + 5))","4/(x − 3)"],"root":[3,-5],"value":"4/5","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":82,"op":"Деление","problem":"10/(x − 3) : 5/(x + 5)","result":"2(x + 5)/(x − 3)","wrong":["2(x − 3)/(x + 5)","2/((x − 3)(x + 5))"],"root":[3,-5],"value":"-10/3","hint":"При делении переворачивают только вторую дробь. Оба исходных знаменателя остаются в проверке."},{"n":82,"op":"Степень","problem":"(4/(x − 3))²","result":"16/(x − 3)²","wrong":["16/(x − 3)","4/(x − 3)²"],"root":[3],"value":"16/9","hint":"Возведи в квадрат весь числитель и весь знаменатель."},{"n":83,"op":"Сложение","problem":"5/(x − 4) + 6/(x + 6)","result":"(5(x + 6) + 6(x − 4))/((x − 4)(x + 6))","wrong":["11/((x − 4)+(x + 6))","11/((x − 4)(x + 6))"],"root":[4,-6],"value":"-1/4","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":83,"op":"Вычитание","problem":"10/(x − 4) − 6/(x + 6)","result":"(10(x + 6) − 6(x − 4))/((x − 4)(x + 6))","wrong":["(10(x + 6) + 6(x − 4))/((x − 4)(x + 6))","4/((x − 4)(x + 6))"],"root":[4,-6],"value":"-7/2","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":83,"op":"Умножение","problem":"5/(x − 4) · (x − 4)/(x + 6)","result":"5/(x + 6)","wrong":["5/((x − 4)(x + 6))","5/(x − 4)"],"root":[4,-6],"value":"5/6","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":83,"op":"Деление","problem":"5/(x − 4) : (x − 5)/(x + 6)","result":"5(x + 6)/((x − 4)(x − 5))","wrong":["5(x − 5)/((x − 4)(x + 6))","5/((x − 4)(x − 5))"],"root":[4,-6,5],"value":"3/2","hint":"Делитель должен быть определён и не равен нулю. После переворачивания (x−r) попадёт в знаменатель, но запреты исходной записи уже были нужны."},{"n":83,"op":"Степень","problem":"(5/(x − 4))²","result":"25/(x − 4)²","wrong":["25/(x − 4)","5/(x − 4)²"],"root":[4],"value":"25/16","hint":"Возведи в квадрат весь числитель и весь знаменатель."},{"n":84,"op":"Сложение","problem":"6/(x − 5) + 7/(x + 7)","result":"(6(x + 7) + 7(x − 5))/((x − 5)(x + 7))","wrong":["13/((x − 5)+(x + 7))","13/((x − 5)(x + 7))"],"root":[5,-7],"value":"-1/5","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":84,"op":"Вычитание","problem":"11/(x − 5) − 7/(x + 7)","result":"(11(x + 7) − 7(x − 5))/((x − 5)(x + 7))","wrong":["(11(x + 7) + 7(x − 5))/((x − 5)(x + 7))","4/((x − 5)(x + 7))"],"root":[5,-7],"value":"-16/5","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":84,"op":"Умножение","problem":"6/(x − 5) · (x − 5)/(x + 7)","result":"6/(x + 7)","wrong":["6/((x − 5)(x + 7))","6/(x − 5)"],"root":[5,-7],"value":"6/7","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":84,"op":"Деление","problem":"6/(x − 5) : (x − 6)/(x + 7)","result":"6(x + 7)/((x − 5)(x − 6))","wrong":["6(x − 6)/((x − 5)(x + 7))","6/((x − 5)(x − 6))"],"root":[5,-7,6],"value":"7/5","hint":"Делитель должен быть определён и не равен нулю. После переворачивания (x−r) попадёт в знаменатель, но запреты исходной записи уже были нужны."},{"n":84,"op":"Степень","problem":"(6/(x − 5))²","result":"36/(x − 5)²","wrong":["36/(x − 5)","6/(x − 5)²"],"root":[5],"value":"36/25","hint":"Возведи в квадрат весь числитель и весь знаменатель."},{"n":85,"op":"Сложение","problem":"7/(x − 6) + 8/(x + 8)","result":"(7(x + 8) + 8(x − 6))/((x − 6)(x + 8))","wrong":["15/((x − 6)+(x + 8))","15/((x − 6)(x + 8))"],"root":[6,-8],"value":"-1/6","hint":"Приведи к общему знаменателю. У каждой дроби свой дополнительный множитель."},{"n":85,"op":"Вычитание","problem":"12/(x − 6) − 8/(x + 8)","result":"(12(x + 8) − 8(x − 6))/((x − 6)(x + 8))","wrong":["(12(x + 8) + 8(x − 6))/((x − 6)(x + 8))","4/((x − 6)(x + 8))"],"root":[6,-8],"value":"-3","hint":"Отнимай весь приведённый числитель второй дроби. Знак минус относится ко всей группе."},{"n":85,"op":"Умножение","problem":"7/(x − 6) · (x − 6)/(x + 8)","result":"7/(x + 8)","wrong":["7/((x − 6)(x + 8))","7/(x − 6)"],"root":[6,-8],"value":"7/8","hint":"Перемножь числители и знаменатели; сокращай общий множитель. x=p остаётся запрещённым, даже если A исчезает."},{"n":85,"op":"Деление","problem":"7/(x − 6) : (x − 7)/(x + 8)","result":"7(x + 8)/((x − 6)(x − 7))","wrong":["7(x − 7)/((x − 6)(x + 8))","7/((x − 6)(x − 7))"],"root":[6,-8,7],"value":"4/3","hint":"Делитель должен быть определён и не равен нулю. После переворачивания (x−r) попадёт в знаменатель, но запреты исходной записи уже были нужны."},{"n":85,"op":"Степень","problem":"(7/(x − 6))²","result":"49/(x − 6)²","wrong":["49/(x − 6)","7/(x − 6)²"],"root":[6],"value":"49/36","hint":"Возведи в квадрат весь числитель и весь знаменатель."}]);})();
