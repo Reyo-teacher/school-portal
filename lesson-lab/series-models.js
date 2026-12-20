@@ -2578,3 +2578,36 @@ const cases=[
  }
  M.ineqRay68=h=>lesson(h,false);M.intervalNotation68=h=>lesson(h,true);
 })();
+;(()=>{
+const D=[
+ {a:2,closed:false, probe:[-2,0,2], name:'Граница 2: строгая внутри', answer:[0,1,0]},
+ {a:3,closed:true,probe:[-3,0,4],name:'Граница 3: включена внутри',answer:[1,1,0]},
+ {a:0,closed:true,probe:[-1,0,1],name:'Нулевой радиус: точка или два луча?',answer:[0,1,0]}
+ ];
+globalThis.SERIES_MODELS.modSystem69=h=>{
+ const e=k=>h.querySelector('#'+k);
+ const group=(i)=>'<label id="mbLabel'+i+'" for="mb'+i+'"></label><select id="mb'+i+'"><option value="">Выбери</option><option value="1">Только в системе</option><option value="0">Только в задаче с модулем</option><option value="2">В обоих</option><option value="3">Ни в одном</option></select>';
+ h.innerHTML='<label>Исследование<select id="mbCase">'+D.map(d=>'<option>'+safe(d.name)+'</option>').join('')+'</select></label><h3 id="mbSystem"></h3><h3 id="mbAbs"></h3><p>По каждому числу предскажи, где оно подходит. Проверь расчётом и сравни обе области на прямой.</p><div class="frac-form">'+[0,1,2].map(group).join('')+'</div><button type="button" id="mbCheck">Проверить прогноз</button><div id="mbFigure"></div><p id="modelOut" class="status" role="status"></p>';
+ const get=()=>D[e('mbCase').selectedIndex];
+ const say=(s,ok)=>{const el=e('modelOut');el.textContent=s;if(ok===undefined)delete el.dataset.ok;else el.dataset.ok=ok};
+ const n=x=>x<0?'−'+Math.abs(x):String(x);
+ const reset=()=>{const d=get(),a=d.a;e('mbSystem').textContent='Система: x '+(d.closed?'≥':'>')+' '+n(-a)+' и x '+(d.closed?'≤':'<')+' '+a;e('mbAbs').textContent='Модуль: |x| '+(d.closed?'>':'≥')+' '+a;d.probe.forEach((v,j)=>{e('mbLabel'+j).textContent='Число '+n(v);e('mb'+j).value='';});e('mbFigure').replaceChildren();say('Сначала проверь знаки у обеих границ.');};
+ function render(d){
+  const X=x=>245+x*34, marker=(x,y,inc)=>`<circle cx="${X(x)}" cy="${y}" r="6" stroke="#07594f" fill="${inc?'#07594f':'white'}" stroke-width="2"/>`;
+  const ray=(a,b,y)=>`<path d="M ${a} ${y} H ${b}" stroke="#087f75" stroke-width="5"/>`;
+  const axis=y=>`<path d="M52 ${y} H438" stroke="#526875"/>`+d.probe.map(v=>`<text x="${X(v)}" y="${y+26}" text-anchor="middle">${n(v)}</text>`).join('');
+  const a=d.a;
+  let inside=ray(X(-a),X(a),58)+marker(-a,58,d.closed)+(a?marker(a,58,d.closed):'');
+  let outside=ray(52,X(-a),124)+ray(X(a),438,124)+marker(-a,124,!d.closed)+(a?marker(a,124,!d.closed):'')+'<path d="M52 124l9 -6v12z M438 124l-9 -6v12z" fill="#087f75"/>';
+  return `<div class="svgframe"><svg viewBox="0 0 490 165" role="img" aria-label="Система: ${a?'средний промежуток':'только ноль'}. Модуль: внешние лучи."><text x="52" y="25">Система: оба условия</text><text x="52" y="106">Модуль: один из внешних лучей</text>${axis(58)}${inside}${axis(124)}${outside}</svg></div>`;
+ }
+ function check(){
+  const d=get();
+  const bad=d.probe.findIndex((v,j)=>e('mb'+j).value===''||Number(e('mb'+j).value)!==d.answer[j]);
+  if(bad>=0){const v=d.probe[bad];say(`Проверь ${n(v)}: модуль равен ${Math.abs(v)}. Для системы проверь оба неравенства; на границе посмотри, разрешено ли равенство.`,false);return;}
+  e('mbFigure').innerHTML=render(d);say('Верно. Система берёт пересечение, а внешняя область модуля состоит из двух лучей: подходит левый или правый.',true);
+ }
+ e('mbCase').onchange=reset;e('mbCheck').onclick=check;for(const i of [0,1,2]){e('mb'+i).oninput=()=>{e('mbFigure').replaceChildren();say('Ответ изменился. Проверь число в обоих условиях.');};e('mb'+i).onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}
+ reset();
+};
+})();
