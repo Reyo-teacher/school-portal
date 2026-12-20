@@ -5963,3 +5963,119 @@ M.appliedInt109=h=>model(h,cases.map(([n,name,desc,val,bad,g,r,w])=>{
  };
 }));
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n,lim=24)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="'+lim+'"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1d4158" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Данные и частоты">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const eqv=(e,id,v,d=1)=>eq(parse(e(id).value),rat(BigInt(v),BigInt(d)));
+const arr=e=>e.trim().split(/[; ,]+/u).filter(Boolean);
+const opted=(a,b)=>a===b;
+const table=(rows)=>'<table style="width:100%;text-align:center"><tbody>'+rows.map(a=>'<tr>'+a.map(x=>'<td style="padding:.3rem;border:1px solid #8daebf">'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+M.sampleDesign110=h=>{
+ const e=E(h),mode=['№22 · кто наблюдается','№23 · способ отбора','№24 · пределы вывода'];
+ h.innerHTML=S('smMode','Действие',mode)+'<p id="smTask"></p><div id="smFields" class="frac-form"></div><div id="smPic"></div><button id="smCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('smMode').selectedIndex-1);
+ function draw(show=false){const i=ix(),method=e('smHow')?.selectedIndex||0;
+ const sel=i===0?[1,4,8,11]:method===1?[1,2,3,4,5,6]:method===2?[1,4,8,11]:method===3?[1,3,5,7,9,11]:[],bad=[2,5,6,8,9,10];
+ let g='';
+ for(let k=1;k<=12;k++){const x=54+((k-1)%6)*63,y=31+Math.floor((k-1)/6)*78;
+  const c=k<=6?'#d4eddf':'#e5ddf2';
+  g+=`<rect x="${x-23}" y="${y-14}" width="46" height="37" rx="8" fill="${c}" stroke="${sel.includes(k)?'#086d65':'#aabac2'}" stroke-width="${sel.includes(k)?3:1}"/>`+T(x,y+10,show&&bad.includes(k)?k+' · брак':k);
+ }
+ g+=T(225,86,'Группа A выше, B ниже')+T(225,164,'Рамкой отмечены выбранные образцы');
+ e('smPic').innerHTML=box(g,179);
+ }
+ function reset(){if(!e('smMode').value)e('smMode').selectedIndex=1;const i=ix();
+ e('smTask').textContent=[
+ 'Из дневной партии 12 деталей проверили 4. Измеряют длину каждой. Сначала назови совокупность, единицу и выборку.',
+ 'Две группы деталей из разных смен. Требуется учесть обе группы при проверке доли брака.',
+ 'В учебной партии две группы. Сравни вывод по одной группе и по всей партии; отбор показан рамками после выбора.'][i];
+ e('smFields').innerHTML=i===0?
+ S('smPop','Генеральная совокупность',['Все 12 деталей','Только 4 измеренные','Только одна деталь'])+S('smUnit','Единица наблюдения',['Одна деталь','Средняя длина','Вся партия'])+F('smN','Объём выборки'):
+ S('smHow','Способ отбора',['Только из смены A','По две детали из каждой смены','По фиксированному нечётному номеру'])+
+ (i===1?F('smN','Сколько деталей отобрано?')+S('smClaim','Гарантирует ли отбор из двух групп точный результат?',['Нет','Да']):
+ S('smClaim','Почему вывод по одной смене ограничен?',['Другая смена может отличаться','Детали имеют разные номера','Большая выборка всегда смещена'])); 
+ hook(e,'smFields',()=>{draw(false);stat(e,'Отбор или прогноз изменился.');},check);draw();stat(e,'Отличай совокупность от отобранных наблюдений.');
+ }
+ function check(){const i=ix();
+ try{
+  const good=i===0?e('smPop').selectedIndex===1&&e('smUnit').selectedIndex===1&&eqv(e,'smN',4):
+  i===1?e('smHow').selectedIndex===2&&eqv(e,'smN',4)&&e('smClaim').selectedIndex===1:
+  e('smHow').selectedIndex===1&&e('smClaim').selectedIndex===1;
+  if(!good){stat(e,i===0?'Совокупность — все 12, выборка — лишь 4, единица — одна деталь.':i===1?'Возьми одинаковое число из обеих смен. Это не гарантирует точного результата.':'Выбери отбор только из A, затем объясни, почему вывод по нему не описывает B.',false);return;}
+ }catch(x){stat(e,x.message,false);return;}
+ draw(true);stat(e,'Верно. '+(i===0?'Термины указаны по условию.':i===1?'Обе группы представлены, но остаётся случайная ошибка.':'Смена B не представлена в выборе из A.'),true);
+ }
+ e('smMode').onchange=reset;e('smCheck').onclick=check;reset();
+};
+const bins=['[0;2)','[2;4)','[4;6)','[6;8]'];
+const grp=x=>Math.min(3,Math.floor(x/2));
+M.variation110=h=>{
+ const e=E(h),m=['№25 · дискретный ряд','№25 · интервальный ряд','№26 · анализ интервалов'];
+ h.innerHTML=S('vrMode','Действие',m)+'<p id="vrTask"></p><div class="frac-form" id="vrFields"></div><button id="vrCheck" type="button">Проверить</button><div id="vrPic"></div><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('vrMode').selectedIndex-1),fixed=[0,1,2,2,3,3,4,5,6,8];
+ function data(){if(ix()===2)return fixed;const raw=arr(e('vrRaw').value);return raw.length>=4&&raw.length<=12&&raw.every(n=>/^[0-8]$/.test(n))?raw.map(Number):null;}
+ function reset(){if(!e('vrMode').value)e('vrMode').selectedIndex=1;const i=ix();
+ e('vrTask').textContent=i===0?'Введи 4–12 целых значений от 0 до 8. Запиши возрастающие значения вместе с частотами.':i===1?'Введи наблюдения и сгруппируй без двойного учёта. Последний интервал содержит 8.':'Частоты даны в таблице. Найди долю наблюдений меньше 4 и наиболее заполненный интервал.';
+ e('vrFields').innerHTML=(i<2?F('vrRaw','Наблюдения через пробел',80):'')+(i===0?F('vrValues','Разные значения по возрастанию',60)+F('vrFreq','Частоты в том же порядке',60):
+ i===1?bins.map((q,j)=>F('vr'+j,'Частота '+q)).join(''):F('vrBelow','Доля значений меньше 4')+S('vrMax','Модальный интервал',bins)+F('vrSum','Объём выборки'));
+ if(i<2)e('vrRaw').value='0 1 2 2 3 5 6 8';
+ hook(e,'vrFields',()=>{draw();stat(e,'Данные изменились. Проверь все частоты ещё раз.');},check);draw();stat(e,'Проверь соглашение о границах интервалов.');
+ }
+ function draw(ok=false){const a=data();if(!a){e('vrPic').replaceChildren();return;}
+ const i=ix(),n=Array.from({length:4},(_,j)=>a.filter(x=>grp(x)===j).length);
+ if(i===0){if(ok){const x=[...new Set(a)].sort((a,b)=>a-b);e('vrPic').innerHTML=table([['Значения',...x.map(String)],['Частоты',...x.map(v=>String(a.filter(y=>y===v).length))]]);}else e('vrPic').replaceChildren();}
+ else if(ok||i===2)e('vrPic').innerHTML=table([['Интервалы',...bins],['Частоты',...n.map(String)]]);
+ else e('vrPic').replaceChildren();
+ }
+ function check(){const a=data(),i=ix();if(!a){stat(e,'Укажи от 4 до 12 целых чисел в диапазоне 0–8.',false);return;}
+ try{
+  if(i===0){const values=[...new Set(a)].sort((a,b)=>a-b),freq=values.map(x=>a.filter(y=>x===y).length);
+   if(arr(e('vrValues').value).join(' ')!==values.join(' ')||arr(e('vrFreq').value).join(' ')!==freq.join(' ')){stat(e,'Выпиши разные значения по возрастанию и число повторений каждого. Сумма повторений равна объёму выборки.',false);return;}}
+  if(i===1&&!bins.every((x,j)=>eqv(e,'vr'+j,a.filter(y=>grp(y)===j).length))){stat(e,'Граница относится к интервалу справа, кроме 8. Проверь, что каждое число учтено один раз.',false);return;}
+  if(i===2&&(!eqv(e,'vrBelow',6,10)||e('vrMax').selectedIndex!==2||!eqv(e,'vrSum',10))){stat(e,'Ниже 4 — первые два интервала. Максимум частоты во втором интервале; сложи все частоты.',false);return;}
+ }catch(x){stat(e,x.message,false);return;}
+ draw(true);stat(e,'Верно. Всего наблюдений '+a.length+'. '+(i===2?'Доля ниже 4 равна 3/5.':'Сумма всех частот совпала.'),true);
+ }
+ e('vrMode').onchange=reset;e('vrCheck').onclick=check;reset();
+};
+M.estimate110=h=>{
+ const e=E(h),m=['№27 · исходные данные','№28 · середины групп'];
+ h.innerHTML=S('esMode','Действие',m)+'<p id="esTask"></p><div class="frac-form" id="esFields"></div><div id="esPic"></div><button id="esCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>e('esMode').selectedIndex===2?1:0;
+ function read(){
+  if(ix()===1){
+   const a=[0,1,2].map(j=>e('es'+j).valueAsNumber);
+   return a.every(x=>Number.isInteger(x)&&x>=0&&x<=12)&&a.some(x=>x>0)?a:null;
+  }
+  const a=arr(e('esRaw').value);
+  return a.length>=2&&a.length<=12&&a.every(x=>/^[-−+]?\d{1,2}$/.test(x))?a.map(x=>Number(x.replace('−','-'))):null;
+ }
+ function reset(){if(!e('esMode').value)e('esMode').selectedIndex=1;
+ const g=ix();
+ e('esTask').textContent=g?'Известны интервалы [0;2), [2;4), [4;6]. Измени частоты и оцени среднее по серединам.':'Введи целые значения. Сравни дисперсию по 1/n и исправленную по 1/(n−1).';
+ e('esFields').innerHTML=g?[2,3,1].map((v,j)=>N('es'+j,'Частота '+['[0;2)','[2;4)','[4;6]'][j],v,0,12)).join('')+F('esMean','Среднее по серединам')+
+ S('esFlag','Оценка точная для исходных наблюдений?',['Только приближение','Всегда точная']):
+ F('esRaw','Наблюдения через пробел',85)+F('esMean','Среднее')+F('esD','Дисперсия по 1/n')+F('esU','Исправленная дисперсия');
+ if(!g)e('esRaw').value='2 4 4 6';
+ hook(e,'esFields',()=>{draw();stat(e,'Выборка изменена. Пересчитай оценки.');},check);draw();stat(e,'Подпиши, что точно, а что приближённо.');
+ }
+ function draw(s=false){const a=read();if(!a){e('esPic').replaceChildren();return;}
+ if(ix()===1)e('esPic').innerHTML=table([['Середина','1','3','5'],['Частота',...a.map(String)],...(s?[['Произведение',...a.map((x,j)=>String(x*(2*j+1)))]]:[])]);
+ else if(s){const n=a.length,k=a.reduce((s,x)=>s+x,0);e('esPic').innerHTML=table([['Объём',String(n)],['Сумма',String(k)],['Среднее',ratText(rat(BigInt(k),BigInt(n)))] ]);}else e('esPic').replaceChildren();
+ }
+ function check(){const a=read();if(!a){stat(e,ix()===1?'Нужна хотя бы одна ненулевая частота.':'Укажи 2–12 целых чисел от −99 до 99.',false);return;}
+ try{
+  if(ix()===1){const n=a.reduce((s,x)=>s+x,0),z=a.reduce((s,x,i)=>s+x*(2*i+1),0);
+   if(!eqv(e,'esMean',z,n)||e('esFlag').selectedIndex!==1){stat(e,'Раздели взвешенную сумму середин на сумму частот. Настоящие значения внутри групп неизвестны.',false);return;}}
+  else{const n=a.length,k=a.reduce((s,x)=>s+x,0),ss=a.reduce((s,x)=>s+x*x,0),p=n*ss-k*k;
+   if(!eqv(e,'esMean',k,n)||!eqv(e,'esD',p,n*n)||!eqv(e,'esU',p,n*(n-1))){stat(e,'Сначала вычисли среднее и квадраты отклонений. Делители n и n−1 различаются.',false);return;}}
+ }catch(err){stat(e,err.message,false);return;}
+ draw(true);stat(e,ix()===1?'Верно. Это оценка по серединам, а не точное восстановление данных.':'Верно. Две дисперсии даны с указанными делителями.',true);
+ }
+ e('esMode').onchange=reset;e('esCheck').onclick=check;reset();
+};
+})();
