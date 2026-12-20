@@ -5861,3 +5861,105 @@ M.intParts108=h=>stages(h,[
  done:'Знак проверен производной: она равна x cos x.'}
 ]);
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="26"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const f=(l,v,h)=>[l,v,null,h],pick=(l,v,o,h)=>[l,v,o,h],eqv=(e,k,v)=>eq(parse(e(k).value),parse(v));
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1c4056" font-size="14">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 460 ${n}" role="img" aria-label="График, пределы и выделенная площадь">${g}</svg></div>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const zero=()=>0;
+function pic(fns,l,r,regions=[],rects=0,caption='График с общей шкалой'){
+ const line=(g,a,b,n=100)=>Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return [x,g(x)];});
+ const maps=fns.map(g=>line(g,l,r)),y=maps.flat().map(p=>p[1]),lo=Math.min(0,...y),hi=Math.max(.2,...y);
+ const X=x=>62+329*(x-l)/(r-l),Y=v=>199-146*(v-lo)/(hi-lo),fmt=v=>Number(v.toFixed(2)).toLocaleString('ru-RU');
+ const k=(ps)=>ps.map(([x,y])=>X(x).toFixed(2)+' '+Y(y).toFixed(2)).join('L');
+ let g='';
+ for(let i=0;i<=4;i++){
+  const x=l+(r-l)*i/4,v=lo+(hi-lo)*i/4;
+  g+=`<path d="M62 ${Y(v)}H391 M${X(x)} 53V199" stroke="#bdd3df"/>`+T(32,Y(v)+4,fmt(v))+T(X(x),222,fmt(x));
+ }
+ if(rects){const h=(r-l)/rects,ff=fns[0];for(let j=0;j<rects;j++){const x=l+j*h;g+=`<rect x="${X(x)}" y="${Y(ff(x))}" width="${X(x+h)-X(x)}" height="${Y(0)-Y(ff(x))}" fill="#dce8f7" stroke="#557b98"/>`;}}
+ g+=regions.map(([a,b,f1,f2])=>`<path d="M${k(line(f1,a,b,60))}L${k(line(f2,b,a,60))}Z" fill="#a5dccd" opacity=".8"/>`).join('');
+ g+=maps.map((a,i)=>`<path d="M${k(a)}" stroke="${i?'#775796':'#087a6b'}" stroke-width="2.5" fill="none"/>`).join('');
+ g+=`<path d="M62 ${Y(0)}H391 M62 52V199" stroke="#41667c"/>`+T(224,244,caption);
+ return box(g,260);
+}
+function model(h,rows,custom){
+ const e=E(h);let a;
+ h.innerHTML=S('arMode','Печатный номер',rows.map(x=>x.n))+'<h3 id="arText"></h3><div id="arPic"></div><div id="arFields" class="frac-form"></div><button id="arCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function reset(){
+  if(!e('arMode').value)e('arMode').selectedIndex=1;a=rows[e('arMode').selectedIndex-1];
+  e('arText').textContent=a.t;
+  if(a.custom){custom(a,e);return;}
+  e('arPic').innerHTML=a.fig(false);e('arFields').innerHTML=a.fields.map(([l,_,o],i)=>o?S('ar'+i,l,o):F('ar'+i,l)).join('');
+  hook(e,'arFields',()=>{e('arPic').innerHTML=a.fig(false);stat(e,'Ответ изменён. Проверь заново.');},check);e('arCheck').onclick=check;stat(e,'Предскажи результат и уточни пределы.');
+ }
+ function check(){for(const [i,[l,v,o,h]] of a.fields.entries()){
+  try{if(o?e('ar'+i).value!==v:!eqv(e,'ar'+i,v)){stat(e,h,false);return;}}
+  catch(x){stat(e,x.message,false);return;}}
+ e('arPic').innerHTML=a.fig(true);stat(e,'Верно. '+a.done,true);}
+ e('arMode').onchange=reset;reset();
+}
+M.defInt109=h=>model(h,[
+ {n:'№14 · приближение и точное значение',custom:true,t:'Под графиком y=x+1 на [0;2] построй левые прямоугольники. Предскажи нижнюю сумму, затем вычисли точную площадь.'},
+ {n:'№15 · площадь между линиями',t:'Найди площадь между y=2x и y=x². Сами точки пересечения дают пределы.',fields:[
+ f('Левый предел',0,'Из 2x=x² следует x=0 или x=2.'),
+ f('Правый предел',2,'Из 2x=x² следует x=0 или x=2.'),
+ pick('Верхняя функция на интервале','2x',['2x','x²','Ни одна'],'Проверь x=1: 2>1.'),
+ f('Площадь','4/3','Интегрируй 2x−x². На x=2 получишь 4−8/3.')],
+ fig:s=>pic([x=>2*x,x=>x*x],0,2,s?[[0,2,x=>2*x,x=>x*x]]:[],0,'Площадь между кривыми на [0;2]'),
+ done:'Первообразная x²−x³/3; F(2)−F(0)=4/3.'},
+ {n:'№16 · Ньютон–Лейбниц',t:'Вычисли ∫₀²x³ dx. Сравни площадь с прямоугольником высоты 8.',fields:[
+ pick('Первообразная','x⁴/4',['x⁴','x⁴/4','3x²'],'Увеличь показатель и раздели на него.'),
+ f('F(2)',4,'2⁴/4=4.'),
+ f('F(0)',0,'0⁴=0.'),
+ f('Площадь',4,'Вычти нижнюю границу из верхней.')],
+ fig:s=>pic([x=>x**3],0,2,s?[[0,2,x=>x**3,zero]]:[],0,'Площадь под x³ на [0;2]'),done:'S=F(2)−F(0)=4.'},
+ {n:'№17 · площадь и знак',t:'На [0;2] график y=x−1 пересекает ось. Вычисли знаковый интеграл и отдельно площадь.',fields:[
+ f('Координата пересечения',1,'Реши x−1=0.'),
+ f('Знаковый интеграл',0,'Половины равны по модулю и противоположны по знаку.'),
+ f('Площадь',1,'Сложи два треугольника по 1/2.')],
+ fig:s=>pic([x=>x-1],0,2,s?[[0,1,zero,x=>x-1],[1,2,x=>x-1,zero]]:[],0,'Знак интеграла не меняет геометрическую площадь'),done:'Две площади по 1/2. Интеграл 0, площадь 1.'}
+],(a,e)=>{
+ e('arFields').innerHTML=N('riN','Число прямоугольников',4,2,20)+F('riLow','Левая сумма')+S('riReason','Сумма по отношению к площади',['Меньше','Равна','Больше'])+F('riExact','Точная площадь');
+ const fun=x=>x+1,read=()=>e('riN').valueAsNumber;
+ function valid(n){return Number.isInteger(n)&&n>=2&&n<=20;}
+ function draw(s=false){const n=read();e('arPic').innerHTML=valid(n)?pic([fun],0,2,s?[[0,2,fun,zero]]:[],s?0:n,s?'Точная площадь под графиком':'Левые прямоугольники под возрастающим графиком'):'';}
+ function check(){const n=read();if(!valid(n)){stat(e,'Выбери целое число прямоугольников от 2 до 20.',false);return;}
+ try{
+  if(!eqv(e,'riLow',ratText(rat(BigInt(4*n-2),BigInt(n))))||e('riReason').value!=='Меньше'){stat(e,'Высота каждого прямоугольника берётся в левом конце. Их сумма 4−2/n, она меньше площади.',false);return;}
+  if(!eqv(e,'riExact',4)){stat(e,'Проверь разность на границах для x²/2+x.',false);return;}
+ }catch(x){stat(e,x.message,false);return;}
+ draw(true);stat(e,'Верно. При увеличении n зазор 2/n уменьшается. Точная площадь 4.',true);
+ }
+ hook(e,'arFields',()=>{draw(false);stat(e,'Условия изменились. Пересчитай сумму.');},check);e('arCheck').onclick=check;draw();stat(e,'Сравни рисунок и свой прогноз до проверки.');
+});
+const cases=[
+ [18,'объём','y=x+2, [0;1]','π(x+2)²','π(x+2)',x=>x+2,1,'19/3'],
+ [18,'работа','F=3x², [0;2]','3x²','9x⁴',x=>3*x*x,2,'8'],
+ [18,'путь','v=t−2, [0;4]','|t−2|','t−2',x=>x-2,4,'4'],
+ [19,'объём','y=2x, [0;3]','4πx²','2πx',x=>2*x,3,'36'],
+ [19,'работа','F=2x+1, [0;3]','2x+1','(2x+1)²',x=>2*x+1,3,'12'],
+ [19,'путь','v=t+1, [0;3]','t+1','(t+1)²',x=>x+1,3,'15/2'],
+ [20,'объём','y=√x, [0;4]','πx','π√x',Math.sqrt,4,'8'],
+ [20,'работа','F=4−x, [0;4]','4−x','(4−x)²',x=>4-x,4,'8'],
+ [20,'путь','v=1−t, [0;3]','|1−t|','1−t',x=>1-x,3,'5/2'],
+ [30,'площадь','y=3−x и y=1, [0;2]','2−x','3−x',x=>3-x,2,'2'],
+ [30,'работа','F=x²+2, [0;2]','x²+2','(x²+2)²',x=>x*x+2,2,'20/3'],
+ [30,'путь','v=t−1, [0;3]','|t−1|','t−1',x=>x-1,3,'5/2']
+];
+M.appliedInt109=h=>model(h,cases.map(([n,name,desc,val,bad,g,r,w])=>{
+ const q=name==='путь'?x=>Math.abs(g(x)):g,l=name==='площадь'?()=>1:zero;
+ return {
+ n:'№'+n+' · '+name,t:(name==='объём'?'При вращении вокруг Ox найди коэффициент при π: ':name==='работа'?'F в ньютонах, x в метрах. Найди работу в джоулях: ':name==='путь'?'v в м/с, t в секундах. Найди путь: ':'Найди площадь между линиями: ')+desc+'.',
+ fields:[
+ pick('Подынтегральное выражение',val,[bad,val,'Только значение в конце интервала'],name==='объём'?'Диск имеет площадь πr².':name==='путь'?'Интегрируй модуль скорости, учитывая смену знака.':name==='работа'?'Работа — интеграл силы по координате.':'Вычти нижнюю функцию из верхней.'),
+ f('Верхний предел',r,'Возьми фактическую границу из условия.'),
+ f('Точный результат'+(name==='объём'?' без π':''),w,'Вычисли интеграл с учётом границ и, если нужно, разбиения.')],
+ fig:s=>pic(name==='путь'?[g,q]:name==='площадь'?[g,l]:[q],0,r,s&&name!=='объём'?[[0,r,q,l]]:[],0,name==='объём'?'Профиль радиуса дисков вдоль Ox':name==='путь'?'Скорость и её модуль':'Подынтегральная область'),
+ done:'Получено '+w+(name==='объём'?'π куб. ед.':name==='работа'?' Дж':name==='путь'?' м':' кв. ед.')+'.'
+ };
+}));
+})();
