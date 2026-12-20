@@ -5083,7 +5083,7 @@ M.rationalMoves99=h=>lesson(h,movements.map(([name,text,a,b,r,d])=>({
   f('Результат',r,'Пройди шаг из начальной точки в выбранном направлении.'),
   ...(name.startsWith('№35')?[f('Расстояние между исходными числами',2,'Найди модуль вычисленной разности.')]:[])],
  pic:s=>graph(s?[[a,'Старт'],[r,'Итог']]:[],s?[a,r,'Шаг '+Math.abs(b)]:null,true),
- done:'Старт '+a+', '+Math.abs(b)+' '+d.toLowerCase()+', итог '+r+'.'+(name.startsWith('№35')?' Расстояние между исходными числами 2.':'')
+ done:'Старт '+a.toLocaleString('ru-RU')+', '+Math.abs(b).toLocaleString('ru-RU')+' '+d.toLowerCase()+', итог '+r.toLocaleString('ru-RU')+'.'+(name.startsWith('№35')?' Расстояние между исходными числами 2.':'')
 })));
 })();
 ;(()=>{
@@ -5484,4 +5484,117 @@ M.polyActions104=h=>model(h,[
   pic:s=>show(['x³','x²','x','Константа'],['−2x·x²','−2x·(−3x)','−2x·4','нет'],s?['−2','6','−8','0']:null),
   done:'−2x³+6x²−8x. При x=1 обе записи дают −4.'}
 ]);
+})();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="25"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),yes=['Да','Нет'];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1f3e52" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 460 ${n}" role="img" aria-label="Пространственный чертёж на плоскости">${g}</svg></div>`;
+const L=(a,b,c='#245975',d=false)=>`<path d="M${a.slice(0,2)} L${b.slice(0,2)}" stroke="${c}" stroke-width="2.2" fill="none"${d?' stroke-dasharray="6 5"':''}/>`;
+const dot=(a,n)=>`<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="#087a6c"/>`+T(a[0]+9,a[1]-8,n);
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const colors=['#d7ede6','#e3e0f2','#cce7eb','#d9f2f0','#eee2f6','#c9e3ed'];
+const avg=p=>p.reduce((s,v)=>s.map((x,i)=>x+v[i]/p.length),[0,0,0]);
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],prod=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function prism(n,shift=0,cube=false){
+ const ring=cube?[[-1.12,-.75,0],[1.12,-.75,0],[1.12,.75,0],[-1.12,.75,0]]:Array.from({length:n},(_,i)=>[Math.cos(i*2*Math.PI/n),Math.sin(i*2*Math.PI/n),0]);
+ const vox=ring.concat(ring.map(([x,y])=>[x+shift,y,1.5]));
+ const ids=Array.from({length:n},(_,i)=>i),faces=[ids,ids.map(i=>i+n),...ids.map(i=>[i,(i+1)%n,(i+1)%n+n,i+n])];
+ return {vox,faces,base:n};
+}
+const tetra={vox:[[-1,-.8,0],[1,-.8,0],[.2,.9,0],[-.18,-.16,1.75]],faces:[[0,1,2],[0,1,3],[1,2,3],[2,0,3]],base:3};
+function project(p,t){
+ const k=t*Math.PI/180,F=.91,C=Math.cos(k),S=Math.sin(k),Z=[p[0]*C-p[1]*S,p[0]*S+p[1]*C,p[2]-.65];
+ return [Z[0],Z[2]*Math.cos(F)+Z[1]*Math.sin(F),Z[1]*Math.cos(F)-Z[2]*Math.sin(F)];
+}
+function solid(s,t,stage=2,selected=false){
+ const n=s.base,p=s.vox.map(v=>project(v,t)),o=avg(p),k=Math.min(77,100/Math.max(1,...p.map(v=>Math.abs(v[1]-o[1]))),185/Math.max(1,...p.map(v=>Math.abs(v[0]-o[0])))),X=v=>[230+k*(v[0]-o[0]),124-k*(v[1]-o[1]),v[2]];
+ const front=s.faces.map(face=>{
+  const a=p[face[0]],b=p[face[1]],c=p[face[2]],v=cross(sub(b,a),sub(c,a)),d=prod(v,sub(a,o));return d*v[2]>1e-9;
+ });
+ const get=i=>X(p[i]),edges=new Map();
+ const faces=s.faces.map((face,j)=>({face,j,z:avg(face.map(i=>p[i]))[2]})).sort((a,b)=>a.z-b.z);
+ let g='';
+ if(stage>=2)for(const {face,j} of faces)if(front[j])g+=`<polygon points="${face.map(i=>get(i).slice(0,2).join(',')).join(' ')}" fill="${colors[j%colors.length]}" opacity=".84"/>`;
+ for(const [j,face] of s.faces.entries())for(let t=0;t<face.length;t++){
+  const a=face[t],b=face[(t+1)%face.length],k=[Math.min(a,b),Math.max(a,b)].join('-');if(!edges.has(k))edges.set(k,{a,b,j:[]});edges.get(k).j.push(j);
+ }
+ for(const {a,b,j} of edges.values()){
+  if(stage===0&&Math.max(a,b)>=n)continue;
+  if(stage===1&&(a<n)!==(b<n))continue;
+  g+=L(get(a),get(b),j.some(x=>front[x])?'#245975':'#7d8e9f',!j.some(x=>front[x]));
+ }
+ if(stage>=2)for(const [i,pt] of p.entries())g+=dot(get(i),'ABCDEFGHJKLM'[i]);
+ if(stage===1&&s===tetra)g+=dot(get(3),'D');
+ if(selected&&s.diagonals)g+=L(get(0),get(2),'#a34d2c',true)+L(get(0),get(6),'#885a9a')+L(get(2),get(6),'#a34d2c',true);
+ if(selected)g+=T(230,252,'Скрытые рёбра штрихом; видимые сплошными');
+ return box(g,270);
+}
+M.stereoFrames105=h=>{
+ const e=E(h),sets=['№1 · тетраэдр','№1 · прямоугольный параллелепипед','№4 · треугольная призма'];
+ h.innerHTML=S('sfMode','Фигура',sets)+'<h3 id="sfText"></h3><div id="sfPic"></div><div id="sfFields" class="frac-form"></div><button id="sfCheck" type="button">Проверить чертёж</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('sfMode').selectedIndex-1),figs=[tetra,prism(4,0,true),prism(3)];
+ function pic(s=false){e('sfPic').innerHTML=solid(figs[ix()],e('sfRot').valueAsNumber,e('sfStage').selectedIndex<2?0:e('sfStage').selectedIndex===2?1:2,s);}
+ function setup(){
+  if(!e('sfMode').value)e('sfMode').selectedIndex=1;
+  const i=ix();
+  e('sfText').textContent=i===0?'Подпиши основание и вынеси вершину вне его плоскости.':'Нарисуй два основания, затем соедини соответствующие вершины.';
+  e('sfFields').innerHTML=N('sfRot','Поворот, °',25,-75,75)+S('sfStage','Этап эскиза',[i===0?'Нижний треугольник':'Первое основание',i===0?'Наметить вершину':'Оба основания','Добавить соединяющие рёбра'])+
+  S('sfRule','Что надо учесть при изображении?',i===0?['Вершина вне основания','Все четыре точки в одной плоскости']:i===1?['Основания равны и параллельны; боковые грани прямоугольны','Основания должны быть разными']:['Два равных и параллельных основания','Только одна грань'])+
+  F('sfV','Вершин')+F('sfE','Рёбер')+F('sfF','Граней');
+  e('sfStage').selectedIndex=1;pic();hook(e,'sfFields',()=>{pic();stat(e,'Эскиз изменился. Проверь новый результат.');},check);
+  stat(e,'Построй каркас и посчитай видимые и скрытые элементы вместе.');
+ }
+ function check(){const i=ix(),[v,n,f]=[[4,6,4],[8,12,6],[6,9,5]][i];
+  if(!Number.isFinite(e('sfRot').valueAsNumber)||Math.abs(e('sfRot').valueAsNumber)>75){stat(e,'Поворот от −75° до 75°.',false);return;}
+  if(e('sfStage').selectedIndex!==3||e('sfRule').selectedIndex!==1){stat(e,'Полный чертёж соединяет вершины рёбрами и включает скрытые части. Укажи свойство выбранного тела.',false);return;}
+  try{if(!eqv(e,'sfV',v)||!eqv(e,'sfE',n)||!eqv(e,'sfF',f)){stat(e,'Посчитай все грани, рёбра и вершины, в том числе скрытые.',false);return;}}catch(x){stat(e,x.message,false);return;}
+  pic(true);stat(e,'Верно. Вершин '+v+', рёбер '+n+', граней '+f+'.',true);
+ }
+ e('sfMode').onchange=setup;e('sfCheck').onclick=check;setup();
+};
+M.polyAngle105=h=>{
+ const e=E(h),o=[225,150],vector=[[1.5,0,0],[0,1.5,0],[0,0,1.65]];
+ const sets=['Не выбрана','Грань AOB','Грань BOC','Грань COA'];
+ h.innerHTML='<p>Включи три угловые грани при O. Отметь, чем фигура отличается от замкнутого тела.</p><div id="agFields" class="frac-form">'+N('agRot','Поворот, °',25,-60,60)+S('agA','Первая грань',sets.slice(1))+S('agB','Вторая грань',sets.slice(1))+S('agC','Третья грань',sets.slice(1))+F('agEdges','Рёбер из O')+S('agSolid','Это замкнутое тело?',yes)+'</div><div id="agPic"></div><button id="agCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const indices=()=>['agA','agB','agC'].map(k=>e(k).selectedIndex).filter(x=>x>0).map(x=>x-1);
+ function draw(s=false){const a=indices(),rot=e('agRot').valueAsNumber;
+ if(!Number.isInteger(rot)||Math.abs(rot)>60){e('agPic').replaceChildren();return;}
+ const origin=project([0,0,0],rot);const ends=vector.map(x=>{const z=project(x,rot);return [o[0]+70*(z[0]-origin[0]),o[1]-70*(z[1]-origin[1])];});
+ const g=[...new Set(a)].map((k)=>`<polygon points="${o} ${ends[k]} ${ends[(k+1)%3]}" fill="${colors[k]}" opacity=".88"/>`).join('')+ends.map((p,i)=>L(o,p)+dot(p,'ABC'[i])).join('')+dot(o,'O')+(s?T(225,239,'Три угловые грани, основание не замкнуто'):'');
+ e('agPic').innerHTML=box(g,258);}
+ function check(){try{
+  if(!Number.isInteger(e('agRot').valueAsNumber)||Math.abs(e('agRot').valueAsNumber)>60){stat(e,'Выбери поворот от −60° до 60°.',false);return;}
+  if(new Set(indices()).size!==3||!eqv(e,'agEdges',3)||e('agSolid').value!=='Нет'){stat(e,'Нужно три разные грани при одной вершине, три выходящих ребра. Замкнутого основания нет.',false);return;}
+ }catch(err){stat(e,err.message,false);return;}draw(true);stat(e,'Верно. Рёбра — три луча из O, три грани между соседними лучами.',true);}
+ hook(e,'agFields',()=>{draw();stat(e,'Чертёж изменён. Проверь заново.');},check);e('agCheck').onclick=check;draw();stat(e,'Выбери три разные угловые грани.');
+};
+M.prismFrame105=h=>{
+ const e=E(h),sets=['№5 · построить призму','№6 · диагональ'];
+ h.innerHTML=S('pfMode','Действие',sets)+'<h3 id="pfTask"></h3><div id="pfPic"></div><div id="pfFields" class="frac-form"></div><button id="pfCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>e('pfMode').selectedIndex===2?1:0,n=()=>Number(e('pfN')?.value||3),s=()=>e('pfTilt')?.valueAsNumber||0;
+ function draw(show=false){if(ix()===0){const a=e('pfTilt').valueAsNumber;e('pfPic').innerHTML=Number.isFinite(a)&&Math.abs(a)<=7?solid(prism(n(),a/10),27,Math.max(0,e('pfJoin').selectedIndex-1),show):'';}
+  else {const q=prism(4,0,true);q.vox=q.vox.map(([x,y,z])=>[x*3/2.24,y*4/1.5,z*12/1.5]);q.diagonals=true;e('pfPic').innerHTML=solid(q,30,2,show);if(show)e('pfPic').innerHTML+=box(T(224,27,'√(3²+4²)=5; √(5²+12²)=13'),54);}
+ }
+ function reset(){if(!e('pfMode').value)e('pfMode').selectedIndex=1;
+  if(ix()===0){e('pfTask').textContent='Выбери основание и сдвиг, собери призму. Различи высоту и боковое ребро.';
+  e('pfFields').innerHTML=S('pfN','Сторон в основании',['3','4','5'])+N('pfTilt','Боковой сдвиг основания (условные деления)',0,-7,7)+S('pfJoin','Что построить?',['Первое основание','Два основания','Два основания и соответствующие рёбра'])+S('pfKind','Вид',['Прямая','Наклонная'])+F('pfE','Число всех рёбер');
+  e('pfN').selectedIndex=1;e('pfJoin').selectedIndex=1;
+  }else{e('pfTask').textContent='Прямоугольная призма 3 см × 4 см × 12 см. Найди диагональ основания и пространственную диагональ.';e('pfFields').innerHTML=F('pfBase','Диагональ основания, см')+F('pfSpace','Пространственная диагональ, см');}
+  hook(e,'pfFields',()=>{draw(false);stat(e,'Чертёж или ответ изменён.');},check);draw();stat(e,'Учитывай скрытые элементы и прямой угол между высотой и основанием.');
+ }
+ function check(){try{
+  if(ix()===0){
+   const a=e('pfTilt').valueAsNumber;if(!Number.isInteger(a)||Math.abs(a)>7){stat(e,'Выбери целый сдвиг от −7 до 7.',false);return;}
+   if(e('pfJoin').selectedIndex!==3||e('pfKind').value!==(a?'Наклонная':'Прямая')||!eqv(e,'pfE',3*n())){stat(e,'Соедини соответствующие вершины двух оснований. Нулевой сдвиг даёт прямую призму. Число рёбер равно 3n.',false);return;}
+   draw(true);stat(e,'Верно. Рёбер '+3*n()+'. Высота перпендикулярна основаниям.',true);
+  }else{
+   if(!eqv(e,'pfBase',5)||!eqv(e,'pfSpace',13)){stat(e,'Сначала √(3²+4²), затем используй высоту 12 как второй катет.',false);return;}
+   draw(true);stat(e,'Верно. Диагональ основания 5 см, пространственная 13 см.',true);
+  }
+ }catch(err){stat(e,err.message,false);}}
+ e('pfMode').onchange=reset;e('pfCheck').onclick=check;reset();
+};
 })();
