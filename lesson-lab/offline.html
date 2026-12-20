@@ -7355,6 +7355,7 @@ if(typeof document!=='undefined'){
   refreshSearch();
  }
  const publicVideos={
+  planeSphere11:{slug:'plane-sphere-11',len:'24 с',title:'Сечение сферы: окружность, касание, нет пересечения',steps:['Возьми R = 5 и d = 3. Радиус сечения: r² = 25 − 9 = 16, то есть r = 4.','Выбери d = 4 и сначала предскажи радиус. Затем проверь: r² = 25 − 16 = 9, значит r = 3. В подробной модели сравни высоты z = 4 и z = −4: расстояние d = |z| одинаковое.','Сравни два случая. При d = 5 плоскость касается сферы в одной точке. При d = 6 общих точек нет.']},
   lineGraph57:{slug:'line-graph-57',len:'24 с',title:'Как k и b меняют прямую',steps:['При b = 0 измените k: сначала 1, затем 2, затем −2. Меняется наклон; все три прямые проходят через начало координат.','При k = −2, b = 0 и x = 3 получаем y = (−2) × 3 = −6.','Поднимите b от 0 до 3, не меняя k. Прямая параллельно сдвинется вверх; при том же x = 3 получим y = −3.']},
   math5review:{slug:'math5review',len:'25 с',title:'Порции и остаток: 7/8 л по 1/4 л',steps:['Перепиши размер порции в тех же долях: 1/4 л = 2/8 л.','В 7/8 л выдели по две восьмых подряд, пока хватает на полный стакан.','Три стакана полны, осталась 1/8 л. Проверь: 3 × 1/4 + 1/8 = 7/8.']},
   inputOutput25:{slug:'input-output-25',len:'23 с',title:'Как Python сохраняет ведущий ноль',steps:['Введите 07. input() сохраняет строку code = "07".','Для расчёта преобразуйте копию: int(code) × 12 = 7 × 12 = 84.','В f-строку подставьте исходный code для подписи и число total для цены: «Заказ 07: 84 ₸».']}
@@ -7428,6 +7429,10 @@ if(typeof document!=='undefined'){
   compactControls();
   const n=lesson.querySelector('nav[aria-label="Режим урока"]')||hero;
   const model=globalThis.LessonMotion?.mount(k,n);
+  if(k==='planeSphere11'){
+   const full=$('seriesModel');
+   if(full){const hint=document.createElement('p');hint.className='muted';hint.textContent='В ролике плоскость поднимают выше центра: возьми z = 3, 4, 5 или 6. Здесь z — высота со знаком, а расстояние d = |z|. Сравни z = 4 и z = −4.';full.before(hint);}
+  }
   if(model){model.hidden=step>1;if(k==='pctGrid77')pctLink(model);button.remove();}
   else{
    const explore=$('stage1'); if(explore){
