@@ -1,0 +1,198 @@
+/* Seven original, offline-friendly mini investigations. No external code, media
+   autoplay, telemetry, or changes to the existing exercise/answer storage. */
+(()=>{
+'use strict';
+const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=(x,y,s,{size=18,anchor='middle',fill='#142b44'}={})=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" fill="${fill}">${html(s)}</text>`;
+const svg=(alt,body)=>`<svg viewBox="0 0 440 156" role="img" aria-label="${html(alt)}" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="438" height="154" rx="16" fill="#f8fbff" stroke="#c8d6e6"/>${body}</svg>`;
+const badge=(x,y,w,h,s,fill='#dff7ed')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="#829db7"/>`+t(x+w/2,y+h/2+6,s,{size:16});
+const f=x=>String(x).replaceAll('.',',').replaceAll('-','−');
+const rational=s=>{const z=s.trim().replace('−','-').replace(',','.');if(!z)return NaN;const a=z.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);if(a)return Number(a[2])?Number(a[1])/Number(a[2]):NaN;return /^[+-]?\d+(?:\.\d+)?$/.test(z)?Number(z):NaN};
+const number=(s,n)=>rational(s)===n;
+const norm=s=>s.trim().replace(/\s+/g,' ').replace(/[−–]/g,'-').replace(/\s*([;:\[\]()])\s*/g,'$1');
+const versions={
+ pctGrid77:{
+  heading:'Сколько клеток закрасим?',lead:'Выбери дробь. Предскажи процент, затем закрась часть сотни по шагам.',
+  select:'Доля от целого',options:[['1/4 квадрата',25],['3/10 квадрата',30],['1/2 квадрата',50],['3/4 квадрата',75]],
+  prompt:'Сколько это процентов?',key:o=>o[1],check:(s,k)=>number(s.replace(/%\s*$/,''),k),
+  hint:()=> 'В квадрате 100 клеток. Раздели 100 на знаменатель и возьми столько частей, сколько показывает числитель.',
+  labels:['Пустая сетка из 100 клеток','Закрашиваем нужную часть','Считаем долю от сотни'],
+  draw:(o,p)=>{
+   const count=Math.min(o[1],Math.floor(o[1]*p)),cell=12;
+   let s=t(101,43,o[0],{size:21})+t(335,104,p>=2?o[1]+'%':'100 клеток',{size:20});
+   for(let i=0;i<100;i++)s+=`<rect x="${165+(i%10)*cell}" y="${18+Math.floor(i/10)*cell}" width="${cell}" height="${cell}" rx="1" fill="${i<count?'#6dd3ad':'#edf3fc'}" stroke="#6685a6" stroke-width=".6"/>`;
+   return svg('Сетка из 100 клеток; зелёных '+count,s);
+  },report:(o,p)=>p>=2?'Закрашено '+o[1]+' из 100, то есть '+o[1]+'%.':p?'Закрашиваем клетки, а не меняем целое.':'Одна клетка из ста — один процент.'
+ },
+
+ math5review:{
+  heading:'Разлей воду по стаканам',lead:'Сначала угадай, сколько стаканов заполнятся целиком. Затем проверь наливом.',
+  select:'Объём и порция',options:[['5/4 л, стакан 3/8 л',10,3],['3/4 л, стакан 1/4 л',6,2],['7/8 л, стакан 1/4 л',7,2],['1/8 л, стакан 1/4 л',1,2]],
+  prompt:'Сколько будет полных стаканов?',ready:o=>'Сравни объём в кувшине и вместимость одного стакана.',
+  key:o=>Math.floor(o[1]/o[2]),check:number,
+  hint:()=> 'Считай только стаканы, наполненные до линии. Недолитый стакан в число полных не входит.',
+  labels:['Исходный объём','Переливаем по порциям','Полные стаканы и остаток'],
+  draw:(o,p)=>{
+   const amount=o[1],capacity=o[2],full=Math.floor(amount/capacity),rem=amount%capacity,total=full+(rem?1:0);
+   const moved=p<=1?p*amount:amount;
+   const remain=(amount-moved)/amount;
+   const water='#128fd1',liquid='#67d3fa';
+   let s=`<path d="M37 35h55l7 15v70H37z" fill="#e1f4ff" stroke="#244566" stroke-width="3"/><rect x="41" y="${114-64*remain}" width="54" height="${64*remain}" rx="2" fill="${liquid}"/><path d="M98 60q26-18 27 12q-3 24-27 32" fill="none" stroke="#244566" stroke-width="3"/>`;
+   if(p>0&&p<1){const cx=166+Math.min(total-1,Math.floor(moved/capacity))*61+22;s+=`<path d="M101 48Q${(101+cx)/2} 15 ${cx} 68" stroke="${water}" stroke-width="6" stroke-linecap="round" fill="none"/>`;}
+   for(let i=0;i<total;i++){
+    const x=166+i*61,lv=Math.max(0,Math.min(capacity,moved-i*capacity))/capacity;
+    s+=`<rect x="${x+3}" y="${119-lv*45}" width="38" height="${lv*45}" rx="2" fill="${liquid}"/><path d="M${x} 69v51q0 5 5 5h34q5 0 5-5V69M${x} 74h44" fill="none" stroke="#244566" stroke-width="2.5"/>`;
+    if(p>=1)s+=t(x+22,144,i<full?'полный':'остаток',{size:11});
+   }
+   s+=t(68,143,'Кувшин',{size:12})+t(252,29,'Порция '+(capacity===2?'1/4':'3/8')+' л',{size:16});
+   return svg('Кувшин и '+total+' стакан(а); '+(p>=1?'полных: '+full:'шаг переливания'),s);
+  },
+  report:(o,p)=>p>=2?`Полных стаканов: ${Math.floor(o[1]/o[2])}. Осталось ${o[1]%o[2]?o[1]%o[2]+'/8':'0'} л.`:p?'В каждый стакан наливаем не больше его вместимости.':'Объём в кувшине ещё не разделён.'
+ },
+ solveSystem86:{
+  heading:'Погаси противоположные слагаемые',lead:'Сложи две строки и найди обе неизвестные. Сначала предскажи только y.',
+  select:'Система',options:[['x + y = 11; x − y = 3',11,3],['x + y = 9; x − y = 1',9,1],['x + y = 8; x − y = 4',8,4]],
+  prompt:'Чему равен y?',key:o=>(o[1]-o[2])/2,check:number,
+  hint:()=> 'После сложения строк получается уравнение только для x. Подставь найденный x в первую строку и найди y.',
+  labels:['Две исходные строки','Сворачиваем +y и −y','Подставляем x обратно'],
+  draw:(o,p)=>{
+   const k=Math.min(1,p),m=(o[1]+o[2])/2,n=(o[1]-o[2])/2;
+   let s=badge(46,23,54,39,'x')+badge(46,86,54,39,'x')+badge(110,23+25*k,54,39,'+y','#e9dffe')+badge(110,86-29*k,54,39,'−y','#ffe2d6')+badge(180,23,70,39,'= '+o[1],'#eef4fa')+badge(180,86,70,39,'= '+o[2],'#eef4fa');
+   if(p>=1)s+=badge(285,31,110,34,'2x = '+(o[1]+o[2]))+badge(285,85,110,34,p>=2?'y = '+n:'x = '+m,'#fff0c2');
+   return svg('Две строки системы. '+(p>=1?'Слагаемые с y сократились.':''),s);
+  },report:(o,p)=>p>=2?'Подстановка даёт y = '+((o[1]-o[2])/2)+'. Проверь обе исходные строки.':p?'Слагаемые +y и −y дают ноль. Правые части тоже складываем.':'Сложи первое уравнение со вторым.'
+ },
+ compareGraphs7:{
+  heading:'На какую ветвь попадёт точка?',lead:'Сначала вычисли y. Затем проследи до точки на графике.',
+  select:'Параметр и x',options:[['k = −6, x = −2',-6,-2],['k = 8, x = −2',8,-2],['k = −8, x = 4',-8,4],['k = 6, x = 2',6,2]],
+  prompt:'Чему равен y?',key:o=>o[1]/o[2],check:number,
+  hint:()=> 'Вычисли k : x. Проверь знак частного: знаки у k и x совпадают или различаются?',
+  labels:['Оси и выбранный x','Строим обе ветви y = k/x','Находим точку (x; y)'],
+  draw:(o,p)=>{
+   const k=o[1],u=o[2],y=k/u,X=a=>220+32*a,Y=b=>82-12*b;
+   let s=`<path d="M50 82H400M220 140V12" fill="none" stroke="#31516d" stroke-width="2"/>`+t(404,76,'x',{size:13})+t(232,19,'y',{size:13});
+   for(const n of [-4,-2,2,4])s+=`<path d="M${X(n)} 79v6M217 ${Y(n)}h6" stroke="#5f7892"/>`+t(X(n),99,f(n),{size:12});
+   const max=Math.min(1,p);
+   for(const sign of [-1,1]){
+    const series=Array.from({length:40},(_,i)=>{const a=sign*(Math.abs(k)/5+(5-Math.abs(k)/5)*i/39);return X(a)+','+Y(k/a);});
+    const x=series.slice(0,Math.floor(series.length*max));
+    if(x.length>1)s+=`<polyline points="${x.join(' ')}" fill="none" stroke="#6745cd" stroke-width="3.5"/>`;
+   }
+   s+=`<path d="M${X(u)} 82V${p>=2?Y(y):75}" stroke="#95244f" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+   if(p>=2)s+=`<circle cx="${X(u)}" cy="${Y(y)}" r="6" fill="#f06b42" stroke="#79274b"/>`+t(X(u)+8,Y(y)-10,'('+f(u)+'; '+f(y)+')',{size:13});
+   return svg('Оси, гипербола y=k/x и выбранный x '+f(u),s);
+  },report:(o,p)=>p>=2?'y = '+f(o[1]/o[2])+'. В этой точке xy = '+f(o[1])+'.':p?'Ветви строятся отдельно: при x=0 значений нет.':'Выбран x = '+f(o[2])+'.'
+ },
+ triangleIneq7:{
+  heading:'Замкнутся ли три стержня?',lead:'Выбери длину x, предскажи результат и проверь, сходятся ли концы.',
+  select:'Две стороны 5 и 9, третья x',options:[['x = 9',9],['x = 4',4],['x = 5',5],['x = 14',14],['x = 15',15]],
+  prompt:'Получится настоящий треугольник?',choices:['Да','Нет'],key:o=>o[1]>4&&o[1]<14?'Да':'Нет',check:(s,n)=>s===n,
+  hint:()=> 'Проверь обе строгие границы: x больше разности 9−5 и меньше суммы 9+5. Равенство даёт прямую, не треугольник.',
+  labels:['Кладём сторону длиной 9','Поворачиваем два подвижных стержня','Сверяем концы и границы'],
+  draw:(o,p)=>{
+   const x=o[1],B=236,A=137,O=112,L=11;const legal=x>=4&&x<=14;
+   const cs=Math.max(-1,Math.min(1,(25+81-x*x)/90)),phi=Math.acos(cs);
+   const bx=legal?A+5*L*Math.cos(phi):A-5*L,by=legal?O-5*L*Math.sin(phi):O;
+   const theta=Math.atan2(Math.max(0,O-by),B-bx),k=Math.min(1,p);
+   const e1=[A+5*L*Math.cos(k*(legal?phi:Math.PI)),O-5*L*Math.sin(k*(legal?phi:Math.PI))];
+   const e2=[B-x*L*Math.cos(k*theta),O-x*L*Math.sin(k*theta)];
+   return svg('Отрезки длиной 5, 9 и '+x+(p>=2?'; '+(x>4&&x<14?'треугольник замкнут':'треугольника нет'):''),`<path d="M${A} ${O}H${B}" stroke="#25445e" stroke-width="6"/><path d="M${A} ${O}L${e1.join(' ')}" stroke="#0b8e72" stroke-width="6" stroke-linecap="round"/><path d="M${B} ${O}L${e2.join(' ')}" stroke="#dc663e" stroke-width="6" stroke-linecap="round"/>`+t(A-37,31,'5',{size:19,fill:'#075f51'})+t(B+37,31,String(x),{size:19,fill:'#8f3017'})+t((A+B)/2,143,'9',{size:17}));
+  },report:(o,p)=>p>=2?(o[1]>4&&o[1]<14?'Концы сомкнулись не на одной прямой.':'Треугольник не получился: границы 4 и 14 строгие.'):'Длины стержней не меняются при повороте.'
+ },
+ logInequalities76:{
+  heading:'Какие точки останутся после фильтра?',lead:'Прочитай знак и проверь, попадает ли точка x = −1 в ответ.',
+  select:'Неравенство',options:[['log₀,₅(x+2) > 0',false],['log₀,₅(x+2) ≥ 0',true]],
+  prompt:'Входит ли x = −1?',choices:['Да','Нет'],key:o=>o[1]?'Да':'Нет',check:(s,n)=>s===n,
+  hint:()=> 'Подставь x = −1 в аргумент. Сравни логарифм единицы с нулём и посмотри, допускает ли знак равенство.',
+  labels:['Проверяем допустимость аргумента','Учитываем убывание логарифма','Пересекаем ограничения'],
+  draw:(o,p)=>{
+   let s=`<path d="M34 99h365m0 0-10-5m10 5-10 5" fill="none" stroke="#31516d" stroke-width="2.5"/>`;
+   for(let i=0;i<6;i++)s+=`<path d="M${70+i*60} 95v8" stroke="#31516d"/>`+t(70+i*60,126,f(i-3),{size:14});
+   if(p>0)s+=`<path d="M130 53H${130+265*Math.min(1,p)}" stroke="#4da9d8" stroke-width="6"/><circle cx="130" cy="53" r="5" fill="white" stroke="#1b6590" stroke-width="2"/>`+t(122,35,'x > −2',{size:15});
+   if(p>=1)s+=`<path d="M${190-158*Math.min(1,p-1)} 76H190" stroke="#ff8e68" stroke-width="6"/><circle cx="190" cy="76" r="5" fill="${o[1]?'#ff8e68':'white'}" stroke="#934122" stroke-width="2"/>`+t(267,77,o[1]?'x ≤ −1':'x < −1',{size:15});
+   if(p>=2)s+=`<path d="M130 99H190" stroke="#7141bf" stroke-width="7"/><circle cx="130" cy="99" r="6" fill="white" stroke="#533193" stroke-width="3"/><circle cx="190" cy="99" r="6" fill="${o[1]?'#7141bf':'white'}" stroke="#533193" stroke-width="3"/>`;
+   return svg('Числовая прямая. '+(p>=2?'Пересечение между минус двумя и минус единицей.':''),s);
+  },report:(o,p)=>p>=2?'Пересечение: '+(o[1]?'(−2; −1]':'(−2; −1)')+'.':p?'Основание 0,5 меньше единицы, поэтому сравнение аргументов идёт в обратную сторону.':'Аргумент обязательно положительный.'
+ },
+ pyramidFoot106:{
+  heading:'Опусти точку на основание',lead:'Проверь, куда попадёт вертикальная проекция. Важны обе координаты.',
+  select:'Координаты вершины',options:[['S = (−1; 2; 4)',-1,2],['S = (0; 0; 4)',0,0],['S = (1; 0; 4)',1,0],['S = (1; 1; 4)',1,1]],
+  prompt:'Где находится H?',choices:['Внутри','На стороне','В вершине','Вне основания'],key:o=>Math.abs(o[1])>1||Math.abs(o[2])>1?'Вне основания':Math.abs(o[1])===1&&Math.abs(o[2])===1?'В вершине':Math.abs(o[1])===1||Math.abs(o[2])===1?'На стороне':'Внутри',check:(s,n)=>s===n,
+  hint:()=> 'Сравни и x, и y с промежутком от −1 до 1. Одной координаты на границе недостаточно.',
+  labels:['Смотрим на вершину и квадрат','Двигаемся вертикально вниз','Проверяем координаты H'],
+  draw:(o,p)=>{
+   const P=(x,y,z=0)=>[222+48*x+34*y,105+19*x-14*y-16*z];
+   const base=[P(-1,-1),P(1,-1),P(1,1),P(-1,1)],S=P(o[1],o[2],4),H=P(o[1],o[2]),a=P(o[1],o[2],4*(1-Math.min(1,p)));
+   let s=`<polygon points="${base.join(' ')}" fill="#cfe7ff" stroke="#426b99" stroke-width="2.5"/>`;
+   for(const v of base)s+=`<path d="M${S.join(' ')}L${v.join(' ')}" stroke="#809cb6" stroke-width="1.6" />`;
+   if(p>0)s+=`<path d="M${S.join(' ')}V${a[1]}" stroke="#ab3e24" stroke-width="3" stroke-dasharray="5 4"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="#ef865f"/>`;
+   s+=`<circle cx="${S[0]}" cy="${S[1]}" r="5" fill="#293e89"/>`+t(S[0]+13,S[1]-5,'S',{size:14});
+   if(p>=1)s+=t(H[0]+14,H[1]+7,'H',{size:15,fill:'#842a1a'});
+   return svg('Квадрат в плоскости z=0, вершина S'+(p>=1?' и её вертикальная проекция H':''),s);
+  },report:(o,p)=>p>=2?'H = ('+f(o[1])+'; '+f(o[2])+'; 0). Сравни обе координаты с диапазоном [−1; 1].':p?'Меняется только высота z.':'Основание: x и y от −1 до 1.'
+ },
+ inputOutput25:{
+  heading:'Проведи данные через мини-программу',lead:'Предскажи строку вывода. Затем пошагово проведи код заказа от ввода до экрана.',
+  select:'Код заказа (цена 12 ₸ за единицу)',options:[['03', '03'],['07','07'],['12','12']],
+  prompt:'Какая строка появится?',key:o=>'Заказ '+o[1]+': '+Number(o[1])*12+' ₸',check:(s,n)=>norm(s)===norm(n),
+  hint:()=> 'Для текста оставь исходную строку code. Преобразование int(code) нужно только для умножения.',
+  labels:['Ввод: строка code','Вычисление: int(code) × 12','Вывод: исходный код и итог'],
+  draw:(o,p)=>{
+   let s=badge(19,29,123,44,'code = "'+o[1]+'"','#ddf5ff')+badge(160,29,117,44,p>=1?'total = '+Number(o[1])*12:'int(code) × 12','#e9e0ff')+badge(291,29,129,44,p>=2?'На экране':'print(…)','#d5f6ea');
+   const x=72+134*Math.min(2,p);
+   s+=`<path d="M72 98h310" stroke="#849bb0" stroke-width="2" stroke-dasharray="4 4"/><circle cx="${x}" cy="98" r="9" fill="#ff9860" stroke="#9a411d" stroke-width="2"/>`;
+   if(p>=2)s+=t(220,132,'Заказ '+o[1]+': '+Number(o[1])*12+' ₸',{size:22});
+   return svg('Три шага: ввод, вычисление, вывод.',s);
+  },report:(o,p)=>p>=2?'Вывод: Заказ '+o[1]+': '+Number(o[1])*12+' ₸.':p?'int(code) для вычисления: '+Number(o[1])+'. Исходная строка code не меняется.':'input() сохраняет строку, включая ведущий ноль.'
+ }
+};
+function mount(k,hero){
+ const m=versions[k];if(!m||!hero)return;
+ const host=document.createElement('section');host.className='lm-panel';host.setAttribute('aria-label',m.heading);
+ host.innerHTML=`<div class="lm-top"><div><p class="lv-label">Интерактивная анимация</p><h2>${html(m.heading)}</h2><p>${html(m.lead)}</p></div><label class="lm-case">${html(m.select)}<select data-lm="case">${m.options.map((o,i)=>`<option value="${i}">${html(o[0])}</option>`).join('')}</select></label></div><div class="lm-grid"><div class="lm-picture" data-lm="figure"></div><form class="lm-guess"><label>${html(m.prompt)}${m.choices?`<select data-lm="answer"><option value="">Выбери ответ</option>${m.choices.map(o=>`<option>${html(o)}</option>`).join('')}</select>`:`<input data-lm="answer" type="text" autocomplete="off" ${k==='inputOutput25'?'':'inputmode="decimal"'} maxlength="50">`}</label><button class="primary" type="submit">Проверить прогноз</button><p data-lm="feedback" role="status"></p></form></div><div class="lm-tools"><button type="button" data-lm="back" aria-label="Предыдущий шаг">← Шаг</button><button type="button" data-lm="next" aria-label="Следующий шаг">Шаг →</button><button type="button" data-lm="play">Воспроизвести</button><button type="button" data-lm="pause" disabled>Пауза</button><button type="button" data-lm="reset">Сначала</button><label class="lm-reduce"><input type="checkbox" data-lm="reduce"> Без плавного движения</label></div><p class="lm-step" data-lm="step" role="status"></p>`;
+ hero.after(host);
+ const el=id=>host.querySelector('[data-lm="'+id+'"]'), media=matchMedia('(prefers-reduced-motion: reduce)');
+ let opt=m.options[0],phase=0,p=0,run=0,raf=0,last=null;
+ el('reduce').checked=media.matches;
+ function ticks(){
+  el('step').textContent=(phase+1)+' из 3 · '+m.labels[phase]+'. '+m.report(opt,phase);
+  el('back').disabled=phase===0;el('next').disabled=phase===2;el('pause').disabled=!run;
+  el('play').disabled=!!run;
+ }
+ function repaint(){el('figure').innerHTML=m.draw(opt,p);}
+ function pause(){if(raf)cancelAnimationFrame(raf);raf=0;run=0;last=null;el('pause').disabled=true;el('play').disabled=false;}
+ function set(n){phase=n;p=n;ticks();repaint();}
+ function clear(){pause();el('feedback').textContent='';delete el('feedback').dataset.ok;el('answer').value='';set(0);}
+ function frame(now){
+  if(!host.isConnected||host.hidden){pause();return}
+  if(last!==null)p=Math.min(2,p+(now-last)/890);
+  last=now;
+  if(Math.floor(p)!==phase){phase=Math.floor(p);ticks()}
+  repaint();
+  if(p<2)raf=requestAnimationFrame(frame);else pause();
+ }
+ el('back').onclick=()=>{pause();set(Math.max(0,phase-1))};
+ el('next').onclick=()=>{pause();set(Math.min(2,phase+1))};
+ el('play').onclick=()=>{
+  if(el('reduce').checked||media.matches){pause();set(phase===2?0:phase+1);return}
+  if(p>=2)set(0);
+  run=1;el('pause').disabled=false;el('play').disabled=true;last=null;raf=requestAnimationFrame(frame);
+ };
+ el('pause').onclick=pause;el('reset').onclick=clear;
+ el('reduce').onchange=()=>{pause();set(phase);el('play').textContent=el('reduce').checked?'Следующий кадр':'Воспроизвести'};
+ el('case').onchange=()=>{opt=m.options[Number(el('case').value)];clear()};
+ el('answer').oninput=()=>{el('feedback').textContent='';delete el('feedback').dataset.ok};
+ host.querySelector('form').onsubmit=e=>{
+  e.preventDefault();pause();
+  const val=el('answer').value;
+  if(!val.trim()){el('feedback').textContent='Сначала введи или выбери прогноз.';return}
+  const ok=m.check(val,m.key(opt));
+  el('feedback').dataset.ok=String(ok);
+  el('feedback').textContent=ok?'Верно. Проверь по шагам или воспроизведи исследование.':m.hint(opt);
+ };
+ if(media.matches)el('play').textContent='Следующий кадр';
+ set(0);
+ return host;
+}
+globalThis.LessonMotion={mount,versions};
+})();

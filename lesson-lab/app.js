@@ -251,17 +251,79 @@ if(typeof document!=='undefined'){
   if(key)liveSearch.set('topic',key);else liveSearch.delete('topic');
   refreshSearch();
  }
+ const publicVideos={
+  math5review:{slug:'math5review',len:'25 с',title:'Порции и остаток: 7/8 л по 1/4 л',steps:['Перепиши размер порции в тех же долях: 1/4 л = 2/8 л.','В 7/8 л выдели по две восьмых подряд, пока хватает на полный стакан.','Три стакана полны, осталась 1/8 л. Проверь: 3 × 1/4 + 1/8 = 7/8.']},
+  inputOutput25:{slug:'input-output-25',len:'23 с',title:'Как Python сохраняет ведущий ноль',steps:['Введите 07. input() сохраняет строку code = "07".','Для расчёта преобразуйте копию: int(code) × 12 = 7 × 12 = 84.','В f-строку подставьте исходный code для подписи и число total для цены: «Заказ 07: 84 ₸».']}
+ };
+ function attachStudyVideo(k,near){
+  const v=publicVideos[k];if(!v||!near)return;
+  const box=document.createElement('details');box.className='lm-video';
+  const summary=document.createElement('summary');summary.textContent=(OFFLINE?'Шаги без сети · ':'Видео · '+v.len+' · ')+v.title;box.append(summary);
+  near.after(box);
+  const note=document.createElement('p');note.textContent=OFFLINE?'Видео требует сеть. Ниже тот же пример по шагам; интерактив работает без сети.':'Оригинальный немой ролик. В плеере можно включить русские субтитры.';box.append(note);
+  const list=document.createElement('details');const heading=document.createElement('summary');heading.textContent='Тот же пример текстом, по шагам';list.append(heading);
+  const ol=document.createElement('ol');for(const s of v.steps){const li=document.createElement('li');li.textContent=s;ol.append(li)}list.append(ol);box.append(list);
+  if(OFFLINE){list.open=true;return box}
+  function init(){
+   if(!box.open)return;
+   box.removeEventListener('toggle',init);
+   const player=document.createElement('video');
+   player.controls=true;player.preload='metadata';player.playsInline=true;player.width=640;player.height=360;
+   player.setAttribute('aria-label','Видео: '+v.title);
+   const video=document.createElement('source');video.src='visual-media/'+v.slug+'.mp4';video.type='video/mp4';player.append(video);
+   const track=document.createElement('track');track.src='visual-media/'+v.slug+'.vtt';track.kind='captions';track.srclang='ru';track.label='Русские субтитры';track.default=true;player.append(track);
+   note.after(player);
+   box.addEventListener('toggle',()=>{if(!box.open)player.pause()});
+  }
+  box.addEventListener('toggle',init);
+  return box;
+ }
+
+ function compactControls(){
+  const nav=lesson.querySelector('nav[aria-label="Режим урока"]');
+  if(!nav)return;
+  nav.classList.add('lv-compact-nav');
+  const menu=document.createElement('details');menu.className='lv-menu';
+  const summary=document.createElement('summary');summary.textContent='Инструменты';
+  const wrap=document.createElement('div');wrap.className='lv-menu-items';
+  for(const el of Array.from(nav.children)){
+   if(el.id!=='board'&&!el.hasAttribute('data-catalog'))wrap.append(el);
+  }
+  const timer=$('clock')?.closest('.row');if(timer){timer.setAttribute('aria-label','Таймер этапа');wrap.append(timer);}
+  menu.append(summary,wrap);nav.append(menu);
+ }
+ function pctLink(model){
+  const slot=document.createElement('div');slot.className='pct-media';
+  if(OFFLINE){
+   const b=document.createElement('button');b.type='button';b.className='button';b.textContent='Тренировка процентов без сети →';
+   b.onclick=()=>showStep(1);slot.append(b);
+  }else{
+   const a=document.createElement('a');a.className='button lv-action-link';a.href='./visual-media/pct-grid-77.html';
+   a.target='_blank';a.rel='noopener';a.textContent='Видео и тренировка · 24 с';slot.append(a);
+  }
+  model.querySelector('.lm-top>div').append(slot);
+ }
  function decorateLesson(k){
   const record=byId.get('lab-'+k),ill=globalThis.LessonVisual;
   if(!record||!ill)return;
   const hero=lesson.querySelector('header.hero'),g=String(record.g),desc=hero.querySelector('.kicker');
   lesson.dataset.lvGrade=g;hero.dataset.lvGrade=g;
   const copy=document.createElement('div');copy.className='lv-hero-copy';
+  const goal=hero.querySelector('p:not(.kicker)');
+  if(goal){
+   const more=document.createElement('details');more.className='lv-goal';const cap=document.createElement('summary');cap.textContent='Цель урока';
+   goal.before(more);more.append(cap,goal);
+  }
   if(desc&&topicLabels[record.topic])desc.textContent=record.g+' класс · '+topicLabels[record.topic][0];
   while(hero.firstChild)copy.append(hero.firstChild);
   hero.append(copy);hero.insertAdjacentHTML('beforeend',ill.art(g,record.sid));
   const button=document.createElement('button');button.className='lv-first primary';button.type='button';button.textContent='К исследованию →';
   button.onclick=()=>showStep(1);copy.append(button);
+  compactControls();
+  const n=lesson.querySelector('nav[aria-label="Режим урока"]')||hero;
+  const model=globalThis.LessonMotion?.mount(k,n);
+  if(model){model.hidden=step>1;if(k==='pctGrid77')pctLink(model);button.remove();}
+  const clip=attachStudyVideo(k,model);if(clip)clip.hidden=step>1;
  }
  function renderSearch(){
   stampCatalog();
@@ -304,6 +366,10 @@ if(typeof document!=='undefined'){
  function pauseTimer(){seconds=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));stopTimer();sensor($('clock'))}
  function resetTimer(){stopTimer();seconds=plan[step][1]*60;sensor($('clock'));$('timeToggle').textContent='Старт';$('clockchange').textContent=''}
  function showStep(n,focus=true){
+  const brief=lesson.querySelector('.lm-panel');
+  if(brief)brief.hidden=n>1;
+  const clip=lesson.querySelector('.lm-video');
+  if(clip){clip.hidden=n>1;if(clip.hidden){clip.open=false;clip.querySelector('video')?.pause()}}
   step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach((x,i)=>x.hidden=i!==step);
   $('stepChoice').value=step;$('stepPosition').textContent='Этап '+(step+1)+' из 6';$('prevStep').disabled=step===0;$('nextStep').disabled=step===5;
   const link=$('stageLink');link.hidden=!shareStages.has(step);link.setAttribute('aria-expanded','false');$('stageSharePanel').hidden=true;$('stageShareURL').value='';
@@ -441,7 +507,7 @@ if(typeof document!=='undefined'){
  }
  function displayLesson(k){
   $('practiceTool').hidden=true;
-  current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;
+  current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;document.body.classList.toggle('lv-reading',!!d);
   if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
   if(Object.hasOwn(series,k)){displaySeries(k,d);decorateLesson(k);return}
   const math=k==='math';
