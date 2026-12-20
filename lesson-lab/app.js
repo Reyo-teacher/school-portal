@@ -49,23 +49,57 @@ function searchIndex(rows,lessons){
  });
  return {all:[...labs,...originals],byId:new Map([...labs,...originals].map(r=>[r.id,r]))};
 }
+function lessonTokens(s){return norm(s).match(/[а-яa-z]+|\d+(?:\.\d+)*/giu)||[]}
+function lessonStem(w){
+ // Light Russian inflection handling; it is deliberately not a fuzzy similarity score.
+ if(!/^[а-я]{4,}$/.test(w))return w;
+ const first=w.match(/[аеиоуыэюя]/);if(!first)return w;
+ const cut=first.index+1,base=w.slice(0,cut);
+ const tail=w.slice(cut).replace(/(?:иями|ями|ами|ого|его|ому|ему|ыми|ими|ое|ее|ая|яя|ые|ие|ый|ий|ой|ую|юю|ых|их|ым|им|ам|ям|ах|ях|ом|ем|ев|ов|ию|ий|ия|ья|а|я|ы|и|е|о|у|ю)$/u,'');
+ const stem=base+tail;return stem.length>=3?stem:w;
+}
+const searchLexicon=new WeakMap();
+function lessonLexicon(r){
+ let x=searchLexicon.get(r);if(x)return x;
+ const title=[r.t,...(r.schoolTitles||[]),...(r.aliases||[])].join(' ');
+ const raw=norm([title,r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
+ x={tokens:lessonTokens(raw),words:new Set(lessonTokens(raw).map(lessonStem)),titles:lessonTokens(title),titleStems:new Set(lessonTokens(title).map(lessonStem)),slopes:/(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/u.test(norm(title))};
+ searchLexicon.set(r,x);return x;
+}
 function findLessons(all,{input='',sub='',gr='',qu='',only=false,favorites=new Set()}={}){
- input=norm(input).trim();
+ input=norm(input).replace(/[\u2010-\u2015\u2212]/gu,'-').trim();
  const typedGrade=input.match(/(?:^|\s)(\d{1,2})\s*(?:-й\s*)?класс(?:а|е)?(?=\s|$)/);
  const typedQuarter=input.match(/(?:^|\s)([1-4])\s*(?:-я\s*)?четверт[ьи](?=\s|$)/);
  for(const m of [typedGrade,typedQuarter])if(m)input=input.replace(m[0],' ');
- const words=input.match(/[а-яa-z]+|\d+(?:\.\d+)*/giu)||[];
- const plain=phraseText(input), hasExplicitNumber=input.includes('№')||/^\s*\d+\s*$/.test(input);
- const fullTitle=(r)=>!hasExplicitNumber&&/[а-яa-z]/i.test(plain)&&plain.includes(' ')&&[r.t,...(r.schoolTitles||[]),...(r.aliases||[])].some(title=>(' '+phraseText(title)+' ').includes(' '+plain+' '));
+ const words=lessonTokens(input), onlyNumbers=words.filter(w=>/^\d/u.test(w));
+ const scope=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q));
+ const eligible=new Map(scope.map(r=>[r.id,r])),partners=new Map();
+ // Only the explicit, confirmed legacy URL links the title sets in both directions.
+ for(const r of scope)if(r.pair&&eligible.has(r.pair)){
+   const other=eligible.get(r.pair);
+   if(r.sid===other.sid&&r.g===other.g){
+     if(!partners.has(r.id))partners.set(r.id,[]);
+     if(!partners.has(other.id))partners.set(other.id,[]);
+     partners.get(r.id).push(other);partners.get(other.id).push(r);
+   }
+ }
  const hasWord=(r,w)=>{
-  if(/^\d+$/.test(w))return r.nums.includes(+w)||(r.ktpNums||[]).includes(+w);
-  if(/^\d+(?:\.\d+)+$/.test(w))return (r.o?.match(/\d+(?:\.\d+)+/g)||[]).includes(w);
-  if(/^сло(?:и|ев|ями|ям|е|я)$/.test(w))return /(?:^|[^а-я])сло(?:и|ев|ями|ям|е|я)(?:$|[^а-я])/.test(norm([r.t,...(r.schoolTitles||[]),...(r.aliases||[])].join(' ')));
-  const hay=norm([r.t,...(r.schoolTitles||[]),...(r.aliases||[]),r.o,r.s,isMath(r.sid)?'математика':'',r.sid==='inf'?'информатика и ИИ':''].join(' '));
-  return hay.includes(w);
+  if(/^\d+$/u.test(w))return r.nums.includes(+w)||(r.ktpNums||[]).includes(+w);
+  if(/^\d+(?:\.\d+)+$/u.test(w))return (r.o?.match(/\d+(?:\.\d+)+/gu)||[]).includes(w);
+  const x=lessonLexicon(r);
+  if(/^сло(?:и|ев|ями|ям|е|я)$/u.test(w))return x.slopes;
+  return x.words.has(lessonStem(w))||x.tokens.some(t=>t.startsWith(w));
  };
- const found=all.filter(r=>(!only||favorites.has(r.id))&&(!sub||sub===r.sid||(sub==='math'&&isMath(r.sid)))&&(!gr||+gr===r.g)&&(!qu||+qu===r.q)&&(!typedGrade||+typedGrade[1]===r.g)&&(!typedQuarter||+typedQuarter[1]===r.q)&&(fullTitle(r)||words.every(w=>hasWord(r,w))));
- const foundById=new Map(found.map(r=>[r.id,r])), paired=new Set(found.filter(r=>r.pair&&foundById.has(r.pair)).map(r=>r.pair));
+ const peerWords=words.filter(w=>!/^\d/u.test(w));
+ const compatible=scope.filter(r=>onlyNumbers.every(w=>hasWord(r,w)));
+ const anyVersion=(r,match)=>[r,...(partners.get(r.id)||[])].some(v=>peerWords.every(w=>match(v,w)));
+ const byTitle=peerWords.length>1?compatible.filter(r=>anyVersion(r,(v,w)=>{
+   const x=lessonLexicon(v);
+   if(/^сло(?:и|ев|ями|ям|е|я)$/u.test(w))return x.slopes;
+   return x.titleStems.has(lessonStem(w))||x.titles.some(t=>t.startsWith(w));
+ })):null;
+ const found=byTitle?.length?byTitle:compatible.filter(r=>anyVersion(r,hasWord));
+ const foundById=new Map(found.map(r=>[r.id,r])),paired=new Set(found.filter(r=>r.pair&&foundById.has(r.pair)).map(r=>r.pair));
  return {offline:found.filter(r=>r.offline).length,legacy:found.filter(r=>!r.offline).length,groups:found.filter(r=>!paired.has(r.id)).map(r=>r.pair&&foundById.has(r.pair)?[r,foundById.get(r.pair)]:[r])};
 }
 // Editorial thematic links are deliberately separate from the lesson index and from number matching.
@@ -161,7 +195,7 @@ if(typeof document!=='undefined'){
     const nav=v.offline?'data-open="'+v.lab+'"':'data-legacy="'+v.id+'"';
     const desc=v.t+' · '+v.g+' класс · '+(v.offline?'автономная версия':'прежний каталог, № '+v.n);
     const star=favorites.has(v.id);
-    return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span><div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
+    return '<div class="result-actions"><span class="availability '+(v.offline?'available':'')+'">'+(v.offline?'Без сети · в скачанном HTML':'Прежний каталог · нужен сайт')+'</span>'+(!v.offline&&group.length>1?'<p class="muted">'+safe(v.t)+'</p>':'')+'<div class="row"><a class="button '+(v.offline?'primary':'')+'" href="'+safe(v.offline?lessonURL(v.lab):urlFor(v.u))+'" '+nav+'>'+safe(name)+'</a><button type="button" data-today="'+v.id+'" aria-label="На сегодня: '+safe(desc)+'">На сегодня</button><button type="button" data-fav="'+v.id+'" aria-label="Избранное: '+safe(desc)+'" aria-pressed="'+star+'">'+(star?'★':'☆')+'</button></div></div>';
    }).join('')+relatedPractice(group,byId,exactLabIds).map(v=>'<aside class="result-actions" aria-label="Тематическая рекомендация"><span class="availability available">Дополнительная практика · без номера КТП</span><p class="muted">'+safe(v.t)+'</p><a class="button" data-open="'+safe(v.lab)+'" data-open-stage="practice" id="related-'+safe(r.id)+'-'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab,'practice'))+'">Ещё практика по этой теме</a> <a class="button" data-open="'+safe(v.lab)+'" href="'+safe(lessonURL(v.lab))+'">Начать урок с начала</a><p class="muted">Не входит в точные результаты поиска.</p></aside>').join('')+'</div></article>';
   }).join(''):'<p class="muted">Нет совпадений. Попробуйте другой запрос или сбросьте фильтры.</p>';
   $('more').hidden=groups.length<=limit;
