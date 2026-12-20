@@ -1,9 +1,46 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>5 класс (ЛУО) · Математика</title><link rel="stylesheet" href="style.css?v=2"></head>
+<title>5 класс (ЛУО) · Математика</title><link rel="stylesheet" href="style.css?v=2">
+<style>
+.shell{max-width:1120px}
+.hero{padding-top:16px;padding-bottom:64px;background-size:min(100%,780px) auto;background-position:right bottom}
+#themes{margin-top:13px;scroll-margin-top:.4rem}
+#themes>h2{margin-bottom:.28rem}
+#themes>p{margin-bottom:.7rem}
+.dispatch h3,#routeTitle{margin:.8rem 0 .35rem;line-height:1.15}
+.dispatch label{display:block;font-weight:770}
+.search-line{display:flex;gap:.45rem;margin-top:.3rem}
+.search-line input,.dispatch button{font:inherit;min-height:48px;border:1.5px solid #73959b;border-radius:12px;color:#183449}
+.search-line input{padding:.45rem .62rem;width:100%;min-width:0;background:#fff}
+.dispatch button{padding:.35rem .65rem;background:#e7f5f2;font-weight:720;cursor:pointer}
+.dispatch button:hover{background:#d6efeb}
+.station-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.station-grid button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.45rem;text-align:left;align-items:center;line-height:1.18}
+.station-grid button[aria-pressed=true]{background:#ffebae;border-color:#85601d;box-shadow:inset 0 -3px #e0b341}
+.station-grid small{display:block;color:#365460;font-size:.79rem;margin-top:.24rem}
+.station-symbol{min-width:2ch;text-align:center;font-weight:850;color:#075c63}
+#routeResult{margin-top:.7rem}
+#routeStatus{color:#365460}
+#routeResult .route{margin-top:.45rem;min-height:58px;padding:.5rem .62rem;font-size:.95rem}
+@media(max-width:680px){.station-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.station-grid button{font-size:.91rem;min-height:58px}.shell{padding-top:10px}nav{margin-bottom:8px}.hero{padding-bottom:55px}.dispatch h3,#routeTitle{font-size:1.05rem}}
+@media print{nav,.hero,.dispatch{display:none!important}*,body,#themes,.route{box-shadow:none!important;color:#111!important;background:white!important}.route{display:block!important;break-inside:avoid;border:1px solid #aaa} #routeResult .route[hidden]{display:none!important}}
+</style>
+</head>
 <body><main class="shell"><nav aria-label="Навигация"><a href="../math.html">← Все классы</a></nav>
-<header class="hero"><div class="tag">МАТЕМАТИКА · 5 КЛАСС (ЛУО)</div><h1>Числовая станция</h1><p>Считай предметы, читай числа и проверяй свои ответы.</p></header>
-<section class="panel"><h2>Темы</h2><p class="quiet">Мини-урок, разминка, тренировка и печать. Результаты не записываются в журнал.</p><a class="route" href="lesson-001.html"><b>01</b><span><strong>Счёт, чтение и запись чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
+<header class="hero"><div class="tag">МАТЕМАТИКА · 5 КЛАСС (ЛУО)</div><h1>Числовая станция</h1><p>Выбери маршрут и начни урок.</p></header>
+<section class="panel" id="themes" aria-labelledby="themesTitle"><h2 id="themesTitle">Темы</h2>
+<div class="dispatch" id="dispatch" hidden>
+  <form id="routeSearch" role="search">
+    <label for="routeQuery">Найди урок по теме или номеру</label>
+    <div class="search-line"><input type="search" id="routeQuery" placeholder="Например: тенге или №1" autocomplete="off" maxlength="120"><button type="button" id="routeReset">Сбросить</button></div>
+  </form>
+  <h3>Выбери маршрут</h3>
+  <div class="station-grid" aria-label="Разделы курса" id="stationGrid"></div>
+</div>
+<div id="routeResult">
+  <h3 id="routeTitle" tabindex="-1" hidden>Уроки</h3>
+  <p id="routeStatus" role="status" aria-live="polite" hidden></p>
+<a class="route" href="lesson-001.html"><b>01</b><span><strong>Счёт, чтение и запись чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
 <a class="route" href="lesson-002.html"><b>02</b><span><strong>Образование, чтение и запись чисел в пределах 10 000</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
 <a class="route" href="lesson-003.html"><b>03</b><span><strong>Прямой и обратный счёт. Счёт равными группами</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
 <a class="route" href="lesson-004.html"><b>04</b><span><strong>Место числа в натуральном ряду</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
@@ -12,5 +49,89 @@
 <a class="route" href="lesson-007.html"><b>07</b><span><strong>Сравнение чисел до 10 000</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
 <a class="route" href="lesson-008.html"><b>08</b><span><strong>Чётность и округление</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
 <a class="route" href="lesson-009.html"><b>09</b><span><strong>Классы и разряды</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a>
-<a class="route" href="lesson-010.html"><b>10</b><span><strong>Разрядные слагаемые</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-011.html"><b>11</b><span><strong>Компоненты и результаты сложения и вычитания</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-012.html"><b>12</b><span><strong>Устное сложение и вычитание без перехода через разряд</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-013.html"><b>13</b><span><strong>Письменное сложение и вычитание с переходом через разряд</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-014.html"><b>14</b><span><strong>Порядок действий в примерах со скобками</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-015.html"><b>15</b><span><strong>Неизвестные компоненты сложения и вычитания. Проверка</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-016.html"><b>16</b><span><strong>Разностное сравнение чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-017.html"><b>17</b><span><strong>Умножение и деление на 10, 100, 1000. Деление с остатком</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-018.html"><b>18</b><span><strong>Признаки делимости на 10, 100, 1000</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-019.html"><b>19</b><span><strong>Свойства единицы и нуля при умножении и делении</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-020.html"><b>20</b><span><strong>Кратное сравнение чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-021.html"><b>21</b><span><strong>Измерение длины и массы. Выбор единицы и инструмента</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-022.html"><b>22</b><span><strong>Единицы величин: соотношения и сравнение значений</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-023.html"><b>23</b><span><strong>Преобразование чисел, полученных при измерении</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-024.html"><b>24</b><span><strong>Сложение и вычитание величин</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-025.html"><b>25</b><span><strong>Купюры тенге. Узнавание номинала</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-026.html"><b>26</b><span><strong>Размен и замена купюр</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-027.html"><b>27</b><span><strong>Практическая работа «Магазин». Расчёт стоимости покупки</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-028.html"><b>28</b><span><strong>Сложение и вычитание длин отрезков</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-029.html"><b>29</b><span><strong>Горизонтальное, вертикальное и наклонное положение линий</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-030.html"><b>30</b><span><strong>Определение положения предметов с помощью уровня и отвеса</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-031.html"><b>31</b><span><strong>Пересекающиеся и параллельные прямые</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-032.html"><b>32</b><span><strong>Обозначение параллельных и перпендикулярных линий</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-033.html"><b>33</b><span><strong>Измерение расстояния между параллельными прямыми</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-034.html"><b>34</b><span><strong>Построение перпендикулярных и параллельных прямых</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-035.html"><b>35</b><span><strong>Простая задача. Краткая запись условия</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-036.html"><b>36</b><span><strong>Составная задача в 2–3 действия. Пошаговое решение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-037.html"><b>37</b><span><strong>Запись решения, пояснений, наименований и полного ответа</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-038.html"><b>38</b><span><strong>Повторяем изученное за I четверть</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-039.html"><b>39</b><span><strong>Разбор работы. Наименования чисел в решении задачи</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-040.html"><b>40</b><span><strong>Табличное умножение и деление. Повторение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-041.html"><b>41</b><span><strong>Внетабличное умножение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-042.html"><b>42</b><span><strong>Внетабличное деление</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-043.html"><b>43</b><span><strong>Письменное умножение на однозначное число</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-044.html"><b>44</b><span><strong>Письменное умножение. Закрепление алгоритма</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-045.html"><b>45</b><span><strong>Письменное деление на однозначное число</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a></section>
-</main></body></html>
+<a class="route" href="lesson-010.html"><b>10</b><span><strong>Разрядные слагаемые</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-011.html"><b>11</b><span><strong>Компоненты и результаты сложения и вычитания</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-012.html"><b>12</b><span><strong>Устное сложение и вычитание без перехода через разряд</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-013.html"><b>13</b><span><strong>Письменное сложение и вычитание с переходом через разряд</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-014.html"><b>14</b><span><strong>Порядок действий в примерах со скобками</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-015.html"><b>15</b><span><strong>Неизвестные компоненты сложения и вычитания. Проверка</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-016.html"><b>16</b><span><strong>Разностное сравнение чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-017.html"><b>17</b><span><strong>Умножение и деление на 10, 100, 1000. Деление с остатком</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-018.html"><b>18</b><span><strong>Признаки делимости на 10, 100, 1000</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-019.html"><b>19</b><span><strong>Свойства единицы и нуля при умножении и делении</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-020.html"><b>20</b><span><strong>Кратное сравнение чисел</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-021.html"><b>21</b><span><strong>Измерение длины и массы. Выбор единицы и инструмента</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-022.html"><b>22</b><span><strong>Единицы величин: соотношения и сравнение значений</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-023.html"><b>23</b><span><strong>Преобразование чисел, полученных при измерении</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-024.html"><b>24</b><span><strong>Сложение и вычитание величин</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-025.html"><b>25</b><span><strong>Купюры тенге. Узнавание номинала</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-026.html"><b>26</b><span><strong>Размен и замена купюр</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-027.html"><b>27</b><span><strong>Практическая работа «Магазин». Расчёт стоимости покупки</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-028.html"><b>28</b><span><strong>Сложение и вычитание длин отрезков</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-029.html"><b>29</b><span><strong>Горизонтальное, вертикальное и наклонное положение линий</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-030.html"><b>30</b><span><strong>Определение положения предметов с помощью уровня и отвеса</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-031.html"><b>31</b><span><strong>Пересекающиеся и параллельные прямые</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-032.html"><b>32</b><span><strong>Обозначение параллельных и перпендикулярных линий</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-033.html"><b>33</b><span><strong>Измерение расстояния между параллельными прямыми</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-034.html"><b>34</b><span><strong>Построение перпендикулярных и параллельных прямых</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-035.html"><b>35</b><span><strong>Простая задача. Краткая запись условия</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-036.html"><b>36</b><span><strong>Составная задача в 2–3 действия. Пошаговое решение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-037.html"><b>37</b><span><strong>Запись решения, пояснений, наименований и полного ответа</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-038.html"><b>38</b><span><strong>Повторяем изученное за I четверть</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-039.html"><b>39</b><span><strong>Разбор работы. Наименования чисел в решении задачи</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-040.html"><b>40</b><span><strong>Табличное умножение и деление. Повторение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-041.html"><b>41</b><span><strong>Внетабличное умножение</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-042.html"><b>42</b><span><strong>Внетабличное деление</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-043.html"><b>43</b><span><strong>Письменное умножение на однозначное число</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-044.html"><b>44</b><span><strong>Письменное умножение. Закрепление алгоритма</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a><a class="route" href="lesson-045.html"><b>45</b><span><strong>Письменное деление на однозначное число</strong><br>Мини-урок, разминка, тренировка и печать</span><span aria-hidden="true">→</span></a></div><p class="quiet">Мини-урок, разминка, тренировка и печать. Результаты не записываются в журнал.</p></section>
+</main>
+<script>
+(()=>{
+ 'use strict';
+ const topics=[
+  ['numbers','123','Числа и счёт',1,10],
+  ['add','±','Сложение и вычитание',11,16],
+  ['rules','÷','Умножение и деление',17,20],
+  ['measure','↔','Меры длины и массы',21,24],
+  ['money','₸','Деньги и покупки',25,27],
+  ['lines','∠','Отрезки и прямые',28,34],
+  ['stories','?','Задачи и повторение',35,39],
+  ['written','×','Тренировка × и ÷',40,45]
+ ];
+ const byKey=new Map(topics.map(row=>[row[0],row]));
+ const all=['all','◎','Все уроки',1,45];
+ const $=id=>document.getElementById(id);
+ const q=$('routeQuery'), grid=$('stationGrid'), status=$('routeStatus'), title=$('routeTitle');
+ const base=new URL('./',location.href), storageKey='luo5:topic-return:v126';
+ const canon=x=>x.toLocaleLowerCase('ru').replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ const routes=Array.from(document.querySelectorAll('#routeResult .route')).map(node=>{
+  const name=node.querySelector('strong').textContent;
+  return {node,n:Number(node.querySelector('b').textContent),name:canon(name),path:new URL(node.href).pathname};
+ });
+ let active='', stateURL=new URL(location.href);
+ function safeSection(value){return byKey.has(value)||value==='all'?value:''}
+ function readReturn(){
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(storageKey));
+   sessionStorage.removeItem(storageKey);
+   const ref=new URL(document.referrer);
+   if(saved&&ref.origin===base.origin&&ref.pathname===saved.path&&routes.some(r=>r.path===saved.path)){
+    if(safeSection(saved.topic))stateURL.searchParams.set('topic',saved.topic);
+    if(typeof saved.q==='string'&&saved.q)stateURL.searchParams.set('q',saved.q.slice(0,120));
+    return saved.path;
+   }
+  }catch{}
+  return '';
+ }
+ const restored=!stateURL.searchParams.has('topic')&&!stateURL.searchParams.has('q')?readReturn():'';
+ active=safeSection(stateURL.searchParams.get('topic'));
+ q.value=(stateURL.searchParams.get('q')||'').slice(0,120);
+ function persist(){
+  if(active)stateURL.searchParams.set('topic',active);else stateURL.searchParams.delete('topic');
+  if(q.value.trim())stateURL.searchParams.set('q',q.value.trim());else stateURL.searchParams.delete('q');
+  try{history.replaceState(history.state,'',stateURL)}catch{}
+ }
+ function draw(){
+  const raw=q.value.trim(), exact=raw.match(/^(?:урок\s*)?(?:[№#]\s*)?0*(\d+)\s*$/iu);
+  const words=canon(raw).split(' ').filter(Boolean), topic=byKey.get(active);
+  let count=0;
+  for(const route of routes){
+   const fits=(!topic||(route.n>=topic[3]&&route.n<=topic[4]));
+   const found=!raw||(exact?route.n===Number(exact[1]):words.length>0&&words.every(w=>route.name.includes(w)));
+   route.node.hidden=!(fits&&found&&(active||raw));if(!route.node.hidden)count++;
+  }
+  grid.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===active)));
+  title.textContent=topic?topic[2]:raw?'Результаты поиска':'Все уроки';
+  title.hidden=!active&&!raw;
+  status.textContent=!(active||raw)?'Нажми кнопку маршрута, чтобы увидеть уроки, или введи номер.':count?'Показано: '+count+' из '+routes.length+'.':'Ничего не найдено. Проверь номер или слово. Чтобы искать во всём курсе, нажми «Все уроки» или «Сбросить».';
+  persist();
+ }
+ for(const [key,mark,label,start,end] of [...topics,all]){
+  const b=document.createElement('button');
+  b.type='button';b.dataset.topic=key;
+  const icon=document.createElement('span');icon.className='station-symbol';icon.setAttribute('aria-hidden','true');icon.textContent=mark;
+  const text=document.createElement('span');text.textContent=label;
+  const range=document.createElement('small');range.textContent='Уроки '+start+'–'+end;text.append(range);
+  b.append(icon,text);grid.append(b);b.onclick=()=>{active=key;draw()};
+ }
+ q.addEventListener('input',draw);
+ $('routeSearch').onsubmit=e=>{e.preventDefault();draw();(routes.find(r=>!r.node.hidden)?.node||q).focus()};
+ $('routeReset').onclick=()=>{active='';q.value='';draw();q.focus()};
+ for(const {node,path} of routes)node.addEventListener('click',e=>{
+  if(e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  try{sessionStorage.setItem(storageKey,JSON.stringify({topic:active,q:q.value.trim(),path}))}catch{}
+ });
+ $('dispatch').hidden=false;status.hidden=false;draw();
+ if(restored){
+  const last=routes.find(r=>r.path===restored)?.node;
+  if(last&&!last.hidden)requestAnimationFrame(()=>last.focus({preventScroll:true}));
+ }
+})();
+</script>
+</body></html>
