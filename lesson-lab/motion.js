@@ -11,6 +11,50 @@ const rational=s=>{const z=s.trim().replace('−','-').replace(',','.');if(!z)re
 const number=(s,n)=>rational(s)===n;
 const norm=s=>s.trim().replace(/\s+/g,' ').replace(/[−–]/g,'-').replace(/\s*([;:\[\]()])\s*/g,'$1');
 const versions={
+ interval6:{
+  heading:'Попадёт ли бегунок в промежуток?',lead:'Выбери дорожку. Предскажи, входит ли точка x, даже если бегунок остановится ровно на границе.',
+  select:'Промежуток и точка',options:[['[−2; 3), x = 3',-2,3,true,false,3],['[−2; 3], x = 3',-2,3,true,true,3],['(−2; 3], x = −2',-2,3,false,true,-2],['[−2; 3), x = 1',-2,3,true,false,1]],
+  prompt:'Входит ли точка x?',choices:['Входит','Не входит'],key:o=>(o[5]>o[1]&&o[5]<o[2]||o[5]===o[1]&&o[3]||o[5]===o[2]&&o[4])?'Входит':'Не входит',check:(s,n)=>s===n,
+  hint:(o)=>o[5]===o[1]||o[5]===o[2]?'Бегунок ровно на конце. Посмотри на скобку именно с этой стороны: квадратная включает конец, круглая исключает.':'Сравни x с обеими границами. Скобки влияют только на сами концы.',
+  labels:['Читаем границы','Бегунок движется к x','Проверяем попадание'],
+  draw:(o,p)=>{
+   const X=x=>218+38*x,L=X(o[1]),R=X(o[2]),at=X(o[5]),q=Math.max(0,Math.min(1,p));
+   let s='<path d="M29 83H409m0 0-10-6m10 6-10 6" fill="none" stroke="#425e77" stroke-width="2.5"/>';
+   for(let i=-4;i<=4;i++)s+=`<path d="M${X(i)} 77v12" stroke="#425e77"/>`+t(X(i),109,f(i),{size:15});
+   s+=`<path d="M${L} 83H${R}" stroke="#7254c4" stroke-width="7"/>`;
+   for(const [x,closed] of [[L,o[3]],[R,o[4]]])s+=`<circle cx="${x}" cy="83" r="7" fill="${closed?'#7254c4':'white'}" stroke="#593fa4" stroke-width="3"/>`;
+   if(p>0){const x=X(0)+(at-X(0))*q;s+=`<path d="M${x} 59v14" stroke="#aa5030" stroke-width="2"/><circle cx="${x}" cy="52" r="9" fill="#ffac58" stroke="#9a4e26" stroke-width="2"/>`;}
+   s+=t(at,27,'x = '+f(o[5]),{size:17})+t(218,140,p>=2?(o[5]===o[1]||o[5]===o[2]?'Смотрим на скобку на этом конце':'Точка между концами'):'Пустой кружок — конец не входит',{size:16});
+   return svg('Числовая прямая, границы и бегунок',s);
+  },
+  report:(o,p)=>p>=2?(versions.interval6.key(o)==='Входит'?'Точка входит.':'Точка не входит.'):(p?'Остановись ровно в точке x.':'Квадратная скобка соответствует закрашенному концу.')
+ },
+ exterior7:{
+  heading:'Собери внешний угол из двух дальних',lead:'Сторону BC продолжаем за C. Сначала предскажи внешний угол при C, затем передвинь два цветных угла.',
+  select:'Внутренние углы вдали от C',options:[['A = 45°, B = 55°',45,55],['A = 60°, B = 45°',60,45],['A = 30°, B = 65°',30,65],['A = 70°, B = 40°',70,40]],
+  prompt:'Внешний угол при C, в градусах',key:o=>o[1]+o[2],check:(s,n)=>number(s.replace(/\s*°$/,''),n),
+  hint:(o,s)=>rational(s.trim().replace(/°$/,''))===180-o[1]-o[2]?'Это внутренний угол при C. Искомый угол с ним смежный: вместе они образуют разворот 180°.':'Не прибавляй внутренний угол при C. Сложи только углы A и B, которые не прилегают к внешнему.',
+  labels:['Продлеваем сторону BC','Совмещаем два дальних сектора','Сравниваем с внешним углом'],
+  draw:(o,p)=>{
+   const B=[111,125],rad=x=>x*Math.PI/180,A=o[1],b=o[2],c=180-A-b;
+   const len=137*Math.sin(rad(c))/Math.sin(rad(A)),scale=Math.min(1,87/(len*Math.sin(rad(b)))), D=[111+(137*scale),125], V=[111+len*scale*Math.cos(rad(b)),125-len*scale*Math.sin(rad(b))];
+   const point=(x,y,r,a)=>[x+r*Math.cos(rad(a)),y-r*Math.sin(rad(a))];
+   const wedge=(x,y,r,i,j,col)=>`<path d="M${x} ${y}L${point(x,y,r,i).join(' ')}A${r} ${r} 0 0 0 ${point(x,y,r,j).join(' ')}Z" fill="${col}" stroke="#405b85" stroke-width="1"/>`;
+   let s=`<path d="M${B.join(' ')}L${V.join(' ')}L${D.join(' ')}ZM${D.join(' ')}H389" fill="none" stroke="#345478" stroke-width="2.5"/>`;
+   s+=t(B[0]-12,142,'B',{size:15})+t(D[0]+2,146,'C',{size:15})+t(V[0],V[1]-9,'A',{size:15})+t(387,145,'D',{size:15});
+   const vi=180+b,vj=360-c;
+   s+=wedge(...V,15,vi,vj,'#ffc66d')+wedge(...B,17,0,b,'#8de4d2');
+   if(p===0)s+=wedge(...D,30,0,A+b,'#e7dcfb')+t(D[0]+53,98,'?',{size:25,fill:'#6335a3'});
+   if(p>0){
+    const q=Math.min(1,p),R=34;
+    s+=wedge(B[0]+(D[0]-B[0])*q,B[1],17+(R-17)*q,0,b,'#8de4d2');
+    s+=wedge(V[0]+(D[0]-V[0])*q,V[1]+(D[1]-V[1])*q,15+(R-15)*q,vi+(b-vi)*q,vj+(b+A-vj)*q,'#ffc66d');
+   }
+   s+=t(368,36,'A = '+A+'°',{size:16})+t(368,60,'B = '+b+'°',{size:16});
+   if(p>=2)s+=t(365,97,'Внешний '+(A+b)+'°',{size:17,fill:'#6335a3'});
+   return svg('Треугольник ABC, сторона BC продолжена за C, два сектора',s);
+  },report:(o,p)=>p>=2?'Внешний угол: '+o[1]+'° + '+o[2]+'° = '+(o[1]+o[2])+'°.':p?'Сектора углов A и B вместе заполняют внешний угол.':'Внешний угол образуют CA и продолжение BC.'
+ },
  lineGraph57:{
   heading:'Наклони прямую, затем подними её',lead:'Прогноз для x = 3. Посмотри, что меняют k и b по отдельности.',
   select:'Параметры y = kx + b',options:[['k = 1; b = 0',1,0],['k = 2; b = 0',2,0],['k = −2; b = 0',-2,0],['k = −2; b = 3',-2,3]],
@@ -366,7 +410,7 @@ function mount(k,hero){
   if(!val.trim()){el('feedback').textContent='Сначала введи или выбери прогноз.';return}
   const ok=m.check(val,m.key(opt),opt);
   el('feedback').dataset.ok=String(ok);
-  el('feedback').textContent=ok?'Верно. Проверь по шагам или воспроизведи исследование.':m.hint(opt);
+  el('feedback').textContent=ok?'Верно. Проверь по шагам или воспроизведи исследование.':m.hint(opt,val);
  };
  if(media.matches)el('play').textContent='Следующий кадр';
  set(0);
