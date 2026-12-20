@@ -5598,3 +5598,101 @@ M.prismFrame105=h=>{
  e('pfMode').onchange=reset;e('pfCheck').onclick=check;reset();
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="24"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v)),yes=['Да','Нет'];
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#1f3e52" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 460 ${n}" role="img" aria-label="Развёртка или пространственный чертёж">${g}</svg></div>`;
+const L=(a,b,c='#245975',d=false)=>`<path d="M${a} L${b}" stroke="${c}" stroke-width="2.2" fill="none"${d?' stroke-dasharray="5 4"':''}/>`;
+const dot=(a,n)=>`<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="#087a6c"/>`+T(a[0]+9,a[1]-8,n);
+const poly=(a,c)=>`<polygon points="${a.map(x=>x.join(',')).join(' ')}" fill="${c}" stroke="#365c72" stroke-width="2"/>`;
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const shade=['#d5ece4','#e1def1','#d5eaf1','#eee1d5'];
+M.prismNet106=h=>{
+ const e=E(h),title=['№7 · треугольная развёртка','№7 · прямоугольная развёртка','№8 · площадь треугольной призмы','№8 · площадь прямоугольной призмы'];
+ h.innerHTML=S('npMode','Действие',title)+'<p id="npTask"></p><div id="npFields" class="frac-form"></div><button id="npPreview" type="button">Показать черновик</button> <button id="npCheck" type="button">Проверить</button><div id="npFig"></div><p id="modelOut" role="status" class="status"></p>';
+ const i=()=>Math.max(0,e('npMode').selectedIndex-1),tri=()=>i()%2===0;
+ function draw(){const tr=tri(),txt=e('npWidths').value,source=tr?[3,4,5]:[3,4,3,4];
+  if(!txt){e('npFig').replaceChildren();return;}
+  const a=txt.split(', ').map(Number),k=22,x=56,y=119,height=132,attach=tr?a.indexOf(5):a.indexOf(3);
+  let g='',left=x;
+  for(const [j,w] of a.entries()){g+=poly([[left,y],[left+w*k,y],[left+w*k,y+height],[left,y+height]],shade[j%shade.length])+T(left+w*k/2,y+height/2,w+'×6');left+=w*k;}
+  if(e('npBases').value.startsWith('Два')&&attach>=0){
+   const x0=x+a.slice(0,attach).reduce((a,b)=>a+b,0)*k;
+   const W=a[attach]*k;
+   for(const flip of [0,1]){
+    const Y=y+(flip?height:0),d=flip?1:-1;
+    g+=poly(tr?[[x0,Y],[x0+W,Y],[x0+1.8*k,Y+d*2.4*k]]:[[x0,Y],[x0+W,Y],[x0+W,Y+d*4*k],[x0,Y+d*4*k]],'#a8ded2');
+    g+=L([x0,Y],[x0+W,Y],'#6c637d',true);
+   }
+  }
+  e('npFig').innerHTML=box(g+T(230,363,'Штриховые линии — сгибы у оснований'),380);
+ }
+ function reset(){if(!e('npMode').value)e('npMode').selectedIndex=1;const tr=tri(),s=i()>=2;
+  e('npTask').textContent='Прямая призма высотой 6 см. Основание: '+(tr?'треугольник со сторонами 3, 4, 5 см.':'прямоугольник 3×4 см.')+(s?' По развёртке найди площадь.':' Собери черновую развёртку.');
+  e('npFields').innerHTML=S('npWidths','Ширины боковых прямоугольников',tr?['3, 4, 5','3, 3, 4','5, 5, 5']:['3, 4, 3, 4','3, 3, 4, 4','3, 4, 3'])+
+  S('npBases','Основания',tr?['Два равных треугольника','Один треугольник','Два прямоугольника']:['Два равных прямоугольника','Один прямоугольник','Два треугольника'])+
+  (s?F('npP','Периметр основания, см')+F('npL','Боковая площадь, см²')+F('npF','Полная площадь, см²'):'');
+  hook(e,'npFields',()=>{e('npFig').replaceChildren();stat(e,'Условия или чертёж изменились.');},check);e('npFig').replaceChildren();stat(e,'Сравни стороны основания с ширинами боковых граней.');
+ }
+ function check(){const p=tri()?12:14,base=tri()?6:12;
+  if(e('npWidths').selectedIndex!==1||e('npBases').selectedIndex!==1){stat(e,'На каждой стороне основания один прямоугольник соответствующей ширины. Оснований два, их форма совпадает.',false);return;}
+  draw();
+  if(i()>=2)try{if(!eqv(e,'npP',p)||!eqv(e,'npL',p*6)||!eqv(e,'npF',p*6+2*base)){stat(e,'Сложи ширины. Боковая площадь — периметр × высота; затем добавь два основания.',false);return;}}catch(x){stat(e,x.message,false);return;}
+  stat(e,'Верно. '+(i()>=2?'Sбок='+p*6+' см², Sполн='+(p*6+2*base)+' см².':'Развёртка содержит все боковые прямоугольники и два основания.'),true);
+ }
+ e('npMode').onchange=reset;e('npPreview').onclick=()=>{draw();stat(e,'Черновик не засчитан.');};e('npCheck').onclick=check;reset();
+};
+const vertices=[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0]];
+const X=([x,y,z])=>[223+61*x+29*y,171+26*y-54*z];
+const xy=(k,t)=>k.map((x,i)=>x*t[0]+t[1][i]*t[2]);
+M.pyramidFoot106=h=>{
+ const e=E(h),m=['№9 · элементы и правильность','№10 · положение проекции'];
+ h.innerHTML=S('ppMode','Действие',m)+'<p id="ppTask"></p><div id="ppFields" class="frac-form"></div><div id="ppFig"></div><button id="ppCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ function get(){const [x,y]=['ppX','ppY'].map(k=>e(k).valueAsNumber*.5);return [x,y];}
+ function valid(v){return v.every(x=>Number.isFinite(x)&&Math.abs(x)<=2&&x*2===Math.trunc(x*2));}
+ const i=()=>e('ppMode').selectedIndex-1,cases=['В центре','Внутри, не в центре','На границе','Вне квадрата'];
+ function draw(show=false){const v=get();if(!valid(v)){e('ppFig').replaceChildren();return;}const [x,y]=v,H=X([x,y,0]),S0=X([x,y,2.1]),points=vertices.map(X);
+  let g=poly([[-2,-2,0],[2,-2,0],[2,2,0],[-2,2,0]].map(X),'#edf4f5')+poly(points,'#d1e8e7');
+  g+=points.map((p,k)=>L(p,S0,'#2b5f73',k===0||k===1)+dot(p,'ABCD'[k])).join('')+dot(S0,'S')+L(S0,H,'#ae592c',true)+(show?dot(H,'H'):'');
+  if(show){const q=[H[0],H[1]-12],b=[H[0]+12,H[1]-7];g+=L(q,b)+L(b,[H[0]+12,H[1]+5]);}
+  e('ppFig').innerHTML=box(g+T(225,237,'Основание квадрата и его плоскость'),251);
+ }
+ function reset(){if(!e('ppMode').value)e('ppMode').selectedIndex=1;
+  e('ppTask').textContent='Квадрат имеет вершины (±1; ±1). Координаты H задаются полуединицами. Перемести H, вершина S находится прямо над ним.';
+  e('ppFields').innerHTML=N('ppX','Горизонтальная координата H, шаг 1/2',i()===0?0:3,-4,4)+N('ppY','Координата глубины H, шаг 1/2',0,-4,4)+
+  S('ppPos','Где H?',cases)+S('ppRight','Пирамида правильная?',yes)+(i()===0?F('ppSides','Боковых граней'):'');
+  hook(e,'ppFields',()=>{draw(false);stat(e,'Положение изменено. Проверь заново.');},check);draw();stat(e,'Сравни координаты H с границами квадрата.');
+ }
+ function check(){const z=get();if(!valid(z)){stat(e,'Обе координаты задаются целыми шагами от −4 до 4.',false);return;}
+ const [x,y]=z,r=Math.max(Math.abs(x),Math.abs(y)),k=r===0?0:r<1?1:r===1?2:3;
+ try{
+  if(e('ppPos').value!==cases[k]||e('ppRight').value!==yes[k===0?0:1]||i()===0&&!eqv(e,'ppSides',4)){stat(e,'Внутри |x|<1 и |y|<1; на границе равенство при условии, что другая координата не выходит за квадрат. Правильная пирамида — только при H в центре.',false);return;}
+ }catch(x){stat(e,x.message,false);return;}
+ draw(true);stat(e,'Верно. H '+cases[k].toLowerCase()+'. SH перпендикулярен плоскости основания.',true);
+ }
+ e('ppMode').onchange=reset;e('ppCheck').onclick=check;reset();
+};
+M.cutPyramid106=h=>{
+ const e=E(h),planes=['Параллельная основанию','Наклонная'];
+ h.innerHTML='<div id="cpParams" class="frac-form">'+N('cpH','Уровень сечения, % высоты',50,0,100)+S('cpPlane','Плоскость',planes)+S('cpYes','Получена невырожденная усечённая пирамида?',yes)+S('cpSides','Боковые грани усечённой пирамиды',['Трапеции','Треугольники','Нельзя назвать усечённой пирамидой'])+'</div><div id="cpPic"></div><button id="cpCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ e('cpPlane').selectedIndex=1;
+ function draw(show=false){const a=e('cpH').valueAsNumber;if(!Number.isInteger(a)||a<0||a>100){e('cpPic').replaceChildren();return;}
+ const H=2.35,Q=[0,0,H],p=a/100,par=e('cpPlane').value===planes[0];
+ const pts=vertices.map(([x,y])=>{const q=par?p:Math.max(0,Math.min(1,(H*p+.32*x)/(H+.32*x)));return [x*(1-q),y*(1-q),H*q];});
+ const b=vertices.map(X),t=pts.map(X),top=X(Q);
+ let g=poly(b,'#d7ede5')+b.map((u,i)=>L(u,top,'#76899e',true)).join('');
+ for(const i of [0,1,2,3])g+=poly([b[i],b[(i+1)%4],t[(i+1)%4],t[i]],shade[i]);
+ g+=poly(t,show?'#92d9c9':'#b9e1d9')+dot(top,'S');
+ e('cpPic').innerHTML=box(g+T(224,240,'Уровень '+a+'% · '+(par?'параллельная плоскость':'наклонная плоскость')),257);
+ }
+ function check(){const h=e('cpH').valueAsNumber;if(!Number.isInteger(h)||h<0||h>100){stat(e,'Уровень должен быть от 0 до 100%.',false);return;}
+ const expected=h>0&&h<100&&e('cpPlane').value===planes[0];
+ if(e('cpYes').value!==yes[expected?0:1]||e('cpSides').selectedIndex!==(expected?1:3)){stat(e,'Для невырожденной усечённой пирамиды выбирают внутреннее параллельное сечение. Грани тогда трапеции.',false);return;}
+ draw(true);stat(e,expected?'Верно. Два подобных основания, боковые грани — трапеции.':'Верно. Параллельное внутреннее сечение необходимо; крайние или наклонные положения не подходят.',true);
+ }
+ e('cpCheck').onclick=check;hook(e,'cpParams',()=>{draw(false);stat(e,'Плоскость изменена. Проверь заново.');},check);draw();stat(e,'Сравни плоскости оснований и исключи крайние положения.');
+};
+})();
