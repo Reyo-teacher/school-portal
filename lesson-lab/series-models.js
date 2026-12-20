@@ -5181,3 +5181,90 @@ M.parallelAxiom100=h=>{
  hook(e,'pxFields',()=>{draw(false);stat(e,'Положение или прогноз изменились.');},check);e('pxCheck').onclick=check;draw(false);stat(e,'Не путай нарисованные фрагменты с целыми прямыми.');
 };
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="22"></label>';
+const N=(id,n,v,min,max)=>'<label>'+safe(n)+'<input id="'+id+'" type="number" min="'+min+'" max="'+max+'" step="1" value="'+v+'"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const eqv=(e,k,v)=>eq(parse(e(k).value),parse(v));
+const T=(x,y,s)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="15">${safe(s)}</text>`;
+const box=(g,n)=>`<div class="svgframe"><svg viewBox="0 0 450 ${n}" role="img" aria-label="Геометрический чертёж и обозначения">${g}</svg></div>`;
+const L=(a,b,style='')=>`<path d="M${a}L${b}" stroke="#1d6278" stroke-width="2.4" fill="none" ${style}/>`;
+const P=(a,n)=>`<circle cx="${a[0]}" cy="${a[1]}" r="4" fill="#087c70"/>`+T(a[0]-10,a[1]-9,n);
+const hook=(e,id,change,check)=>{for(const x of e(id).querySelectorAll('input,select')){x.oninput=change;if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};}};
+const O=[225,118],deg=a=>a*Math.PI/180,at=(a,r)=>[O[0]+r*Math.cos(deg(a)),O[1]-r*Math.sin(deg(a))],yes=['Да','Нет'];
+const choose=(ask,v,list,why)=>({ask,v,list,why});
+function proof(h,rows){
+ const e=E(h);
+ h.innerHTML=S('pgMode','Печатный номер',rows.map(z=>z.name))+'<h3 id="pgText"></h3><div id="pgPic"></div><ol id="pgSteps"></ol><div id="pgFields" class="frac-form"></div><button type="button" id="pgCheck">Добавить шаг</button> <button type="button" id="pgReset">Начать заново</button><p id="modelOut" role="status" class="status"></p>';
+ let a,i;
+ function show(){
+  const z=a.steps[i];e('pgText').textContent=a.text;e('pgPic').innerHTML=a.pic(i);
+  e('pgSteps').innerHTML=a.steps.slice(0,i).map(t=>'<li>'+safe(t.v)+'</li>').join('');
+  e('pgFields').innerHTML=z?S('pgWhich','Шаг '+(i+1)+': '+z.ask,z.list):'';
+  e('pgCheck').disabled=!z;
+  if(z)e('pgWhich').oninput=()=>stat(e,'Проверь, следует ли выбранный шаг из предыдущего.');
+ }
+ function reset(){if(!e('pgMode').value)e('pgMode').selectedIndex=1;a=rows[e('pgMode').selectedIndex-1];i=0;show();stat(e,'Собери доказательство, не используя вывод заранее.');}
+ e('pgCheck').onclick=()=>{
+  const z=a.steps[i];if(!z)return;
+  if(e('pgWhich').value!==z.v){stat(e,z.why,false);return;}
+  i++;show();stat(e,i===a.steps.length?'Верно. '+a.done:'Шаг обоснован. Продолжай.',true);(e('pgWhich')||e('pgReset')).focus();
+ };
+ e('pgReset').onclick=reset;e('pgMode').onchange=reset;reset();
+}
+M.proofWays101=h=>proof(h,[
+ {name:'№7 · от противного',text:'Докажи: две разные прямые имеют не более одной общей точки.',steps:[
+ choose('Какое предположение делаем?', 'У разных прямых есть две различные общие точки', ['Прямые совпадают по условию','У разных прямых есть две различные общие точки','У прямых нет общих точек'], 'Отрицай заключение «не более одной», сохраняя, что прямые разные.'),
+ choose('Какую аксиому применяем?', 'Через две различные точки проходит ровно одна прямая', ['Любые две прямые параллельны','Через две различные точки проходит ровно одна прямая','Две разные точки всегда совпадают'], 'Используй единственность прямой по двум точкам.'),
+ choose('Где противоречие?', 'Прямые должны совпасть, но по условию они разные', ['У двух точек есть имена','Прямые должны совпасть, но по условию они разные','На чертеже мало места'], 'Аксиома говорит об одной прямой, условие — о двух разных.')],
+ pic:i=>box(L([48,65],[399,153])+L([48,152],[399,65])+P([224,109],'O')+(i>0?T(226,189,'Две общие точки привели бы к совпадению прямых'):''),
+ 213),done:'Предположение двух общих точек невозможно. Значит, общих точек не более одной.'},
+ {name:'№8 · прямое доказательство',text:'A, B, C лежат на прямой, B между A и C, AB=BC. Докажи, что B — середина AC.',steps:[
+ choose('Что дано о B?', 'B принадлежит отрезку AC и лежит между A и C', ['B находится вне AC','B принадлежит отрезку AC и лежит между A и C','B совпадает с A'], 'Пользуйся условием о порядке, не выводом.'),
+ choose('Что дано о длинах?', 'AB и BC равны', ['AB и BC равны','AB=AC','BC=AC'], 'Равны две части, не часть и целое.'),
+ choose('К какому понятию ведут эти факты?', 'B — середина AC по определению', ['B — середина AC по определению','B — конец AC','Ничего нельзя заключить'], 'Середина принадлежит отрезку и делит его на две равные части.')],
+ pic:i=>box(L([42,101],[412,101])+P([92,101],'A')+P([220,101],'B')+P([348,101],'C')+(i>1?T(156,125,'AB')+T(285,125,'BC'):'')+(i>2?T(224,171,'AB = BC; B между концами'):''),
+ 194),done:'Условие и определение дают вывод без дополнительного предположения.'}
+]);
+function anglePic(a,s,rot=0){
+ const B=a+rot,g=L(at(rot+180,100),at(rot,100))+L(at(B+180,100),at(B,100));
+ const put=(a,n)=>{const p=at(a,47);return T(p[0],p[1],n);};
+ return box(g+P(O,'O')+put(rot+a/2,s?a+'°':'α')+put(rot+(a+180)/2,s?(180-a)+'°':'β')+put(rot+a/2+180,s?a+'°':'γ')+put(rot+(a+180)/2+180,s?(180-a)+'°':'δ'),236);
+}
+M.anglesCross101=h=>{
+ const e=E(h),rows=['№9 · определить пары','№10 · доказать равенство','№11 · вычислить'];
+ h.innerHTML=S('acMode','Действие',rows)+'<h3 id="acText"></h3><div id="acFig"></div><div id="acFields" class="frac-form"></div><button id="acCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const ix=()=>Math.max(0,e('acMode').selectedIndex-1),alpha=()=>e('acA')?e('acA').valueAsNumber:73;
+ function draw(s=false){const a=alpha();if(!Number.isInteger(a)||a<20||a>160){e('acFig').replaceChildren();return;}e('acFig').innerHTML=anglePic(a,s);}
+ function reset(){if(!e('acMode').value)e('acMode').selectedIndex=1;const i=ix();
+ e('acText').textContent=['Определи пару с α по рисунку.','Докажи равенство двух вертикальных углов α и γ через угол β.','Измени α. Найди смежный β и вертикальный γ.'][i];
+ e('acFields').innerHTML=i===0?S('acFirst','Вертикальный к α',['β','γ','δ'])+S('acSecond','Один из смежных с α',['β','γ'])+S('acThird','Отличительный признак вертикальных',['Стороны попарно противоположны','Одна сторона общая']):
+ i===1?S('acFirst','Первое равенство',['α+β=180°','α+β=90°','α=γ уже известно'])+S('acSecond','Второе равенство',['γ+β=180°','γ+β=90°','γ=β'])+S('acThird','Обоснуй α=γ',['Вычесть β из обеих сумм','Добавить α к γ','Измерить линейкой']):
+ N('acA','α, °',73,20,160)+F('acFirst','Мера смежного β')+F('acSecond','Мера вертикального γ');
+ hook(e,'acFields',()=>{draw();stat(e,'Данные изменены. Проверь заново.');},check);draw();stat(e,'Сверь положение лучей или выведи формулу меры.');
+ }
+ function check(){const i=ix(),a=alpha();
+  if(!Number.isInteger(a)||a<20||a>160){stat(e,'Введи целый угол от 20° до 160°.',false);return;}
+  try{const ok=i===0?e('acFirst').value==='γ'&&e('acSecond').value==='β'&&e('acThird').selectedIndex===1:i===1?['acFirst','acSecond','acThird'].every(id=>e(id).selectedIndex===1):eqv(e,'acFirst',180-a)&&eqv(e,'acSecond',a);
+  if(!ok){stat(e,i===0?'У вертикальных лучи попарно противоположны, а смежные имеют общую сторону.':i===1?'α и β, а также γ и β — смежные. Из одинаковых сумм вычти общий β.':'Смежный равен 180°−α, вертикальный равен α.',false);return;}
+  }catch(err){stat(e,err.message,false);return;}
+  draw(true);stat(e,i===2?'Верно. β='+ (180-a)+'°, γ='+a+'°.':'Верно. '+(i===0?'Пары определены по лучам.':'Обе суммы равны 180°; вычитаем общий β.'),true);
+ }
+ e('acMode').onchange=reset;e('acCheck').onclick=check;reset();
+};
+M.rightPerp101=h=>{
+ const e=E(h);
+ h.innerHTML='<div class="frac-form" id="prFields">'+N('prA','Угол между выбранными лучами, °',90,20,160)+N('prR','Поворот всей пары, °',32,-80,80)+S('prYes','Прямые перпендикулярны?',yes)+'</div><div id="prFig"></div><button id="prCheck" type="button">Проверить</button><p id="modelOut" role="status" class="status"></p>';
+ const read=()=>[e('prA').valueAsNumber,e('prR').valueAsNumber],valid=([a,b])=>Number.isInteger(a)&&Number.isInteger(b)&&a>=20&&a<=160&&Math.abs(b)<=80;
+ function draw(s=false){const v=read();if(!valid(v)){e('prFig').replaceChildren();return;}const [a,r]=v;
+  let g=L(at(r+180,100),at(r,100))+L(at(r+a+180,100),at(r+a,100))+P(O,'O');
+  if(s&&a===90){const u=at(r,20),v=at(r+90,20),c=[u[0]+v[0]-O[0],u[1]+v[1]-O[1]];g+=L(u,c)+L(c,v);}
+  e('prFig').innerHTML=box(g+T(225,234,'Угол '+a+'°; поворот пары '+r+'°'),250);
+ }
+ function check(){const v=read();if(!valid(v)){stat(e,'Проверь диапазоны угла и поворота.',false);return;}
+  if(e('prYes').value!==yes[v[0]===90?0:1]){stat(e,'Смотри только на угол между прямыми. Перпендикулярность требует ровно 90°.',false);return;}
+  draw(true);stat(e,v[0]===90?'Верно. Поворот не меняет угол 90°.':'Верно. Угол не равен 90°.',true);
+ }
+ hook(e,'prFields',()=>{draw(false);stat(e,'Данные изменены. Проверь снова.');},check);e('prCheck').onclick=check;draw(false);stat(e,'Поверни пару и предскажи, сохранится ли прямой угол.');
+};
+})();
