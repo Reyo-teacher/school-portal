@@ -4227,3 +4227,100 @@ function model(h,rows){
  e('icMode').onchange=reset;e('icCheck').onclick=check;reset();
 }
 M.identityChain90=h=>model(h,[{"n":86,"t":"(x²−9)/(x²+6x+9)","domain":[-3],"hint":"Разложи разность квадратов и полный квадрат.","steps":["(x−3)(x+3)/(x+3)²","(x−3)/(x+3)"],"bads":[["(x−3)²/(x+3)²","(x−9)/(x+6)"],["(x−3)/x","1"]],"value":"-1"},{"n":87,"t":"(2x²−8)/(x²−4x+4)","domain":[2],"hint":"Вынеси 2 в числителе и не потеряй этот множитель.","steps":["2(x−2)(x+2)/(x−2)²","2(x+2)/(x−2)"],"bads":[["(x−2)(x+2)/(x−2)²","2(x−2)²/(x−2)²"],["(x+2)/(x−2)","2(x−2)/(x+2)"]],"value":"-2"},{"n":88,"t":"(x²−4)/(x+2)−(x−5)","domain":[-2],"hint":"Сократи общие множители, затем раскрой скобки после минуса.","steps":["(x−2)−(x−5)","3"],"bads":[["(x+2)−(x−5)","(x−2)−x−5"],["−7","2x−7"]],"value":"3"},{"n":89,"t":"((x²−1)/(x−1)) : ((x+1)/(x+3))","domain":[-3,-1,1],"hint":"Исходные знаменатели и нуль делителя остаются в ОДЗ.","steps":["(x+1)·(x+3)/(x+1)","x+3"],"bads":[["(x+1)²/(x+3)","(x−1)·(x+3)/(x+1)"],["x−3","1"]],"value":"3"},{"n":90,"t":"(x²−2x+1)/(x−1)² + (x²−4)/(x+2)","domain":[-2,1],"hint":"Первый числитель — квадрат разности, второй — разность квадратов.","steps":["1+(x−2)","x−1"],"bads":[["(x−1)+(x−2)","1+(x+2)"],["x+1","2x−3"]],"value":"-1"},{"n":91,"t":"((x²−4)/(x+2)−1)²","domain":[-2],"hint":"Сначала упрости выражение внутри скобок; при возведении в квадрат не потеряй средний член.","steps":["(x−3)²","x²−6x+9"],"bads":[["(x+1)²","(x−2)²−1"],["x²+9","x²−9"]],"value":"9"}]);M.fractionReview90=h=>model(h,[{"n":93,"t":"1/(x−2)+3/(x+2)","domain":[-2,2],"hint":"Приведи дроби к (x−2)(x+2).","steps":["((x+2)+3(x−2))/((x−2)(x+2))","(4x−4)/(x²−4)"],"bads":[["4/(x²−4)","((x−2)+3(x+2))/(x²−4)"],["(4x+4)/(x²−4)","4/(2x)"]],"value":"1"},{"n":94,"t":"2/(x−1)−1/(x−1)²","domain":[1],"hint":"Общий знаменатель — квадрат, вычитай весь второй числитель.","steps":["(2(x−1)−1)/(x−1)²","(2x−3)/(x−1)²"],"bads":[["(2(x−1)+1)/(x−1)²","1/(x−1)²"],["(2x−1)/(x−1)²","(2x−3)/(x−1)"]],"value":"-3"},{"n":95,"t":"2/(x+3)+1/(x−3)−1/(x²−9)","domain":[-3,3],"hint":"Не забудь третье слагаемое и знак минус перед ним.","steps":["(2(x−3)+(x+3)−1)/(x²−9)","(3x−4)/(x²−9)"],"bads":[["(2(x−3)+(x+3)+1)/(x²−9)","(2x+1)/(x²−9)"],["(3x−2)/(x²−9)","(x−4)/(x²−9)"]],"value":"4/9"}]);})();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="32"></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const T=(x,y,n)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#214058" font-size="14">${safe(n)}</text>`;
+const pick=(a,b,opts,help)=>[a,b,opts,help],field=(a,b,help)=>[a,b,null,help];
+const eps=1e-8, dec=n=>String(Number(n.toFixed(2))).replace('.',',');
+function grap(fns,a,b,opts={}){
+ const {regions=[],tangent=null,show=true,pi=false,caption='Графики в одном масштабе по каждой оси'}=opts;
+ const sample=(f,l,r,n=100)=>Array.from({length:n+1},(_,i)=>[l+(r-l)*i/n,f(l+(r-l)*i/n)]);
+ const pts=fns.map(f=>sample(f,a,b)),val=pts.flat().map(z=>z[1]),mn=Math.min(...val,0),mx=Math.max(...val,.01),X=x=>59+325*(x-a)/(b-a),Y=y=>191-(y-mn)*148/(mx-mn);
+ const path=(p)=>p.map(([x,y])=>X(x).toFixed(2)+' '+Y(y).toFixed(2)).join('L');
+ const grid=Array.from({length:5},(_,i)=>{
+  const x=a+i*(b-a)/4,y=mn+i*(mx-mn)/4,k=x/Math.PI,v=pi?(Math.abs(k)<eps?'0':Math.abs(k-1)<eps?'π':dec(k)+'π'):dec(x);
+  return `<path d="M59 ${Y(y)}H384 M${X(x)} 43V191" stroke="#c6d9e2"/>`+T(31,Y(y)+4,dec(y))+T(X(x),212,v);
+ }).join('');
+ const shades=show?regions.map(([l,r,f,g])=>`<path d="M${path(sample(f,l,r,50))}L${path(sample(g,r,l,50))}Z" fill="#bce6db"/>`).join(''):'';
+ const shapes=pts.map((r,j)=>`<path d="M${path(r)}" fill="none" stroke="${j?'#7454a0':'#06786f'}" stroke-width="2.8"/>`).join('');
+ let t='';if(tangent&&show){const [x,y,k]=tangent;
+ t=`<path d="M${path([[a,y+k*(a-x)],[b,y+k*(b-x)]])}" stroke="#a74926" stroke-width="2.5"/><circle cx="${X(x)}" cy="${Y(y)}" r="4.5" fill="#a74926"/>`;}
+ return `<div class="svgframe"><svg viewBox="0 0 440 244" role="img" aria-label="${safe(caption)}"><defs><clipPath id="plot91"><rect x="59" y="41" width="326" height="151"/></clipPath></defs>${grid}<g clip-path="url(#plot91)">${shades}${shapes}${t}</g><path d="M59 ${Y(0)}H385 M59 40V192" fill="none" stroke="#365b71"/>${T(408,215,'x')}${T(220,237,caption)}</svg></div>`;
+}
+function model(h,rows){
+ const e=E(h);
+ h.innerHTML=S('trRow','Печатный номер и случай',rows.map((v,i)=>'№'+v.n+(v.name?' · '+v.name:'')))+'<h3 id="trText"></h3><div id="trPlot"></div><div class="frac-form" id="trFields"></div><button id="trCheck" type="button">Проверить</button><p class="status" role="status" id="modelOut"></p>';
+ let a,c=0;
+ function reset(){if(!e('trRow').value)e('trRow').selectedIndex=1;
+ a=rows[e('trRow').selectedIndex-1];e('trText').textContent=a.text;e('trPlot').innerHTML=a.draw(false);
+ e('trFields').innerHTML=a.fields.map(([l,_,opts],i)=>opts?S('tr'+i,l,opts):F('tr'+i,l)).join('');
+ for(const x of e('trFields').querySelectorAll('input,select')){
+  x.oninput=()=>{e('trPlot').innerHTML=a.draw(false);stat(e,'Прогноз изменён. Проверь заново.');};
+  if(x.tagName==='INPUT')x.onkeydown=k=>{if(k.key==='Enter'&&!k.isComposing){k.preventDefault();check();}};
+ }
+ stat(e,'Предскажи ответ. После проверки появится наглядное подтверждение.');
+ }
+ function check(){for(const [i,[label,ans,opts,help]] of a.fields.entries()){
+ const v=e('tr'+i).value;if(!v.trim()){stat(e,'Заполни: '+label+'.',false);return;}
+ try{if(opts?v!==ans:!eq(parse(v),parse(ans))){stat(e,help,false);return;}}
+ catch(err){stat(e,err.message,false);return;}}
+ e('trPlot').innerHTML=a.draw(true);stat(e,'Верно. '+a.done,true);
+ }
+ e('trRow').onchange=reset;e('trCheck').onclick=check;reset();
+}
+const z=()=>0,P=Math.PI;
+M.trigSlope91=h=>model(h,[
+ {n:121,text:'y=sin(2x). Сначала выбери производную, затем найди наклон касательной при x=0.',fields:[
+  pick('Производная','2cos(2x)',['cos(2x)','2cos(2x)','−2sin(2x)'],'Не потеряй множитель 2 от аргумента.'),
+  field('Наклон в x=0',2,'cos(0)=1.'),
+  pick('Куда направлена касательная слева направо?','Вверх',['Вверх','Вниз','Горизонтально'],'Положительная производная даёт возрастающую касательную.')],
+  draw:s=>grap([x=>Math.sin(2*x)],-P/2,P/2,{pi:true,tangent:[0,0,2],show:s,caption:'sin(2x); аргумент в радианах'}),
+  done:'y′(0)=2cos(0)=2. Наклон положителен.'},
+ {n:122,text:'y=cos(3x). Найди производную и наклон в x=π/6.',fields:[
+  pick('Производная','−3sin(3x)',['3sin(3x)','−sin(3x)','−3sin(3x)'],'У косинуса знак минус, а цепное правило даёт 3.'),
+  field('Наклон в x=π/6',-3,'Подставь 3·π/6=π/2, sin(π/2)=1.'),
+  pick('Куда направлена касательная слева направо?','Вниз',['Вверх','Вниз','Горизонтально'],'Производная отрицательна.')],
+  draw:s=>grap([x=>Math.cos(3*x)],0,P/2,{pi:true,tangent:[P/6,0,-3],show:s,caption:'cos(3x); аргумент в радианах'}),
+  done:'y′(π/6)=−3. Касательная идёт вниз.'},
+ {n:123,text:'Реши cos x≥1/2 на [0;2π). Затем запиши семейство на всей прямой.',fields:[
+  pick('Один период','[0;π/3] ∪ [5π/3;2π)',['[0;π/3]','[π/3;5π/3]','[0;π/3] ∪ [5π/3;2π)'],'Над порогом два участка данного периода, граница 2π исключена условием.'),
+  pick('Решение на всей прямой','[−π/3+2πk; π/3+2πk], k∈ℤ',['[−π/3+πk; π/3+πk], k∈ℤ','[−π/3+2πk; π/3+2πk], k∈ℤ','(−π/3;π/3)'],'Период косинуса 2π, границы равенства включены.')],
+  draw:s=>grap([Math.cos,()=>.5],0,2*P,{pi:true,show:s,regions:[[0,P/3,Math.cos,()=>.5],[5*P/3,2*P,Math.cos,()=>.5]],caption:'cos x и порог 1/2'}),
+  done:'Границы π/3 и 5π/3 входят, 2π не входит в выбранный период.'},
+ {n:124,text:'Реши 2sin²x−sin x≤0 на [0;2π), затем укажи период повторения.',fields:[
+  pick('Ограничения на u=sin x','0≤u≤1/2',['u≤0 или u≥1/2','0≤u≤1/2','−1/2≤u≤1/2'],'Разложи u(2u−1) и возьми участок между нулями, включая их.'),
+  pick('Решение на одном периоде','[0;π/6] ∪ [5π/6;π]',['[π/6;5π/6]','[0;π/6] ∪ [5π/6;π]','[π;2π)'],'Синус неотрицателен до π, но нельзя брать точки выше 1/2.'),
+  pick('Как продолжить на всю прямую?','Оба интервала сдвигать на 2πk',['Оба интервала сдвигать на πk','Оба интервала сдвигать на 2πk','Добавить только правую точку 2π'],'Сдвиг на π меняет знак синуса; период исходного неравенства 2π.')],
+  draw:s=>grap([Math.sin,()=>.5,z],0,2*P,{pi:true,show:s,regions:[[0,P/6,Math.sin,z],[5*P/6,P,Math.sin,z]],caption:'Допустимая полоса между 0 и 1/2'}),
+  done:'Корни и точки равенства включены. Повторяй оба интервала через 2π.'}
+]);
+const powers=[{name:'между двумя кривыми',text:'Найди площадь между y=x и y=x². Границы — их пересечения.',a:0,b:1,f:x=>x,g:x=>x*x,up:'x',down:'x²',v:'1/6'},
+ {name:'между кривой и осью',text:'Найди площадь под y=x² от 0 до 2, над осью Ox.',a:0,b:2,f:x=>x*x,g:z,up:'x²',down:'0',v:'8/3'}];
+M.boundArea91=h=>model(h,powers.map(o=>({
+ n:125,name:o.name,text:o.text,fields:[
+  field('Нижний предел',o.a,'Возьми меньшую координату границы области.'),field('Верхний предел',o.b,'Это большая координата области. Для пересечений приравняй функции.'),
+  pick('Верхняя функция',o.up,[o.down,o.up],'Проверь, какой график выше внутри интервала.'),
+  field('Площадь',o.v,'Интегрируй верхнюю минус нижнюю. Площадь неотрицательна.')],
+ draw:s=>grap([o.f,o.g],o.a,o.b,{show:s,regions:[[o.a,o.b,o.f,o.g]],caption:o.up+' сверху, '+o.down+' снизу'}),
+ done:'Интеграл разности даёт '+o.v+' квадратных единиц.'
+})));
+const applied=[
+ [126,'вращение','Вращение y=x на [0;2] вокруг Ox. Найди коэффициент при π в объёме.',x=>x,0,2,'πx²','πx','8/3','График радиуса x, интегрируется площадь диска.'],
+ [126,'работа','Сила F=2x Н на [0;3] м. Найди работу в джоулях.',x=>2*x,0,3,'2x','(2x)²','9','Работа равна интегралу силы по перемещению.'],
+ [126,'путь','Скорость v=t−1 м/с на [0;2] с. Найди путь в метрах.',x=>x-1,0,2,'|t−1|','t−1','1','Путь складывает площади под модулем скорости.'],
+ [127,'вращение','Вращение y=x+1 на [0;2] вокруг Ox. Найди коэффициент при π в объёме.',x=>x+1,0,2,'π(x+1)²','π(x+1)','26/3','Квадрат радиуса вычисляется до интегрирования.'],
+ [127,'работа','Сила F=x²+1 Н на [0;3] м. Найди работу в джоулях.',x=>x*x+1,0,3,'x²+1','π(x²+1)²','12','Первообразная x³/3+x.'],
+ [127,'путь','Скорость v=2−t м/с на [0;4] с. Найди путь в метрах.',x=>2-x,0,4,'|2−t|','2−t','4','Перемещение ноль, но два треугольника дают путь 4 м.']
+];
+M.integralWork91=h=>model(h,applied.map(([n,name,text,f,a,b,k,bad,v,done])=>{
+ const g=name==='путь'?x=>Math.abs(f(x)):f;
+ return {n,name,text,fields:[
+  pick('Подынтегральное выражение',k,[bad,k,'Нужна только величина в правой точке'],name==='вращение'?'Берётся площадь диска πr².':name==='путь'?'Для пути интегрируют модуль скорости.':'Для работы интегрируют силу.'),
+  field('Начало интервала',a,'Возьми начальную координату или время.'),
+  field('Конец интервала',b,'Прочитай верхнюю границу в условии.'),
+  field('Точный ответ'+(name==='вращение'?' без π':''),v,'Проверь первообразную. Если скорость меняет знак, разбей интеграл в её нуле.')],
+ draw:s=>grap(name==='путь'?[f,g]:[f],a,b,{show:s,regions:name==='вращение'?[]:[[a,b,g,z]],caption:name==='путь'?'Скорость и её модуль; t в секундах':name==='работа'?'Сила (Н) по координате (м)':'Радиус поперечного диска вдоль оси'}),
+ done:done+' Ответ: '+v+(name==='вращение'?'π куб. ед.':name==='работа'?' Дж.':' м.')};
+}));
+})();
