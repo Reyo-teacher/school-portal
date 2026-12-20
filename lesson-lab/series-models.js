@@ -3331,3 +3331,80 @@ function volumes(h,type){
 }
 M.pyramidFrustum80=h=>volumes(h,'p');M.rotationVolumes80=h=>volumes(h,'c');
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>k=>h.querySelector('#'+k),S=(id,n,ops)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+ops.map(s=>'<option>'+safe(s)+'</option>').join('')+'</select></label>',F=(i,n)=>'<label>'+safe(n)+'<input id="'+i+'" inputmode="text" maxlength="22"></label>';
+const text=(x,y,n,size=15)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="#21485f" font-size="${size}">${safe(n)}</text>`;
+const out=(e,s,v)=>{const p=e('modelOut');p.textContent=s;if(v===undefined)delete p.dataset.ok;else p.dataset.ok=v;};
+const exact=(e,k,v)=>eq(parse(e(k).value),parse(v));
+function wire(e,ids,dirty,check){ids.forEach(id=>{const a=e(id);a.oninput=dirty;a.onkeydown=z=>{if(z.key==='Enter'&&a.tagName==='INPUT'&&!z.isComposing){z.preventDefault();check();}};});}
+const polar=(t,r)=>[245+r*Math.cos(t*Math.PI/180),181-r*Math.sin(t*Math.PI/180)];
+const types=['Острый','Прямой','Тупой','Развёрнутый','Полный'];
+function angleSvg(d,opts={}){
+ const path=(c,t,r,w=1)=>`<path d="M245 181L${polar(t,r).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+ const circ=(t,r,c)=>{const a=polar(0,r),b=polar(t,r);return t===360?`<circle cx="245" cy="181" r="${r}" stroke="${c}" fill="none" stroke-width="2"/>`:`<path d="M${a.join(' ')}A${r} ${r} 0 ${t>180?1:0} 0 ${b.join(' ')}" stroke="${c}" fill="none" stroke-width="2"/>`;};
+ const scale=opts.protractor?circ(180,136,'#92aebd')+Array.from({length:37},(_,i)=>i*5).map(n=>{const a=polar(n,136),b=polar(n,n%10===0?126:131),p=polar(n,116);return`<path d="M${a.join(' ')}L${b.join(' ')}" stroke="#46667b"/>`+(n%20===0||n===180?text(p[0],p[1]+4,n,11):'');}).join(''):'';
+ const [x,y]=polar(d,154),w=opts.label||'';
+ return `<div class="svgframe"><svg viewBox="0 0 490 240" role="img" aria-label="${safe(w||'Угол с вершиной O и двумя лучами.')}">${scale}${path('#136780',0,142,3)}${path('#9b4925',d,142,3)}${circ(d,34,'#087a71')}${opts.part===undefined?'':path('#249275',opts.part,120,2)+text(...polar(opts.part,141),'C')}${text(236,198,'O')}${text(399,opts.d===360?165:184,'A')}${d===360?'':text(x,y+6,'B')}${opts.extra===undefined?'':path('#7b5294',opts.extra,110,2)+text(...polar(opts.extra,125),'D')}${opts.note?text(245,225,opts.note,14):''}</svg></div>`;
+}
+M.angleBasics81=h=>{
+ const e=E(h),a=[35,90,125,180,360];
+ h.innerHTML=S('anCase','Угол',a.map((n,i)=>'Чертёж '+(i+1)+' · '+n+'°'))+'<div id="anPic"></div><div class="frac-form">'+S('anName','Вид угла',types)+S('anVertex','Вершина угла',['A','O','B'])+S('anCompare','Сравни с прямым углом',['Меньше','Равен','Больше'])+'</div><button id="anCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const cur=()=>Math.max(0,e('anCase').selectedIndex-1);
+ function reset(){if(!e('anCase').value)e('anCase').selectedIndex=1;const t=a[cur()];e('anPic').innerHTML=angleSvg(t,{note:t===360?'Луч сделал полный оборот и вернулся.':'Даны лучи OA и OB.'});for(const i of ['anName','anVertex','anCompare'])e(i).value='';out(e,'Назови угол и сравни его с 90°.');}
+ function check(){const j=cur(),t=a[j];if(e('anVertex').value!=='O'){out(e,'Вершина — общее начало двух лучей. В записи ∠AOB она посередине.',false);return;}if(e('anName').value!==types[j]||e('anCompare').value!==(t<90?'Меньше':t===90?'Равен':'Больше')){out(e,'Сначала сравни с 90° и 180°. Полный оборот — 360°.',false);return;}out(e,`Верно: ${types[j].toLowerCase()} угол ${t}°, вершина O.`,true);}
+ e('anCase').onchange=reset;e('anCheck').onclick=check;wire(e,['anName','anVertex','anCompare'],()=>out(e,'Ответ изменён. Проверь вид, вершину и сравнение.'),check);reset();
+};
+M.protractor81=h=>{
+ const e=E(h),pairs=[[35,110],[125,55],[75,90],[145,40]];
+ h.innerHTML=S('prCase','Упражнение',pairs.map((_,i)=>'Вариант '+(i+1)))+'<h3>1. Измерь: шкала начинается с 0 справа</h3><div id="prPlot"></div>'+F('prRead','Измерение, °')+'<button id="prMeasure" type="button">Проверить измерение</button><div id="prBuild" hidden><h3 id="prTarget"></h3><label>Повернуть луч <input id="prRay" type="range" min="5" max="175" step="1" value="20"></label><div id="prDraw"></div><button id="prBuildCheck" type="button">Проверить построение</button></div><p class="status" id="modelOut" role="status"></p>';
+ const a=()=>pairs[Math.max(0,e('prCase').selectedIndex-1)];
+ function render(){const n=e('prRay').valueAsNumber;e('prRay').setAttribute('aria-valuetext',n+' градусов от нуля справа');e('prDraw').innerHTML=angleSvg(n,{protractor:true});}
+ function reset(){if(!e('prCase').value)e('prCase').selectedIndex=1;e('prPlot').innerHTML=angleSvg(a()[0],{protractor:true});e('prRead').value='';e('prBuild').hidden=true;e('prRay').value=20;out(e,'Сверь, где стоит нуль. Между соседними штрихами здесь 5°.');}
+ function check(){try{if(!exact(e,'prRead',a()[0])){out(e,'Используй шкалу от нуля на луче OA. Не отсчитывай от противоположного края.',false);return;}e('prBuild').hidden=false;e('prTarget').textContent='2. Построй угол '+a()[1]+'°';render();out(e,'Измерение принято. Теперь поверни второй луч к заданному делению.',true);}catch(err){out(e,err.message,false);}}
+ e('prCase').onchange=reset;e('prMeasure').onclick=check;e('prRay').oninput=()=>{render();out(e,'Луч перемещён. Проверь построение.');};e('prBuildCheck').onclick=()=>{const n=e('prRay').valueAsNumber;out(e,n===a()[1]?'Верно: измерение и построение выполнены.':'Сверь луч с нужным делением на шкале, начиная с нуля справа.',n===a()[1]);};
+ wire(e,['prRead'],()=>{e('prBuild').hidden=true;out(e,'Измерение изменено, проверь первый шаг.');},check);reset();
+};
+M.angleTasks81=h=>{
+ const e=E(h),rows=[[115,45,90],[150,55,90],[95,60,35]];
+ h.innerHTML=S('atCase','Чертёж',rows.map((_,i)=>'Чертёж '+(i+1)))+'<p id="atInfo"></p><div id="atPic"></div><div class="frac-form">'+F('atVal','Искомый угол COB, °')+S('atCmp','Сравни COB с углом AOD',['Меньше','Равен','Больше'])+'</div><button id="atCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>rows[Math.max(0,e('atCase').selectedIndex-1)];
+ function reset(){if(!e('atCase').value)e('atCase').selectedIndex=1;const [a,b,d]=get();
+ e('atInfo').textContent=`Лучи OA, OC и OB; OC внутри AOB. ∠AOB = ${a}°, ∠AOC = ${b}°. Дополнительный луч OD образует ∠AOD = ${d}°. Найди ∠COB и сравни с AOD.`;e('atPic').innerHTML=angleSvg(a,{part:b,extra:d});e('atVal').value=e('atCmp').value='';out(e,'Предскажи, какую часть вычесть из целого угла.');}
+ function check(){const [a,b,d]=get(),v=a-b;try{if(!exact(e,'atVal',v)){out(e,'AOC и COB составляют AOB. Из величины целого вычти известную часть.',false);return;}const cmp=v<d?'Меньше':v===d?'Равен':'Больше';if(e('atCmp').value!==cmp){out(e,'Сравни вычисленный угол COB с данным углом AOD.',false);return;}out(e,`Верно: COB = ${a}−${b} = ${v}°. Это ${cmp==='Равен'?'равно '+d+'°':cmp.toLowerCase()+', чем '+d+'°'}.`,true);}catch(x){out(e,x.message,false);}}
+ e('atCase').onchange=reset;e('atCheck').onclick=check;wire(e,['atVal','atCmp'],()=>out(e,'Ответ изменён. Снова проверь вычисление и сравнение.'),check);reset();
+};
+M.polygon81=h=>{
+ const e=E(h),z=[
+ [143,'Три отрезка, концы соединены','<polygon points="145,157 245,48 337,157"/>','Да',3,'У треугольника три стороны, замкнутые отрезками.'],
+ [143,'Незамкнутая ломаная','<polyline points="145,152 245,45 336,152 320,188"/>','Нет',0,'Начало и конец не совпадают. Незамкнутая ломаная не ограничивает многоугольник.'],
+ [144,'Замкнутая цепочка отрезков с поворотами в вершинах','<polygon points="134,119 207,55 289,62 350,140 220,187"/>','Да',5,'Пять сторон и пять вершин. Фигура замкнута, стороны прямые.'],
+ [144,'Круг','<circle cx="245" cy="117" r="69"/>','Нет',0,'Граница круга кривая, а стороны многоугольника — отрезки.'],
+ [144,'Замкнутая цепочка отрезков с углублением','<polygon points="144,69 350,69 220,113 148,192"/>','Да',4,'Углубление не отменяет определение: четыре прямые стороны образуют простую замкнутую границу.']
+ ];
+ h.innerHTML=S('pgCase','Печатный КТП',z.map((d,i)=>'№'+d[0]+' · рисунок '+(i+1)))+'<div id="pgPic"></div><div class="frac-form">'+S('pgYes','Это многоугольник?',['Да','Нет'])+F('pgCount','Число прямых сторон многоугольника; если его нет, 0')+'</div><button id="pgCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>z[Math.max(0,e('pgCase').selectedIndex-1)];
+ function reset(){if(!e('pgCase').value)e('pgCase').selectedIndex=1;const d=get();e('pgPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 222" role="img" aria-label="${safe(d[1])}"><g stroke="#136c75" stroke-width="4" fill="none">${d[2]}</g></svg></div>`;e('pgYes').value=e('pgCount').value='';out(e,'Проверь форму границы и число сторон.');}
+ function check(){const d=get();try{if(e('pgYes').value!==d[3]||!exact(e,'pgCount',d[4])){out(e,'У многоугольника граница замкнута и состоит из отрезков. Сосчитай стороны или запиши 0, если фигура не подходит.',false);return;}out(e,'Верно. '+d[5],true);}catch(x){out(e,x.message,false);}}
+ e('pgCase').onchange=reset;e('pgCheck').onclick=check;wire(e,['pgYes','pgCount'],()=>out(e,'Ответ изменён. Перепроверь.'),check);reset();
+};
+M.circCompass81=h=>{
+ const e=E(h),cases=[[145,3],[147,4],[147,2]];
+ h.innerHTML=S('ccCase','Печатный КТП',cases.map((a,i)=>'№'+a[0]+' · упражнение '+(i+1)))+'<p id="ccTask"></p><div class="frac-form">'+S('ccCenter','Куда поставить иглу?',['O','A','B'])+F('ccR','Раствор циркуля, см')+F('ccD','Диаметр, см')+'</div><button id="ccCheck" type="button">Построить окружность и проверить</button><div id="ccPic"></div><p class="status" id="modelOut" role="status"></p>';
+ function draw(r,shown){
+  const R=24*r,x=246,y=122;
+  e('ccPic').innerHTML=`<div class="svgframe"><svg viewBox="0 0 490 242" role="img" aria-label="${shown?'Окружность построена с центром O и указанным радиусом.':'Точки O, A, B; окружность ещё не проведена.'}"><circle cx="${x}" cy="${y}" r="4" fill="#23445f"/>${text(x,y+18,'O')}<circle cx="${x+R}" cy="${y}" r="4" fill="#23445f"/>${text(x+R,y+18,'A')}<circle cx="${x+R+26}" cy="${y}" r="4" fill="#864221"/>${text(x+R+26,y+18,'B')}${shown?`<circle cx="${x}" cy="${y}" r="${R}" stroke="#08756c" stroke-width="3" fill="#42ad9224"/><path d="M${x-R} ${y}H${x+R}" stroke="#9b4b27" stroke-width="2" stroke-dasharray="5 4"/>`+text(246,231,'Круг — закрашенная область; окружность — её граница.') :''}</svg></div>`;
+ }
+ const get=()=>cases[Math.max(0,e('ccCase').selectedIndex-1)][1];
+ function reset(){if(!e('ccCase').value)e('ccCase').selectedIndex=1;const r=get();e('ccTask').textContent=`O — заданный центр, OA=${r} см, B дальше A на 1 см от центра. Построй окружность через A.`;for(const k of ['ccCenter','ccR','ccD'])e(k).value='';draw(r,false);out(e,'Предскажи, где игла и каким должен быть раствор циркуля.');}
+ function check(){const r=get();try{if(e('ccCenter').value!=='O'||!exact(e,'ccR',r)){out(e,'Игла ставится в центр. Раствор равен расстоянию от центра до границы, не всему диаметру.',false);return;}if(!exact(e,'ccD',2*r)){out(e,'Диаметр проходит через центр от одной точки окружности к другой: это два радиуса.',false);return;}draw(r,true);out(e,'Верно. A на окружности, O внутри круга, B вне круга; диаметр '+(2*r)+' см.',true);}catch(x){out(e,x.message,false);}}
+ e('ccCase').onchange=reset;e('ccCheck').onclick=check;wire(e,['ccCenter','ccR','ccD'],()=>{draw(get(),false);out(e,'Построение изменено. Проверь заново.');},check);reset();
+};
+M.circleSector81=h=>{
+ const e=E(h),V=[60,90,120,150];h.innerHTML=S('seCase','Величина центрального угла',V.map(n=>n+'°'))+'<div id="sePic"></div><div class="frac-form">'+S('seKind','Чем ограничен сектор?',['Двумя радиусами и дугой','Хордой и дугой','Только окружностью'])+F('seFrac','Какую часть круга занимает сектор?')+'</div><button id="seCheck" type="button">Проверить</button><p class="status" id="modelOut" role="status"></p>';
+ const get=()=>V[Math.max(0,e('seCase').selectedIndex-1)];
+ function show(){const d=get(),[a,b]=polar(d,99);e('sePic').innerHTML=`<div class="svgframe"><svg viewBox="0 60 490 228" role="img" aria-label="Сектор круга, ограниченный центральным углом ${d} градусов."><circle cx="245" cy="181" r="99" stroke="#27516b" stroke-width="2" fill="#edf5fa"/><path d="M245 181 L344 181 A99 99 0 0 0 ${a} ${b} Z" stroke="#087b6c" stroke-width="2" fill="#8bd0be"/>${text(246,204,'O')}</svg></div>`;}
+ function reset(){if(!e('seCase').value)e('seCase').selectedIndex=1;e('seKind').value=e('seFrac').value='';show();out(e,'Предскажи, что находится на обеих прямых границах и какую часть полного оборота занимает сектор.');}
+ function check(){try{const d=get(),r=rat(BigInt(d),360n);if(e('seKind').selectedIndex!==1){out(e,'Две прямые границы идут от центра к окружности. Хорда соединяла бы две точки окружности напрямую.',false);return;}if(!eq(parse(e('seFrac').value),r)){out(e,'Весь круг соответствует 360°. Доля сектора — угол делить на 360°.',false);return;}out(e,'Верно: сектор ограничен двумя радиусами и дугой; его доля '+ratText(r)+'.',true);}catch(x){out(e,x.message,false);}}
+ e('seCase').onchange=reset;e('seCheck').onclick=check;wire(e,['seKind','seFrac'],()=>out(e,'Ответ изменён. Перепроверь.'),check);reset();
+};
+})();
