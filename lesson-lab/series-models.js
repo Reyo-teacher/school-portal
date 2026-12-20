@@ -5796,3 +5796,68 @@ M.primitiveTable107=h=>study(h,[rules,alt].flatMap((ss,j)=>ss.map(([orig,v,bad,d
  done:'Проверено обратным дифференцированием. Константа выбирается на каждом интервале.'
 }))));
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>';
+const stat=(e,s,ok)=>{const o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const entry=(label,v,wrong,why)=>({label,v,wrong,why});
+function stages(h,rows){
+ const e=E(h);
+ h.innerHTML=S('ibMode','Печатный номер',rows.map(x=>x.name))+'<h3 id="ibTitle"></h3><div id="ibFlow"></div><div id="ibInput" class="frac-form"></div><button id="ibCheck" type="button">Принять шаг</button> <button id="ibReset" type="button">Сбросить цепочку</button><p id="modelOut" role="status" class="status"></p>';
+ let row,i;
+ function draw(){
+  const z=row.steps[i];
+  e('ibTitle').textContent=row.expr;
+  e('ibFlow').innerHTML='<ol aria-label="Математическая цепочка">'+row.steps.slice(0,i).map((x,j)=>'<li style="margin:.25rem 0;padding:.45rem .7rem;background:'+(j%2?'#e8e0f2':'#e0f0ed')+';border-radius:.45rem"><strong>'+safe(x.label)+':</strong> '+safe(x.v)+'</li>').join('')+'</ol>';
+  e('ibInput').innerHTML=z?S('ibAnswer',z.label,[...z.wrong.slice(0,i%2),z.v,...z.wrong.slice(i%2)]):'';
+  e('ibCheck').disabled=!z;
+  if(z)e('ibAnswer').oninput=()=>stat(e,'Проверь, следует ли этот шаг из предыдущего.');
+ }
+ function reset(){if(!e('ibMode').value)e('ibMode').selectedIndex=1;row=rows[e('ibMode').selectedIndex-1];i=0;draw();stat(e,'Сначала запиши свой прогноз, затем собери цепочку.');}
+ function check(){
+  const z=row.steps[i];if(!z)return;
+  if(e('ibAnswer').value!==z.v){stat(e,z.why,false);return;}
+  i++;draw();stat(e,i===row.steps.length?'Верно. '+row.done:'Шаг принят. Продолжай цепочку.',true);(e('ibAnswer')||e('ibReset')).focus();
+ }
+ e('ibCheck').onclick=check;e('ibReset').onclick=reset;e('ibMode').onchange=reset;reset();
+}
+M.intSub108=h=>stages(h,[
+ {name:'№9 · линейная замена',expr:'∫ 2(2x+1)³ dx',steps:[
+ entry('Новая переменная','u=2x+1',['u=(2x+1)³','u=2x'],'Замени внутреннее выражение целиком.'),
+ entry('Дифференциал','du=2 dx',['du=dx','du=x dx'],'Производная 2x+1 равна 2.'),
+ entry('Интеграл после замены','∫u³ du',['2∫u³ du','∫u² du'],'Множитель 2 вместе с dx целиком превращается в du.'),
+ entry('Ответ в x','(2x+1)⁴/4+C',['(2x+1)⁴+C','(2x+1)³/3+C'],'Проинтегрируй u³ и вернись к x.'),
+ entry('Проверка производной','2(2x+1)³',['(2x+1)³','8(2x+1)³'],'При производной внешняя степень сокращает 4; внутренняя производная 2.')],
+ done:'Обратное дифференцирование восстановило исходное выражение.'},
+ {name:'№11 · логарифмический результат',expr:'∫ 2x/(x²+1) dx',steps:[
+ entry('Новая переменная','u=x²+1',['u=2x','u=x²'],'Выбери знаменатель целиком.'),
+ entry('Дифференциал','du=2x dx',['du=x dx','du=2 dx'],'Производная x²+1 равна 2x.'),
+ entry('Интеграл после замены','∫du/u',['∫u du','∫du/u²'],'Производная внутренней функции стоит в числителе.'),
+ entry('Почему модуль можно не писать?', 'x²+1>0 при любом x',['x²+1<0','Логарифм определён для отрицательных аргументов'],'В исходном знаменателе 1+x² всегда положительно.'),
+ entry('Ответ в x','ln(x²+1)+C',['1/(x²+1)+C','ln x+C'],'∫du/u=ln|u|+C.'),
+ entry('Проверка производной','2x/(x²+1)',['1/(x²+1)','2/(x²+1)'],'В числитель входит производная x²+1.')],
+ done:'Семейство ln(x²+1)+C определено на всей ℝ.'},
+ {name:'№13 · тригонометрия и коэффициент',expr:'∫ sin(3x) dx',steps:[
+ entry('Новая переменная','u=3x',['u=x','u=sin x'],'Преобразуй аргумент синуса.'),
+ entry('Чем заменить dx?','du/3',['du','3 du'],'Дифференцируй u=3x и раздели на 3.'),
+ entry('Интеграл после замены','(1/3)∫sin u du',['3∫sin u du','∫cos u du'],'Постоянная 1/3 остаётся снаружи.'),
+ entry('Ответ в x','−cos(3x)/3+C',['cos(3x)/3+C','−cos(3x)+C'],'Интеграл sin u равен −cos u + C.'),
+ entry('Проверка производной','sin(3x)',['3sin(3x)','−sin(3x)'],'Минус сокращается, а множитель 3 компенсирует делитель.')],
+ done:'Производная ответа ровно sin(3x).'}
+]);
+M.intParts108=h=>stages(h,[
+ {name:'№10 · произведение с экспонентой',expr:'∫ xeˣ dx',steps:[
+ entry('Выбор u и dv','u=x, dv=eˣ dx',['u=xeˣ, dv=dx','u=eˣ, dv=x dx'],'Выбирай u так, чтобы после дифференцирования интеграл упростился.'),
+ entry('Найди du и v','du=dx, v=eˣ',['du=x dx, v=eˣ','du=eˣ dx, v=x'],'Производная x равна 1, первообразная eˣ равна eˣ.'),
+ entry('Формула по частям','xeˣ−∫eˣ dx',['xeˣ+∫eˣ dx','∫x dx · ∫eˣ dx'],'Используй uv−∫vdu.'),
+ entry('Ответ','xeˣ−eˣ+C',['xeˣ+eˣ+C','xeˣ+C'],'Из произведения вычти остаточный интеграл.'),
+ entry('Проверка производной','eˣ+xeˣ−eˣ=xeˣ',['xeˣ−eˣ','eˣ+xeˣ+eˣ'],'У первого слагаемого два члена по правилу произведения.')],
+ done:'Проверено правилом дифференцирования произведения.'},
+ {name:'№12 · произведение с косинусом',expr:'∫ x cos x dx',steps:[
+ entry('Выбор u и dv','u=x, dv=cos x dx',['u=cos x, dv=x dx','u=x cos x, dv=dx'],'Положи u=x, чтобы осталось простое тригонометрическое выражение.'),
+ entry('Найди du и v','du=dx, v=sin x',['du=x dx, v=sin x','du=dx, v=−sin x'],'Производная sin x равна cos x.'),
+ entry('Формула по частям','x sin x−∫sin x dx',['x sin x+∫sin x dx','x cos x−∫cos x dx'],'Второй интеграл вычитается.'),
+ entry('Ответ','x sin x+cos x+C',['x sin x−cos x+C','x cos x+C'],'∫sin x dx=−cos x+C, поэтому знак превращается в плюс.'),
+ entry('Проверка производной','sin x+x cos x−sin x=x cos x',['sin x+x cos x+sin x','x sin x'],'Дополнительные члены должны уничтожиться.')],
+ done:'Знак проверен производной: она равна x cos x.'}
+]);
+})();
