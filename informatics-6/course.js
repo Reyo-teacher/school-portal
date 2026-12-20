@@ -125,15 +125,53 @@
 })();
 
 ;(()=>{
- if(!/\/informatics-6\/lesson-\d{2}\.html$/.test(location.pathname)||!document.referrer)return;
- const back=new URL(document.referrer);
- const root=new URL('../lesson-lab/',location.href);
- if(back.origin!==root.origin||![root.pathname,root.pathname+'index.html'].includes(back.pathname))return;
+ // The search belongs to this navigation entry, not to shared browser storage.
+ const here=new URL(location.href),folder=new URL('./',here),root=new URL('../lesson-lab/',here);
+ function lessonNo(url){
+  return url?.origin===folder.origin&&url.pathname.startsWith(folder.pathname)
+   ? Number(/^lesson-(\d{2})\.html$/.exec(url.pathname.slice(folder.pathname.length))?.[1]) : NaN;
+ }
+ const number=lessonNo(here);
+ if(!Number.isFinite(number))return;
  const nav=document.querySelector('header .breadcrumbs');
  if(!nav)return;
- const params=new URLSearchParams();
- for(const k of ['subject','grade','quarter','q','fav'])if(back.searchParams.has(k))params.set(k,back.searchParams.get(k));
- root.search=params.toString();root.hash='find';
- const a=document.createElement('a');a.href=root.href;a.textContent='← К результатам поиска';a.dataset.labReturn='true';
- nav.append(document.createTextNode(' '),a);
+ const ref=document.referrer?new URL(document.referrer):null;
+ const token=new URLSearchParams(here.hash.slice(1));
+ const transfer=token.has('lab-context');
+ const originalHash=token.get('hash')||'';
+ function clean(raw){
+  const src=new URLSearchParams(raw),dst=new URLSearchParams();
+  const valid={subject:/^(math|inf|alg|geo)$/,grade:/^(5|6|7|8|9|10|11)$/,quarter:/^[1-4]$/,fav:/^1$/};
+  for(const [key,pattern] of Object.entries(valid)){
+   const v=src.get(key); if(pattern.test(v??''))dst.set(key,v);
+  }
+  if(src.has('q'))dst.set('q',src.get('q'));
+  return dst.toString();
+ }
+ let context=typeof history.state?.labLegacySearch==='string'?history.state.labLegacySearch:null;
+ if(transfer){
+  context=null;
+  if(Math.abs(lessonNo(ref)-number)===1&&token.get('from')===ref.pathname){
+   context=clean(token.get('lab-context'));
+  }
+  // Remove the transient payload so reload and copied addresses stay clean.
+  here.hash=/^#[a-z][\w-]*$/i.test(originalHash)?originalHash:'';
+ }else if(ref?.origin===root.origin&&[root.pathname,root.pathname+'index.html'].includes(ref.pathname)){
+  context=clean(ref.search);
+ }
+ if(transfer||context!==null)try{
+  history.replaceState({...history.state,labLegacySearch:context},'',here.href);
+ }catch{}
+ if(context===null)return;
+ context=clean(context);
+ root.search=context;root.hash='find';
+ const back=document.createElement('a');back.href=root.href;back.textContent='← К результатам поиска';back.dataset.labReturn='true';
+ nav.append(document.createTextNode(' '),back);
+ for(const link of document.querySelectorAll('a[href]')){
+  const next=new URL(link.href);
+  if(Math.abs(lessonNo(next)-number)!==1)continue;
+  const params=new URLSearchParams({'lab-context':context,from:here.pathname});
+  if(next.hash)params.set('hash',next.hash);
+  next.hash=params.toString();link.href=next.href;
+ }
 })();
