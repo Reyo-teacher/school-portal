@@ -3882,3 +3882,128 @@ M.wrapData86=h=>series(h,[
  field('y при x=0',0,'3·0=0.'),field('y при x=1',3,'Подставь 1.'),field('y при x=2',6,'Подставь 2.'),pick('Полный список пар','А1, А2, А3, Б1, Б2, Б3',['А1, А2, А3, Б1, Б2, Б3','А1, А2, А3','А1, А2, Б1, Б2'],'Перебери три номера для каждой буквы, не пропускай Б3 и А3.')],done:'График проходит через начало координат; у каждой из двух букв есть три продолжения.'}
 ]);
 })();
+;(()=>{
+const M=globalThis.SERIES_MODELS,E=h=>i=>h.querySelector('#'+i),S=(id,n,v)=>'<label>'+safe(n)+'<select id="'+id+'"><option value="">Выбери</option>'+v.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select></label>',F=(id,n)=>'<label>'+safe(n)+'<input id="'+id+'" inputmode="text" maxlength="26"></label>';
+const stat=(e,s,ok)=>{let o=e('modelOut');o.textContent=s;if(ok===undefined)delete o.dataset.ok;else o.dataset.ok=ok;};
+const col='#067a70',orange='#ab5626',line=(a,b,c=col,d=false)=>`<path d="M${a} L${b}" stroke="${c}" stroke-width="2.2"${d?' stroke-dasharray="6 5"':''} fill="none"/>`;
+const ring=(p,r,c=col,d=true)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" stroke="${c}" stroke-width="2" ${d?'stroke-dasharray="5 4" ':''}fill="none"/>`;
+const txt=(p,s)=>`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" fill="#16364b" font-size="16">${safe(s)}</text>`;
+const pt=(a,name,c=orange)=>`<circle cx="${a[0]}" cy="${a[1]}" r="4.5" fill="${c}"/>`+txt([a[0]+9,a[1]-9],name);
+const svg=(s,H=276)=>`<div class="svgframe"><svg viewBox="0 0 450 ${H}" role="img" aria-label="Чертёж циркулем и линейкой">${s}</svg></div>`;
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sc=(a,s)=>[a[0]*s,a[1]*s],mi=(a,b)=>sc(add(a,b),.5),norm=a=>Math.hypot(...a),un=a=>sc(a,1/norm(a)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],orth=a=>[-a[1],a[0]],cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
+const isec=(a,u,b,v)=>add(a,sc(u,cross(sub(b,a),v)/cross(u,v)));
+const tri=(A,B,C)=>line(A,B,'#305a74')+line(B,C,'#305a74')+line(C,A,'#305a74')+pt(A,'A')+pt(B,'B')+pt(C,'C');
+M.triangleCenters87=h=>{
+ const e=E(h),cats=['Остроугольный','Прямоугольный','Тупоугольный'],A=[145,197],B=[285,197],cs=[[200,79],[145,103],[205,156]];
+ const inc='Вписанная',circ='Описанная',kind=['Касается трёх сторон','Проходит через три вершины'],ways=['Биссектрисы углов','Серединные перпендикуляры к сторонам'],places=['Внутри','На стороне, в середине гипотенузы','Вне'];
+ h.innerHTML='<div class="frac-form">'+S('ctTri','Треугольник',cats)+S('ctMode','Окружность',[inc,circ])+'</div><div id="ctPic"></div><div class="frac-form">'+S('ctDef','Что верно по определению?',kind)+S('ctWay','Какие две линии провести?',ways)+S('ctPos','Положение центра',places)+'</div><button id="ctCheck" type="button">Построить и проверить</button><p class="status" role="status" id="modelOut"></p>';
+ function vals(){return [Math.max(0,e('ctTri').selectedIndex-1),e('ctMode').value===circ];}
+ function draw(show=false){
+  const [i,out]=vals(),C=cs[i];let g=tri(A,B,C);
+  if(show){
+   let O,r;
+   if(out){
+    const a=mi(A,B),b=mi(B,C),u=un(orth(sub(B,A))),v=un(orth(sub(C,B)));
+    O=isec(a,u,b,v);r=norm(sub(O,A));
+    for(const [p,m] of [[a,u],[b,v]])g+=line(add(p,sc(m,-85)),add(p,sc(m,85)),'#7c5b9a',true);
+   }else{
+    const u=add(un(sub(B,A)),un(sub(C,A))),v=add(un(sub(A,B)),un(sub(C,B)));
+    O=isec(A,u,B,v);r=Math.abs(O[1]-A[1]);g+=line(A,O,'#7c5b9a',true)+line(B,O,'#7c5b9a',true);
+   }
+   g=ring(O,r,col,false)+g+pt(O,'O');
+   if(!out){const d=[O[0],A[1]];g+=line(O,d,orange,true)+pt(d,'T');}
+   g='<g transform="translate(225 150) scale(.82) translate(-225 -150)">'+g+'</g>';
+  }
+  e('ctPic').innerHTML=svg(g,300);
+ }
+ function reset(){if(!e('ctTri').value)e('ctTri').selectedIndex=1;if(!e('ctMode').value)e('ctMode').selectedIndex=1;for(const id of ['ctDef','ctWay','ctPos'])e(id).value='';draw();stat(e,'Сначала предскажи определение, две линии и положение центра.');}
+ function check(){const [i,out]=vals(),j=out?1:0,w=out?i:0;
+  if(e('ctDef').value!==kind[j]){stat(e,out?'Описанная окружность проходит через все вершины.':'Вписанная окружность касается всех сторон.',false);return;}
+  if(e('ctWay').value!==ways[j]){stat(e,out?'Серединные перпендикуляры дают равные расстояния до вершин.':'Биссектрисы дают равные расстояния до сторон.',false);return;}
+  if(e('ctPos').value!==places[w]){stat(e,out?'Положение центра описанной окружности зависит от вида треугольника.':'Центр вписанной окружности находится внутри.',false);return;}
+  draw(true);stat(e,'Верно. Центр: '+places[w].toLowerCase()+'.',true);
+ }
+ for(const id of ['ctTri','ctMode'])e(id).onchange=reset;
+ for(const id of ['ctDef','ctWay','ctPos'])e(id).oninput=()=>{draw();stat(e,'Прогноз изменён. Проверь его заново.');};
+ e('ctCheck').onclick=check;reset();
+};
+const choice=(title,opts,correct,why)=>[title,opts,correct,why];
+function script(h,rows){
+ const e=E(h);
+ h.innerHTML=S('coMode','Действие',rows.map(x=>x.name))+'<p id="coTask"></p><div id="coPic"></div><div id="coStep" class="frac-form"></div><button type="button" id="coCheck">Выполнить шаг</button> <button type="button" id="coRestart">Начать построение заново</button><p id="modelOut" class="status" role="status"></p>';
+ let stem=0,cur;
+ function update(){
+  e('coTask').textContent=cur.text;
+  e('coPic').innerHTML=cur.draw(stem);
+  const item=cur.steps[stem];
+  e('coStep').innerHTML=item?S('coChoice','Шаг '+(stem+1)+': '+item[0],item[1]):'';
+  e('coCheck').disabled=!item;
+  if(item)e('coChoice').addEventListener('input',()=>stat(e,'Выбран новый вариант. Выполни шаг.'));
+ }
+ function init(){if(!e('coMode').value)e('coMode').selectedIndex=1;cur=rows[e('coMode').selectedIndex-1];stem=0;stat(e,'Работай по одному шагу. Неверный выбор не изменяет чертёж.');update();}
+ e('coRestart').onclick=init;e('coMode').onchange=init;e('coCheck').onclick=()=>{
+  const i=cur.steps[stem];if(!i)return;
+  if(e('coChoice').value!==i[1][i[2]]){stat(e,i[3],false);return;}
+  stem++;update();
+  stat(e,stem===cur.steps.length?'Верно. '+cur.done:'Шаг выполнен. Продолжай построение.',true);
+  (e('coChoice')||e('coRestart')).focus();
+ };
+ init();
+}
+const arcBetween=(P,Q,r)=>{const m=mi(P,Q),v=un(orth(sub(Q,P))),s=Math.sqrt(r*r-dot(sub(P,m),sub(P,m)));return [add(m,sc(v,s)),add(m,sc(v,-s))];};
+function perps(name,text,off=false,base=false,mid=false){
+ const X=[225,159],A=[157,159],B=[293,159],T=off?[225,87]:X,r=86,inter=arcBetween(A,B,r);
+ return {name,text,steps:[
+ choice('Какие точки брать за центры дуг?',['Точки A и B на одинаковом расстоянии от основания','Два случайных места','Только точку M'],0,'Центры должны быть симметричны: A и B равноудалены от точки на прямой или от внешней точки.'),
+ choice('Каков одинаковый радиус двух дуг?',['Ровно AB/2','Меньше AB/2','Больше AB/2'],2,'Равные дуги должны пересекаться в двух точках. При радиусе AB/2 они только касаются.'),
+ choice('Как провести итоговую линию?',['Соединить A с B','Соединить две точки пересечения дуг','Провести на глаз'],1,'Две точки пересечения равноудалены от A и B; через них проходит серединный перпендикуляр.')],
+ draw:k=>svg(line(base?A:[28,159],base?B:[420,159],'#325b71')+pt(A,'A')+pt(B,'B')+(off?ring(T,norm(sub(T,A)),'#95adbf'):'')+(off||!base?pt(T,'M'):'')+(k>=1?line(A,B,'#7b60a1',true):'')+(k>=2?ring(A,r)+ring(B,r)+pt(inter[0],'E')+pt(inter[1],'F'):'')+(k>=3?line([225,54],[225,263],orange)+pt(X,mid?'Середина':'H'):'')),
+ done:mid?'EF пересекает AB в середине. Точки E и F равноудалены от A и B.':'EF перпендикулярна AB и проходит через нужную точку. Это следует из равенства расстояний до A и B.'};
+}
+const bis=()=>{
+ const O=[110,207],A=[218,207],B=[164,113.47],U=[218,144.65],rad=108,r=72;
+ const i=arcBetween(A,B,r).sort((a,b)=>norm(sub(b,O))-norm(sub(a,O)))[0];
+ return {name:'№62 · построить биссектрису',text:'Проведи луч, делящий заданный угол на два равных угла.',steps:[
+ choice('Где центр первой дуги?',['В вершине O','В любой точке луча','На продолжении стороны'],0,'Обе отметки A и B должны быть равноудалены от вершины O.'),
+ choice('Как соединить отметки на лучах?',['Провести равные дуги из A и B','Провести две дуги разных радиусов','Соединить A и B и остановиться'],0,'Точка пересечения равных дуг равноудалена от A и B.'),
+ choice('Какой луч провести?',['Из A через B','Из O через внутреннее пересечение дуг','Из B наружу'],1,'Биссектриса должна начинаться в вершине угла.')],
+ draw:k=>svg(line(O,[320,207],'#31586e')+line(O,[215,25],'#31586e')+pt(O,'O')+(k>0?ring(O,rad,'#769eb3')+pt(A,'A')+pt(B,'B'):'')+(k>1?ring(A,r)+ring(B,r)+pt(i,'E'):'')+(k>2?line(O,i,orange):''),327),
+ done:'OA=OB, EA=EB, OE общая: два треугольника равны по трём сторонам, значит углы при O равны.'};
+};
+const copy=()=>{
+ const O=[106,196],V=[273,196],ra=57,a=[163,196],b=[134.5,146.64],a1=[330,196],b1=[301.5,146.64];
+ return {name:'№62 · построить равный угол',text:'Справа есть новый луч. Перенеси на него угол слева, пользуясь хордами и циркулем.',steps:[
+ choice('Как провести первые дуги?',['Одинаковым радиусом с центрами O и V','Двумя разными радиусами','С центром в A'],0,'Соответствующие радиусы в двух треугольниках должны совпадать.'),
+ choice('Какую длину отложить на второй дуге из A′?',['Длину хорды AB','Длину дуги на глаз','Радиус из вершины без измерения хорды'],0,'Циркуль переносит хорду AB, расстояние между точками на первой дуге.'),
+ choice('Как провести второй луч нового угла?',['Из A′ к O','Из V через B′','Из V через A′'],1,'Нужна новая сторона угла, первая уже задана.')],
+ draw:k=>svg(line(O,[189,196],'#31586e')+line(O,[158,105],'#31586e')+line(V,[415,196],'#31586e')+pt(O,'O')+pt(V,'V')+(k>0?ring(O,ra,'#7f9eb4')+ring(V,ra,'#7f9eb4')+pt(a,'A')+pt(b,'B')+pt(a1,'A′'):'')+(k>1?ring(a1,norm(sub(a,b)),col)+pt(b1,'B′'):'')+(k>2?line(V,b1,orange):'')),
+ done:'Равны два радиуса и хорда. Углы при O и V равны по равенству треугольников.'};
+};
+M.compassMoves87=h=>script(h,[copy(),bis(),perps('№62 · середина отрезка','Построй середину AB через серединный перпендикуляр.',false,true,true),perps('№63 · серединный перпендикуляр','Построй прямую, равноудалённую от концов AB.',false,true),perps('№63 · из точки на прямой','Через M на прямой построй перпендикуляр; точки A и B на равных расстояниях от M.'),perps('№63 · из внешней точки','Из M проведена дуга, пересекающая прямую в A и B. Заверши перпендикуляр из M.',true)]);
+const deg=a=>a*Math.PI/180,ray=(P,a,t)=>add(P,[t*Math.cos(deg(a)),-t*Math.sin(deg(a))]);
+M.triangleBuild87=h=>{
+ const A=[140,206],B=[290,206],u=30;
+ const sssC=[236,134],sasC=ray(A,60,4*u);
+ const asaB=[320,206],asaC=isec(A,sub(ray(A,45,1),A),asaB,sub(ray(asaB,120,1),asaB));
+ script(h,[
+ {name:'Три стороны',text:'AB=5, AC=4, BC=3. Построй C по пересечению дуг.',steps:[
+ choice('Первый шаг',['Отложить AB=5','Сначала отложить произвольный угол','Поставить C на середине AB'],0,'Начинай с известной стороны.'),
+ choice('Радиусы из A и B',['Из A — 3, из B — 4','Из A — 4, из B — 3','Оба 3'],1,'AC=4, BC=3. Каждый радиус подписан от нужной вершины.'),
+ choice('Как выбрать C?',['Любая точка на первой дуге','Одна общая точка двух дуг','Середина AB'],1,'Оба расстояния должны выполняться одновременно.')],
+ draw:k=>svg((k>0?line(A,B,'#31586e')+pt(A,'A')+pt(B,'B'):'')+(k>1?ring(A,120)+ring(B,90,'#785c9f'):'')+(k>2?tri(A,B,sssC):''),320),
+ done:'C лежит на обеих дугах. Симметричная точка по другую сторону AB даёт равный треугольник.'},
+ {name:'Две стороны и угол между ними',text:'AB=5, AC=4, ∠A=60°. Построй C на луче с заданным углом.',steps:[
+ choice('Как задать угол?',['Луч из A под 60° к AB','Луч из B под 60° к AB','Луч из A под 120° к AB'],0,'Угол A расположен между двумя известными сторонами.'),
+ choice('Как отложить вторую сторону?',['На новом луче из A отметить 4','На базовом луче от B отложить 4','Провести дугу из B радиусом 5'],0,'Длина AC=4, её измеряем от A на новом луче.'),
+ choice('Что завершает построение?',['Соединить B и C','Провести ещё одну высоту','Снова отложить AB'],0,'Две известные стороны уже построены. Соедини свободные концы.')],
+ draw:k=>svg(line(A,B,'#31586e')+pt(A,'A')+pt(B,'B')+(k>0?line(A,ray(A,60,157),'#785c9f'):'')+(k>1?ring(A,120)+pt(sasC,'C'):'')+(k>2?tri(A,B,sasC):''),330),
+ done:'Построены AB=5, AC=4 и угол между ними 60°.'},
+ {name:'Сторона и два прилежащих угла',text:'AB=6, ∠A=45°, ∠B=60°. Строй лучи по одну сторону AB.',steps:[
+ choice('Луч из A',['45° к AB','60° к AB','45° к BA'],0,'У вершины A исходный луч AB, угол равен 45°.'),
+ choice('Луч из B',['45° к BA','60° к BA','60° к AB'],1,'У вершины B исходный луч BA, направленный к A.'),
+ choice('Где C?',['На пересечении лучей','В середине AB','В любой точке луча из A'],0,'Вершина C должна лежать на обеих сторонах углов.')],
+ draw:k=>svg(line(A,asaB,'#31586e')+pt(A,'A')+pt(asaB,'B')+(k>0?line(A,ray(A,45,190),'#785c9f'):'')+(k>1?line(asaB,ray(asaB,120,160),'#785c9f'):'')+(k>2?tri(A,asaB,asaC):'')),
+ done:'C задаётся пересечением двух лучей. Третий угол равен 75°.'}
+ ]);
+};
+})();
