@@ -2841,3 +2841,51 @@ M.vectorStep72=h=>{
  e('veCase').onchange=reset;e('veCheck').onclick=check;for(const id of ['veX','veY']){e(id).oninput=()=>{draw();say('Точка изменена. Перепроверь сдвиг.');};e(id).onkeydown=z=>{if(z.key==='Enter'&&!z.isComposing){z.preventDefault();check();}};}reset();
 };
 })();
+;(()=>{
+globalThis.SERIES_MODELS.cubeVector73=h=>{
+ const ids='ABCDEFGH',P=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]],e=k=>h.querySelector('#'+k);
+ const cases=[
+ {name:'Вид 1 · вектор AB',angles:[-.68,.56],ref:'AB',choices:['BA','EF','FG','DH'],answer:'EF'},
+ {name:'Вид 2 · вектор BF',angles:[.65,-.52],ref:'BF',choices:['EA','AB','AE','FG'],answer:'AE'}
+ ];
+ const edges=[];
+ for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(P[a].reduce((s,n,j)=>s+Math.abs(n-P[b][j]),0)===1)edges.push([a,b,ids[a]+ids[b]]);
+ h.innerHTML='<label>Сценарий <select id="cvCase">'+cases.map(x=>'<option>'+safe(x.name)+'</option>').join('')+'</select></label><div class="svgframe"><svg id="cvView" viewBox="0 0 500 310" role="img"></svg></div><h3>1. Отметь три невидимых ребра</h3><p>Угловая проекция. У скрытой вершины три ребра закрыты гранями. На чертеже их показывают штрихом.</p><fieldset id="cvEdges"><legend>Рёбра куба</legend>'+edges.map(([,__,s])=>'<label style="display:inline-block;padding:.45em"><input type="checkbox" value="'+s+'"> '+s+'</label>').join('')+'</fieldset><h3>2. Выбери равный вектор</h3><p id="cvRef"></p><label>Такой же вектор<select id="cvArrow"></select></label><button type="button" id="cvCheck">Проверить оба действия</button><p id="modelOut" class="status" role="status"></p>';
+ const config=()=>cases[e('cvCase').selectedIndex];
+ function say(s,ok){const out=e('modelOut');out.textContent=s;if(ok===undefined)delete out.dataset.ok;else out.dataset.ok=ok;}
+ function rot([x,y,z]){
+  const [yaw,t]=config().angles,u=x*Math.cos(yaw)+z*Math.sin(yaw),w=-x*Math.sin(yaw)+z*Math.cos(yaw);
+  return [u,y*Math.cos(t)-w*Math.sin(t),y*Math.sin(t)+w*Math.cos(t)];
+ }
+ const visible=(a,b)=>P[a].some((x,j)=>x===P[b][j]&&rot([0,1,2].map(i=>i===j?(x?1:-1):0))[2]>0);
+ const expected=()=>edges.filter(([a,b])=>!visible(a,b)).map(z=>z[2]);
+ function draw(full=false){
+  const q=P.map(p=>rot(p.map(n=>2*n-1)));
+  const xy=i=>[250+77*q[i][0],155-77*q[i][1]],layer=[[],[],[]];
+  function line(a,b,style,arrow=false){
+   const [x,y]=xy(a),[u,v]=xy(b),dx=u-x,dy=v-y,r=Math.hypot(dx,dy),nx=dx/r,ny=dy/r,col=style===2?'#a64f27':style===1?'#087269':'#718393';
+   return `<path d="M${x} ${y} L${u} ${v}" fill="none" stroke="${col}" stroke-width="${style===2?4:2.8}"${style===0?' stroke-dasharray="7 5"':''}/>`+(arrow?`<polygon points="${u},${v} ${u-15*nx+6*ny},${v-15*ny-6*nx} ${u-15*nx-6*ny},${v-15*ny+6*nx}" fill="${col}"/>`:'');
+  }
+  for(const [a,b] of edges){if(visible(a,b))layer[1].push(line(a,b,1));else if(full)layer[0].push(line(a,b,0));}
+  if(full)for(const s of [config().ref,config().answer])layer[2].push(line(ids.indexOf(s[0]),ids.indexOf(s[1]),2,true));
+  e('cvView').innerHTML=layer.flat().join('')+q.map((p,i)=>{const [x,y]=xy(i);return `<text x="${x+5}" y="${y-5}" font-size="17" font-weight="700" fill="#17374b">${ids[i]}</text>`;}).join('');
+  e('cvView').setAttribute('aria-label',full?'Куб: невидимые рёбра '+expected().join(', ')+'. Две оранжевые стрелки обозначают равные векторы.':'Куб в угловой проекции. Показаны видимые рёбра и подписи вершин A–H; штрихи предстоит определить.');
+ }
+ function setup(){
+  const c=config();
+  e('cvRef').textContent='Смотри на стрелку из '+c.ref[0]+' в '+c.ref[1]+'. Равный вектор должен иметь ту же длину и направление.';
+  e('cvArrow').innerHTML='<option value="">Выбери</option>'+c.choices.map(s=>'<option>'+s+'</option>').join('');
+  for(const b of e('cvEdges').querySelectorAll('input'))b.checked=false;
+  draw();say('Ответь на оба вопроса, затем проверь.');
+ }
+ function edit(){draw();say('Ответ изменён. Проверь оба действия заново.');}
+ function check(){
+  const c=config(),marked=Array.from(e('cvEdges').querySelectorAll('input:checked'),x=>x.value),want=expected();
+  if(marked.length!==3||want.some(s=>!marked.includes(s))){say('Должны быть три невидимых ребра. Найди вершину без сплошных рёбер и отметь три соседних ребра.',false);return;}
+  const ans=e('cvArrow').value;
+  if(ans!==c.answer){say(ans===c.ref[1]+c.ref[0]?'Это противоположное направление: начало и конец поменялись местами.':'Сравни, вдоль каких параллельных рёбер идут стрелки, и в какую сторону.',false);return;}
+  draw(true);say('Верно: скрытые рёбра '+want.join(', ')+'. Векторы '+c.ref+' и '+c.answer+' равны. На плоском рисунке обманчив масштаб; сравнивай сами рёбра куба.',true);
+ }
+ e('cvCase').onchange=setup;e('cvArrow').oninput=edit;e('cvEdges').onchange=edit;e('cvCheck').onclick=check;setup();
+};
+})();
