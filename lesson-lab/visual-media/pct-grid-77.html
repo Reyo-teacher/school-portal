@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#141b4a">
+<title>Проценты на сетке · Математика, 5 класс</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--sun:#ffdc63;--mint:#52f3c0;--ink:#111943;--paper:#fcfbff;--line:#6479b5}
+body{margin:0;color:var(--paper);font:500 18px/1.4 "Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 88% 16%,#2655a6 0,transparent 55%),radial-gradient(ellipse at 5% 100%,#43257d,transparent 48%),#101741;min-height:100vh;min-height:100svh}
+main{width:min(1130px,92%);margin:auto;padding:24px 0 26px}
+header,.actions,.tools,.closebar,.meta,.bar{display:flex;align-items:center;gap:12px}
+header,.closebar,.meta,.bar{justify-content:space-between}
+a,button{font:inherit;font-weight:700;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}
+a{display:inline-flex;align-items:center;min-height:44px;gap:10px}
+a:hover{text-decoration:underline}
+button{border:1px solid var(--line);border-radius:14px;padding:11px 19px;min-height:48px;background:#1c3066;transition:background .16s,transform .15s}
+button:hover{background:#314b91}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+.watch{display:flex;align-items:center;gap:10px;background:#f6f5ff;color:var(--ink);border:0}
+.watch:hover{background:#dfecff}
+.play{display:inline-block;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid currentColor}
+.watch small{font-variant-numeric:tabular-nums;font-size:14px;color:#475989}
+.scene{display:grid;grid-template-columns:1fr minmax(370px,min(47vw,66vh,532px));gap:clamp(24px,5vw,92px);align-items:center;padding:clamp(18px,4vh,46px) 0}
+.intro{max-width:530px}
+.meta{justify-content:flex-start;font-size:15px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:var(--mint)}
+.steps{display:flex;gap:6px}
+.steps span{width:21px;height:6px;border-radius:12px;background:#6576a9}
+.steps .now{background:var(--sun)}
+.steps .done{background:var(--mint)}
+h1{font-size:clamp(34px,4.15vw,60px);line-height:1.05;letter-spacing:-.045em;margin:20px 0 16px;font-weight:850}
+#goal{display:block;color:var(--sun);font-size:1.9em;line-height:1.05;letter-spacing:-.055em}
+.sub{font-size:clamp(17px,1.65vw,22px);margin:12px 0 23px;color:#e2ebff;max-width:425px}
+.board{background:#0a163c;border:2px solid #5679c8;border-radius:32px;padding:clamp(12px,1.65vw,22px);box-shadow:0 16px 55px #08133574;position:relative}
+#cells{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(3px,.36vw,6px);touch-action:none;user-select:none;-webkit-user-select:none;aspect-ratio:1}
+#cells button{min-width:0;min-height:0;padding:0;aspect-ratio:1;border-radius:clamp(4px,.55vw,8px);background:#304778;border:1px solid #465f96;touch-action:none}
+#cells button:hover{background:#4a659a}
+#cells button[aria-pressed=true]{background:var(--mint);border-color:#b6ffe0;box-shadow:0 0 12px #31ffc021;animation:pop .22s cubic-bezier(.3,.6,.2,1.4) both}
+#cells.success button[aria-pressed=true]{background:var(--sun);border-color:#fff1a0;animation:wave .55s ease var(--lag) both}
+@keyframes pop{0%{transform:scale(.75)}65%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes wave{50%{transform:scale(.8);background:#fff9c6}}
+.bar{margin-top:13px;gap:8px}
+.tools{gap:8px}
+.tools button,.plain{font-size:16px;padding:8px 12px;min-height:44px;border-radius:12px}
+.tools button{font-variant-numeric:tabular-nums;min-width:60px}
+.plain{border:1px solid transparent;background:transparent;color:#dceaff}
+#count{font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
+.actions{flex-wrap:wrap;gap:10px}
+.check{background:var(--sun);color:var(--ink);border-color:transparent;padding-inline:26px}
+.check:hover{background:#ffe99b}
+#response{margin:15px 0 0;min-height:3.1em;color:#f7f3ff;font-size:18px;font-weight:600;max-width:470px}
+#response.ok{color:var(--mint)}
+details{font-size:16px;border-top:1px solid #6273a9;padding-top:14px;color:#e2ebff}
+summary{font-weight:650;cursor:pointer;width:fit-content}
+details p{max-width:800px}
+dialog{color:var(--paper);background:#10173b;border:1px solid #677cc3;width:min(1000px,96vw);border-radius:21px;padding:12px 18px 22px}
+dialog::backdrop{background:#030821e6}
+.closebar{margin-bottom:8px}
+video{width:100%;display:block;aspect-ratio:16/9;max-height:65vh;background:#0a1235;border-radius:11px}
+dialog p{margin:.7em 0 0;font-size:16px}
+@media(max-width:760px){
+main{width:min(94%,480px);padding:9px 0 18px}
+header{font-size:15px;gap:7px}
+.watch{padding:7px 12px;font-size:14px;min-height:42px;gap:7px;border-radius:12px}
+.scene{display:flex;flex-direction:column;gap:11px;padding:11px 0 10px;align-items:stretch}
+.intro{display:contents}
+.meta{font-size:12px;gap:9px;justify-content:space-between}
+.steps span{width:18px}
+h1{font-size:clamp(25px,7.6vw,36px);margin:0;line-height:1.1}
+#goal{display:inline;font-size:1.22em}
+.sub{font-size:16px;margin:0;line-height:1.25}
+.visual{order:1;width:min(100%,49svh);align-self:center;min-width:min(100%,310px)}
+.actions{order:2;display:grid;grid-template-columns:1fr auto}
+.actions button{padding-inline:13px;font-size:16px;min-height:45px}
+#response{order:3;font-size:16px;margin:0;min-height:2.7em}
+.board{border-radius:20px;padding:10px}
+.bar{margin:6px 0 0;gap:4px}
+#count{font-size:15px}
+.tools{gap:6px}
+.tools button,.plain{font-size:15px;min-width:45px;padding:7px 9px}
+dialog{padding:8px}
+.closebar{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body,main{background:white!important;color:black!important}header,.actions,.bar,details,#response,.steps,dialog{display:none}.meta,.sub,#goal{color:#151530}.board{background:#fff;border:0;box-shadow:none}#cells button{background:white!important;border:1px solid #111!important;animation:none!important}#cells button[aria-pressed=true]{background:#a8a8a8!important;print-color-adjust:exact}}
+</style>
+<main>
+<header><a id="back" href="../?lesson=pctGrid77&amp;stage=explore">← К уроку</a><button class="watch" id="watch"><span class="play" aria-hidden="true"></span>Смотреть видео <small>0:24</small></button></header>
+<section class="scene">
+  <div class="intro">
+    <div class="meta"><span id="round">Задание 1 из 5</span><div aria-hidden="true" class="steps"></div></div>
+    <h1>Закрась <span id="goal">60%</span></h1>
+    <p class="sub" id="help">Веди пальцем по клеткам или добавляй по 10. Вся сетка — 100 клеток.</p>
+    <div class="actions"><button class="check" id="check">Проверить</button><button id="hint">Подсказка</button></div>
+    <p role="status" id="response"></p>
+  </div>
+  <div class="visual">
+    <div class="board"><div id="cells" role="group" aria-label="Сетка из десяти рядов по десять клеток. Стрелки перемещают фокус, пробел закрашивает клетку."></div></div>
+    <div class="bar"><output id="count" aria-label="Закрашено" aria-live="off">0 из 100</output>
+    <div class="tools"><button id="minus" aria-label="Снять заливку с десяти клеток">−10</button><button id="plus" aria-label="Закрасить десять клеток">+10</button><button class="plain" id="clear">Очистить</button></div></div>
+  </div>
+</section>
+<details><summary>Как связаны клетки, проценты и дроби?</summary>
+<p>Ровно 100 одинаковых клеток составляют одно целое. Одна клетка — это 1%. Один ряд из десяти клеток занимает 10% сетки.</p>
+<p>Раздели сетку на четыре квадрата по 5 × 5 клеток. В каждом 25 клеток. Значит, 25% = 25/100 = 1/4. Если закрасить четыре ряда, получится 40% = 40/100 = 2/5.</p>
+<p>С клавиатуры выбери клетку стрелками и нажми пробел. Чтобы убрать заливку, нажми ещё раз.</p>
+</details>
+</main>
+<dialog id="player" aria-label="Что такое процент?"><div class="closebar"><strong>Что такое процент?</strong><button id="exit" class="plain">Закрыть ×</button></div>
+<video id="film" controls playsinline preload="none" poster="pct-grid-77.jpg" aria-label="За 24 секунды на сетке из ста клеток показаны один, двадцать пять и сорок процентов. Все пояснения даны титрами." src="pct-grid-77.mp4"></video>
+<p id="filmnote">Все пояснения на экране. Поставь видео на паузу и попробуй предсказать следующий шаг.</p></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const grid=$('cells'),items=[],chosen=new Set();
+const tasks=[
+  [60,'60%','Сколько полных рядов займут шесть десятков клеток?','60% = 60/100 = 3/5'],
+  [25,'¼ сетки','Раздели квадрат пополам, а потом ещё раз пополам.','1/4 = 25/100 = 25%'],
+  [40,'⅖ сетки','Пять одинаковых полосок по два ряда. Бери две полоски.','2/5 = 40/100 = 40%'],
+  [35,'35%','Сначала закрась три ряда. Сколько клеток осталось добавить?','35% = 35/100 = 7/20'],
+  [75,'¾ сетки','Попробуй оставить пустой только четверть сетки.','3/4 = 75/100 = 75%']
+];
+let level=0,win=false,focusAt=0,drag=null;
+if(location.protocol==='file:') $('back').href='https://reyo-teacher.github.io/school-portal/lesson-lab/?lesson=pctGrid77&stage=explore';
+function updateCount(){$('count').value=chosen.size+' из 100';grid.classList.remove('success');$('response').textContent='';$('response').className='';win=false;$('check').textContent='Проверить';$('hint').textContent='Подсказка'}
+function mark(i,on){
+ if(i<0||i>99||chosen.has(i)===on)return;
+ if(on)chosen.add(i);else chosen.delete(i);
+ items[i].setAttribute('aria-pressed',String(on));updateCount()
+}
+function move(i,keyboard=false){items[focusAt].tabIndex=-1;focusAt=i;items[i].tabIndex=0;if(keyboard)items[i].focus({preventScroll:true})}
+for(let i=0;i<100;i++){
+ const b=document.createElement('button');b.type='button';b.dataset.i=i;b.tabIndex=i?-1:0;
+ b.setAttribute('aria-label','Ряд '+(1+Math.floor(i/10))+', клетка '+(1+i%10));b.setAttribute('aria-pressed','false');
+ b.style.setProperty('--lag',(i%10+Math.floor(i/10))*23+'ms');
+ b.addEventListener('click',e=>{if(e.detail===0){move(i);mark(i,!chosen.has(i))}});
+ b.addEventListener('keydown',e=>{
+ const k=e.key,n=i%10,l={ArrowUp:i>=10?i-10:i,ArrowDown:i<90?i+10:i,ArrowLeft:n?i-1:i,ArrowRight:n<9?i+1:i,Home:0,End:99};
+ if(Object.hasOwn(l,k)){e.preventDefault();move(l[k],true)}
+ });
+ grid.append(b);items.push(b)
+}
+grid.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary||!e.target.hasAttribute('data-i'))return;
+ let i=+e.target.dataset.i;drag={id:e.pointerId,paint:!chosen.has(i),last:i};
+ grid.setPointerCapture(e.pointerId);move(i);mark(i,drag.paint)
+});
+grid.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const elem=document.elementFromPoint(e.clientX,e.clientY);
+ if(!elem?.hasAttribute('data-i')||!grid.contains(elem))return;
+ let i=+elem.dataset.i,p=drag.last,dx=i%10-p%10,dy=Math.floor(i/10)-Math.floor(p/10),d=Math.max(Math.abs(dx),Math.abs(dy));
+ for(let s=1;s<=d;s++)mark(p+Math.round(dx*s/d)+10*Math.round(dy*s/d),drag.paint);
+ drag.last=i
+});
+for(const k of ['pointerup','pointercancel','lostpointercapture'])grid.addEventListener(k,e=>{if(drag?.id===e.pointerId)drag=null});
+$('plus').onclick=()=>{let n=10;for(let i=0;i<100&&n;i++)if(!chosen.has(i)){mark(i,true);n--}};
+$('minus').onclick=()=>{for(const i of Array.from(chosen).slice(-10))mark(i,false)};
+function clearAll(){for(const i of Array.from(chosen))mark(i,false);updateCount();move(0)}
+$('clear').onclick=clearAll;
+function round(){
+ $('goal').textContent=tasks[level][1];$('round').textContent='Задание '+(level+1)+' из '+tasks.length;
+ document.querySelector('.steps').replaceChildren(...tasks.map((_,i)=>{let a=document.createElement('span');a.className=i===level?'now':i<level?'done':'';return a}));
+ clearAll()
+}
+$('hint').onclick=()=>{if(win){$('response').textContent=['Шесть рядов по десять клеток занимают три пятых квадрата.','Четыре квадрата по 25 клеток вместе дают 100.','Раздели 100 на 5 и возьми две части по 20.','35 и 100 можно разделить на 5. Получится 7 из 20.','Три четверти — это три группы по 25 клеток.'][level]}else $('response').textContent=tasks[level][2]};
+$('check').onclick=()=>{
+ if(win){level=(level+1)%tasks.length;round();$('response').textContent='Закрась '+tasks[level][1]+'.';return}
+ const goal=tasks[level][0],n=chosen.size;
+ if(n!==goal){$('response').textContent=(n<goal?'Пока меньше. ':'Пока больше. ')+(Math.abs(n-goal)>=10?'Измени закраску на целый ряд и сравни снова.':'Проверь отдельные клетки в последнем ряду.');return}
+ win=true;grid.classList.add('success');$('response').className='ok';$('response').textContent='Верно! '+tasks[level][3]+'.';
+ $('check').textContent=level===tasks.length-1?'Сначала':'Дальше →';$('hint').textContent='Почему?'
+};
+const modal=$('player'),film=$('film');
+$('watch').onclick=()=>{modal.showModal();if(film.ended)film.currentTime=0;film.play().catch(()=>{})};
+$('exit').onclick=()=>modal.close();
+modal.onclose=()=>film.pause();
+film.onerror=()=>{$('filmnote').textContent='Видео не загрузилось. Закрой плеер и открой объяснение про клетки и дроби под сеткой.'};
+round()
+</script>
+</html>
