@@ -169,8 +169,12 @@ if(typeof document!=='undefined'){
  $('quickGo').onclick=quickOpen;
  $('quickLesson').onsubmit=e=>{e.preventDefault();quickOpen()};
  const plan=[['Разминка',5],['Исследование',11],['Разбор',8],['Практика',15],['Выходной билет',5],['Домашнее задание',1]];
- const shareStages=new Map([[1,'explore'],[3,'practice'],[4,'exit'],[5,'homework']]);
- const incomingStage=()=>[...shareStages].find(([,key])=>key===paramsNow().get('stage'))?.[0]??0;
+ const shareStages=new Map([[0,'warmup'],[1,'explore'],[3,'practice'],[4,'exit'],[5,'homework']]);
+ const incomingStage=()=>{
+  const stage=paramsNow().get('stage');
+  if(stage)return [...shareStages].find(([,key])=>key===stage)?.[0]??0;
+  return lesson.dataset.lvOpenModel==='true'?1:0;
+ };
  const cleanStageURL=()=>LIVE+'lesson-lab/?'+new URLSearchParams({lesson:current,stage:shareStages.get(step)});
  function mountStageSharing(){
   const wrap=document.createElement('div');
@@ -252,6 +256,7 @@ if(typeof document!=='undefined'){
   refreshSearch();
  }
  const publicVideos={
+  lineGraph57:{slug:'line-graph-57',len:'24 с',title:'Как k и b меняют прямую',steps:['При b = 0 измените k: сначала 1, затем 2, затем −2. Меняется наклон; все три прямые проходят через начало координат.','При k = −2, b = 0 и x = 3 получаем y = (−2) × 3 = −6.','Поднимите b от 0 до 3, не меняя k. Прямая параллельно сдвинется вверх; при том же x = 3 получим y = −3.']},
   math5review:{slug:'math5review',len:'25 с',title:'Порции и остаток: 7/8 л по 1/4 л',steps:['Перепиши размер порции в тех же долях: 1/4 л = 2/8 л.','В 7/8 л выдели по две восьмых подряд, пока хватает на полный стакан.','Три стакана полны, осталась 1/8 л. Проверь: 3 × 1/4 + 1/8 = 7/8.']},
   inputOutput25:{slug:'input-output-25',len:'23 с',title:'Как Python сохраняет ведущий ноль',steps:['Введите 07. input() сохраняет строку code = "07".','Для расчёта преобразуйте копию: int(code) × 12 = 7 × 12 = 84.','В f-строку подставьте исходный code для подписи и число total для цены: «Заказ 07: 84 ₸».']}
  };
@@ -301,7 +306,9 @@ if(typeof document!=='undefined'){
    const a=document.createElement('a');a.className='button lv-action-link';a.href='./visual-media/pct-grid-77.html';
    a.target='_blank';a.rel='noopener';a.textContent='Видео и тренировка · 24 с';slot.append(a);
   }
-  model.querySelector('.lm-top>div').append(slot);
+  const top=model.querySelector('.lm-top>div');
+  if(top)top.append(slot);else{slot.classList.add('pct-media-standalone');model.after(slot)}
+  return slot;
  }
  function decorateLesson(k){
   const record=byId.get('lab-'+k),ill=globalThis.LessonVisual;
@@ -323,6 +330,25 @@ if(typeof document!=='undefined'){
   const n=lesson.querySelector('nav[aria-label="Режим урока"]')||hero;
   const model=globalThis.LessonMotion?.mount(k,n);
   if(model){model.hidden=step>1;if(k==='pctGrid77')pctLink(model);button.remove();}
+  else{
+   const explore=$('stage1'); if(explore){
+    // The lesson's own model stays inside its original stage; its DOM, listeners
+    // and form state are not cloned or reinitialized. Only its position changes.
+    n.after(explore);lesson.dataset.lvOpenModel='true';explore.classList.add('lv-front-study');
+    if(k==='percent5')pctLink(n).hidden=step>1;
+    const context=explore.querySelector(':scope > p:not(.kicker):not(.muted)');
+    if(context){
+     context.classList.add('lv-intro');
+     const text=context.textContent.trim(),short=text.match(/^(.{24,152}?[.!?])(?:\s|$)/u)?.[1];
+     if(text.length>135){
+      const details=document.createElement('details');details.className='lv-context';
+      const sum=document.createElement('summary');sum.textContent='Условие целиком';
+      if(short){const bite=document.createElement('p');bite.className='lv-intro';bite.textContent=short;context.before(bite);}
+      context.before(details);details.append(sum,context);
+     }
+    }
+   }
+  }
   const clip=attachStudyVideo(k,model);if(clip)clip.hidden=step>1;
  }
  function renderSearch(){
@@ -368,9 +394,10 @@ if(typeof document!=='undefined'){
  function showStep(n,focus=true){
   const brief=lesson.querySelector('.lm-panel');
   if(brief)brief.hidden=n>1;
+  const bridge=lesson.querySelector('.pct-media-standalone');if(bridge)bridge.hidden=n>1;
   const clip=lesson.querySelector('.lm-video');
   if(clip){clip.hidden=n>1;if(clip.hidden){clip.open=false;clip.querySelector('video')?.pause()}}
-  step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach((x,i)=>x.hidden=i!==step);
+  step=Math.min(Math.max(n,0),5);lesson.querySelectorAll('.stage').forEach(x=>x.hidden!==undefined&&(x.hidden=x.id!=='stage'+step));
   $('stepChoice').value=step;$('stepPosition').textContent='Этап '+(step+1)+' из 6';$('prevStep').disabled=step===0;$('nextStep').disabled=step===5;
   const link=$('stageLink');link.hidden=!shareStages.has(step);link.setAttribute('aria-expanded','false');$('stageSharePanel').hidden=true;$('stageShareURL').value='';
   resetTimer();if(focus){const h=$('stage'+step);h.focus();h.scrollIntoView({block:'start'})}
@@ -508,6 +535,7 @@ if(typeof document!=='undefined'){
  function displayLesson(k){
   $('practiceTool').hidden=true;
   current=k;stopTimer();const d=Object.hasOwn(lessons,k)?lessons[k]:null; catalog.hidden=!!d;lesson.hidden=!d;pack.hidden=!d;document.body.classList.toggle('lv-reading',!!d);
+  delete lesson.dataset.lvOpenModel;
   if(!d){lesson.innerHTML='';pack.innerHTML='';document.body.classList.remove('board');document.title='Найти урок · Школьный портал';recents();return}
   if(Object.hasOwn(series,k)){displaySeries(k,d);decorateLesson(k);return}
   const math=k==='math';
@@ -596,7 +624,7 @@ if(typeof document!=='undefined'){
   if(k&&stage)liveSearch.set('stage',stage);else liveSearch.delete('stage');
   try{if(new URL(target,location.href).href!==location.href)history.pushState({labFromCatalog:fromCatalog},'',target)}catch{}
   displayLesson(k);
-  if(k){const n=incomingStage();if(n)showStep(n);else{window.scrollTo(0,0);$('stage0').focus({preventScroll:true})}}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
+  if(k){const n=incomingStage();if(n&&stage)showStep(n);else{showStep(n,false);window.scrollTo(0,0);$('stage'+n).focus({preventScroll:true})}}else{$('query').focus({preventScroll:true});$('find').scrollIntoView({block:'start'})}
  }
  document.addEventListener('click',e=>{
   const a=e.target.closest('a,button');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -621,7 +649,7 @@ if(typeof document!=='undefined'){
   if(state?.labGenerator){showGenerator();return}
   limit=Number.isSafeInteger(state?.labLimit)?state.labLimit:20;
   showPrefs();renderSearch();displayLesson(paramsNow().get('lesson')||'');
-  if(catalog.hidden){const n=incomingStage();if(n)showStep(n);else window.scrollTo(0,0);}else restoreCatalog(state);
+  if(catalog.hidden){const n=incomingStage();showStep(n,!!paramsNow().get('stage')&&n!==0);if(!paramsNow().get('stage')||n===0)window.scrollTo(0,0);}else restoreCatalog(state);
  }
  window.addEventListener('popstate',e=>restoreView(e.state));
  window.addEventListener('pageshow',e=>{if(e.persisted&&!catalog.hidden)restoreView(history.state)});
